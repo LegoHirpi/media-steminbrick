@@ -119,7 +119,7 @@
       <b>STEM in <span>brick</span></b>
     </div>
     <h1>Timeline dell'Universo<span class="dot">.</span></h1>
-    <p>Dal Big Bang a oggi in 39 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
+    <p>Dal Big Bang a oggi in 40 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
   </header>
 
   <div class="scale" id="scale" aria-label="Barra del tempo in scala"></div>
@@ -261,6 +261,9 @@ var EV = [
  { id:'agricoltura', a:11500, t:'L\'agricoltura', c:'la nascita dell\'agricoltura', g:'f',
    d:'Nella Mezzaluna fertile gli esseri umani iniziano a coltivare cereali e allevare animali: nascono i primi villaggi stabili.',
    f:'Zeder, «The origins of agriculture in the Near East», Current Anthropology 52, S4 (2011): circa 11 500 anni fa.' },
+ { id:'ruota', a:5500, t:'La ruota', c:'l\'invenzione della ruota', g:'f',
+   d:'In Mesopotamia e in Europa compaiono i primi carri con le ruote: dischi di legno pieni, fissati a un asse. Trasportare carichi diventa molto più facile.',
+   f:'Bakker et al., «The earliest evidence of wheeled vehicles in Europe and the Near East», Antiquity 73 (1999): circa 3500 a.C. La ruota di legno più antica conservata, dalle paludi di Lubiana, ha circa 5150 anni.' },
  { id:'scrittura', a:5200, t:'La scrittura', c:'l\'invenzione della scrittura', g:'f',
    d:'In Mesopotamia, i Sumeri incidono segni su tavolette d\'argilla: inizia la Storia.',
    f:'Schmandt-Besserat, «How Writing Came About», University of Texas Press (1996): tavolette di Uruk, circa 3200 a.C.' },
@@ -333,6 +336,10 @@ var SCENES = {
  sapiens: function(){ return sky('sa', '#9ad0f0', '#e0f2ff') + ground(100, '#c0a060') + '<g fill="#7a5a4a"><circle cx="86" cy="52" r="6.5"/><rect x="81" y="59" width="11" height="24" rx="4"/><path d="M83 83 l-2 17 M90 83 l2 17" stroke="#7a5a4a" stroke-width="3.6" stroke-linecap="round"/><path d="M82 64 l-8 14 M91 64 l14 -10" stroke="#7a5a4a" stroke-width="3" stroke-linecap="round"/></g><path d="M104 54 l18 -24" stroke="#6b4a2b" stroke-width="1.6"/><polygon points="121,31 126,24 124,33" fill="#8a8a8a"/><g fill="#a05a3a" opacity=".85"><path d="M150 60 q8 -6 16 0 q-2 6 -8 6 q-6 0 -8 -6z"/><path d="M152 70 h12 M156 72 l-2 6 M162 72 l2 6" stroke="#a05a3a" stroke-width="1.4"/></g>'; },
  agricoltura: function(){ var s = sky('ag', '#9ad0f0', '#e0f2ff') + '<circle cx="170" cy="22" r="11" fill="#ffe27a"/>' + ground(80, '#8ab05a'); for (var r = 0; r < 4; r++) s += '<path d="M0 ' + (88 + r * 8) + ' H200" stroke="#c9a85a" stroke-width="4"/>'; for (var i = 0; i < 10; i++){ var x = 10 + i * 19; s += '<path d="M' + x + ' 84 V68" stroke="#c9a85a" stroke-width="1.4"/><ellipse cx="' + x + '" cy="66" rx="2" ry="5" fill="#e8c05a"/>'; } return s + '<g><rect x="140" y="56" width="26" height="20" fill="#c9a07a"/><polygon points="136,58 153,44 170,58" fill="#8a5a3a"/><rect x="150" y="64" width="6" height="12" fill="#5a3a2a"/></g>'; },
  scrittura: function(){ var s = sky('sc', '#f0d8a0', '#e0c080') + '<rect x="50" y="18" width="100" height="86" rx="10" fill="#c9a06a" stroke="#8a6a3a" stroke-width="1.5"/>', r = rng(61); for (var row = 0; row < 6; row++) for (var k = 0; k < 7; k++){ var x = 60 + k * 12 + r() * 3, y = 30 + row * 12; s += '<path d="M' + x.toFixed(0) + ' ' + y + ' l4 2 l-4 2 z M' + (x + 5).toFixed(0) + ' ' + (y + 2) + ' h' + (2 + r() * 4).toFixed(0) + '" fill="#7a5a2a" stroke="#7a5a2a" stroke-width=".8"/>'; } return s; },
+ ruota: function(){ var s = sky('ru', '#f0c890', '#ffe8c0') + ground(96, '#c0a060');
+   s += '<g class="bob" style="animation-duration:.5s"><rect x="64" y="62" width="72" height="20" rx="3" fill="#8a5a2b" stroke="#5a3a1a" stroke-width="1.5"/><path d="M64 70 H136 M88 62 V82 M112 62 V82" stroke="#5a3a1a" stroke-width="1"/><path d="M136 72 L168 66" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round"/></g>';
+   [80, 120].forEach(function(x){ s += '<g class="spin s" style="animation-duration:2.4s"><circle cx="' + x + '" cy="88" r="11" fill="#a0703a" stroke="#5a3a1a" stroke-width="2"/><path d="M' + (x - 10) + ' 84 H' + (x + 10) + ' M' + (x - 10) + ' 92 H' + (x + 10) + '" stroke="#6b4a2b" stroke-width="1.4"/><path d="M' + (x - 6) + ' 80 l12 16" stroke="#c09060" stroke-width="1" opacity=".7"/><circle cx="' + x + '" cy="88" r="2.4" fill="#3a2a1a"/></g>'; });
+   return s + '<g fill="#7a5a4a"><circle cx="176" cy="58" r="5"/><rect x="171" y="63" width="10" height="20" rx="3"/><path d="M173 83 l-2 13 M179 83 l2 13" stroke="#7a5a4a" stroke-width="3" stroke-linecap="round"/></g>'; },
  cognitiva: function(){ var s = sky('cg', '#3a2418', '#1e120c') + '<path d="M0 0 H200 V120 H0z M10 110 Q20 30 100 18 Q180 30 190 110z" fill="#2a1a12"/>';
    s += '<g fill="#b0502a" opacity=".9"><path d="M60 50 q12 -10 26 -2 l6 -6 2 8 q4 6 -2 10 l2 10 h-3 l-2 -8 q-10 4 -20 0 l-2 8 h-3 l1 -10 q-8 -4 -5 -10z"/></g>';
    s += '<g fill="#e8c07a" opacity=".85"><path d="M120 40 l3 -12 2 12 3 -13 2 13 3 -11 1 14 q6 4 2 10 q-6 6 -14 2 q-6 -6 -2 -15z"/></g>';
