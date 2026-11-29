@@ -42,6 +42,10 @@
   .strip{overflow:hidden;touch-action:pan-y;cursor:grab;padding:6px 0 16px}
   .track{display:flex;gap:14px;will-change:transform;transition:transform .5s cubic-bezier(.25,.8,.3,1)}
   .track.drag{transition:none}
+  /* mentre il binario si muove (e sulle schede lontane) le animazioni stanno ferme: sui tablet il movimento resta fluido */
+  .track.moving *, .card.sleep *{animation-play-state:paused !important}
+  .card{contain:layout paint}
+  button{touch-action:manipulation}
   .card{flex:0 0 min(300px,78vw);scroll-snap-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
   .card.on{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
   .card svg{display:block;width:100%;height:auto;background:#05070d}
@@ -436,11 +440,26 @@ function offsetFor(i){
   return Math.max(0, Math.min(max, c.offsetLeft - t.offsetLeft - (s.clientWidth - c.clientWidth) / 2));
 }
 function setOff(x, anim){ var t = el('track'); OFF = x; t.classList.toggle('drag', anim === false); t.style.transform = 'translate3d(' + (-x).toFixed(1) + 'px,0,0)'; }
+var mvT = null;
+function svgs(c){ return c.querySelectorAll('svg'); }
+function sleepFar(){
+  document.querySelectorAll('.card').forEach(function(c){
+    var far = Math.abs(+c.dataset.i - cur) > 2, was = c.classList.contains('sleep');
+    if (far !== was){ c.classList.toggle('sleep', far); svgs(c).forEach(function(v){ try { far ? v.pauseAnimations() : v.unpauseAnimations(); } catch (e) {} }); }
+  });
+}
+function moving(on){
+  var t = el('track'); t.classList.toggle('moving', on);
+  document.querySelectorAll('.card:not(.sleep) svg').forEach(function(v){ try { on ? v.pauseAnimations() : v.unpauseAnimations(); } catch (e) {} });
+}
 function goTo(i, smooth){
   cur = Math.max(0, Math.min(EV.length - 1, i));
+  if (smooth !== false){ moving(true); clearTimeout(mvT); mvT = setTimeout(function(){ moving(false); sleepFar(); }, 560); }
+  else sleepFar();
   setOff(offsetFor(cur), smooth !== false); mark();
 }
-window.addEventListener('resize', function(){ setOff(offsetFor(cur), false); });
+var rzW = 0;
+window.addEventListener('resize', function(){ var w = el('strip').clientWidth; if (w === rzW) return; rzW = w; setOff(offsetFor(cur), false); });
 function mark(){
   document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('on', +c.dataset.i === cur); });
   document.querySelectorAll('.dotm').forEach(function(d){ d.classList.toggle('on', +d.dataset.i === cur); });
@@ -480,6 +499,7 @@ el('scale').addEventListener('click', function(ev){
   }
   goTo(+d.dataset.i);
 });
+rzW = el('strip').clientWidth; sleepFar();
 el('strip').addEventListener('keydown', function(ev){ if (ev.key === 'ArrowRight'){ ev.preventDefault(); goTo(cur + 1); } if (ev.key === 'ArrowLeft'){ ev.preventDefault(); goTo(cur - 1); } });
 mark();
 
