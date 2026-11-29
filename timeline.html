@@ -427,11 +427,24 @@ el('scale').innerHTML = sc;
 el('pctAnim').textContent = itNum(575e6 / T0 * 100, 1) + '%';
 el('refs').innerHTML = EV.map(function(e){ return '<li><b>' + e.t + '</b> – ' + agoText(e) + '. ' + e.f + '</li>'; }).join('');
 
+// spostamento animato «a mano»: lo scorrimento nativo con lo scatto (scroll-snap) in alcuni browser, soprattutto Safari su iPad,
+// si ferma a metà o torna indietro. Durante l'animazione lo scatto è spento e l'evento di scorrimento viene ignorato.
+var NAV = null;
 function goTo(i, smooth){
   cur = Math.max(0, Math.min(EV.length - 1, i));
-  var c = el('c' + cur), s = el('strip');
-  s.scrollTo({ left:c.offsetLeft - (s.clientWidth - c.clientWidth) / 2 - s.offsetLeft, behavior:smooth === false ? 'auto' : 'smooth' });
+  var c = el('c' + cur), s = el('strip'), target = Math.max(0, Math.min(s.scrollWidth - s.clientWidth, c.offsetLeft - s.offsetLeft - (s.clientWidth - c.clientWidth) / 2));
   mark();
+  if (NAV) cancelAnimationFrame(NAV.raf);
+  if (smooth === false){ s.scrollLeft = target; return; }
+  var from = s.scrollLeft, t0 = performance.now(), dur = Math.min(650, 250 + Math.abs(target - from) * .25);
+  s.style.scrollSnapType = 'none';
+  NAV = {};
+  (function step(now){
+    var t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    s.scrollLeft = from + (target - from) * e;
+    if (t < 1) NAV.raf = requestAnimationFrame(step);
+    else { NAV = null; setTimeout(function(){ s.style.scrollSnapType = ''; }, 60); }
+  })(t0);
 }
 function mark(){
   document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('on', +c.dataset.i === cur); });
@@ -439,6 +452,7 @@ function mark(){
 }
 var scT = null;
 el('strip').addEventListener('scroll', function(){
+  if (NAV) return;   // stiamo animando noi
   clearTimeout(scT);
   scT = setTimeout(function(){
     var s = el('strip'), mid = s.scrollLeft + s.clientWidth / 2 + s.offsetLeft, best = 0, bd = 1e9;
