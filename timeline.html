@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timeline dell'Universo – STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --mint:#00e49a; --orange:#e8862a; --txt:#dfe8e6; --muted:#8ba0a0; --card:#111926; --line:rgba(0,228,154,.18); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:transparent;color:var(--txt);font-family:'Roboto Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1150px;margin:0 auto;padding:22px 14px 40px}
+  header.top{text-align:center;margin-bottom:16px}
+  .logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px}
+  .logo .mk{width:40px;height:26px}
+  .logo b{font-size:18px;letter-spacing:1px;color:#fff;font-weight:700}
+  .logo b span{color:var(--mint)}
+  header.top h1{margin:4px 0 6px;font-size:clamp(21px,3.6vw,30px);font-weight:700;color:#fff}
+  header.top h1 .dot{color:var(--orange)}
+  header.top p{margin:0 auto;max-width:680px;color:var(--muted);font-size:13px;line-height:1.55}
+  h2{color:#fff;font-size:18px;margin:30px 0 8px;text-align:center}
+  h2 .dot{color:var(--orange)}
+  .sub{color:var(--muted);font-size:12.5px;text-align:center;margin:0 auto 12px;max-width:700px;line-height:1.55}
+
+  /* barra del tempo in scala */
+  .scale{position:relative;height:46px;margin:6px 8px 4px}
+  .scale .track{position:absolute;left:0;right:0;top:18px;height:8px;border-radius:4px;
+    background:linear-gradient(90deg,#3b2a6b 0%,#1c2f6b 30%,#a14b1f 67%,#1e6f9a 75%,#1f8a5a 96%,#00e49a 100%)}
+  .scale .dotm{position:absolute;top:14px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#fff;opacity:.55;cursor:pointer;border:0;padding:0}
+  .scale .dotm.on{background:var(--orange);opacity:1;height:22px;top:11px;width:6px;margin-left:-3px}
+  .scale .lab{position:absolute;top:32px;font-size:10px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+  .scale .lab.l{transform:none}.scale .lab.r{transform:translateX(-100%)}
+  @media (max-width:520px){ .scale .lab.v{display:none} }
+  .scalenote{font-size:11.5px;color:var(--muted);text-align:center;margin:4px 0 12px}
+  .scalenote b{color:var(--orange)}
+
+  /* striscia scorrevole */
+  .stripwrap{position:relative}
+  .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 16px;scrollbar-color:#2c3b4f transparent;-webkit-overflow-scrolling:touch}
+  .card{flex:0 0 min(300px,78vw);scroll-snap-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .card.on{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
+  .card svg{display:block;width:100%;height:auto;background:#05070d}
+  .card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .card .when{color:var(--orange);font-weight:700;font-size:12.5px}
+  .card h3{margin:0;color:#fff;font-size:15px;line-height:1.3}
+  .card p{margin:0;font-size:12px;line-height:1.55}
+  .card .src{margin-top:auto;padding-top:6px;font-size:10.5px;color:var(--muted);line-height:1.45;border-top:1px dashed rgba(139,160,160,.25)}
+  .card .n{float:right;color:var(--muted);font-size:11px}
+  .nav{display:flex;justify-content:center;gap:10px;margin-top:2px}
+
+  .brick{position:relative;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;margin-top:5px;padding:8px 13px;border-radius:6px;
+    border:1.4px solid var(--c,#00e49a);background:var(--c,#00e49a);color:#08110c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .brick::before,.brick::after{content:"";position:absolute;top:-5px;width:22%;height:5px;border-radius:2px 2px 1px 1px;background:var(--c,#00e49a)}
+  .brick::before{left:16%} .brick::after{right:16%}
+  .brick.ghost{background:transparent;color:var(--c,#00e49a)}
+  .brick:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+  /* calcolatore */
+  .calc{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 14px;font-size:14px;line-height:2.2;text-align:center}
+  .calc select{font-family:inherit;font-size:13px;font-weight:700;background:#0b111b;color:#fff;border:1.5px solid var(--mint);border-radius:8px;padding:6px 8px;max-width:100%}
+  .calc .clock{display:inline-block;font-size:clamp(24px,6vw,40px);font-weight:700;color:var(--mint);letter-spacing:1px;line-height:1.2;font-variant-numeric:tabular-nums}
+  .calc .res{margin-top:8px}
+  .calc .math{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
+  .calc .math b{color:var(--txt)}
+  .calc .err{color:#ff8a7a}
+  .dial{display:block;width:170px;height:170px;margin:10px auto 0}
+  .presets{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin-top:10px}
+  .presets .brick{font-size:11px;padding:6px 10px}
+
+  details.refs{margin-top:28px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+  details.refs summary{cursor:pointer;color:#fff;font-weight:700;font-size:13px}
+  details.refs ol{padding-left:20px;margin:8px 0 0}
+  details.refs b{color:var(--txt)}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+  footer .made{color:#fff}
+  footer .made b{color:var(--mint)}
+
+  @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes wave{to{transform:translateX(-40px)}}
+  .tw{animation:tw 2.6s ease-in-out infinite}
+  .pulse{animation:pulse 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .spin{animation:spin 40s linear infinite;transform-box:fill-box;transform-origin:center}
+  .bob{animation:bob 3s ease-in-out infinite}
+  .wave{animation:wave 4s linear infinite}
+  @media (prefers-reduced-motion:reduce){.tw,.pulse,.spin,.bob,.wave{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <svg class="mk" viewBox="0 0 40 26" aria-hidden="true">
+        <rect x="7" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="22" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#0a1f19" opacity=".22"/>
+      </svg>
+      <b>STEM in <span>brick</span></b>
+    </div>
+    <h1>Timeline dell'Universo<span class="dot">.</span></h1>
+    <p>Dal Big Bang a oggi in 34 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
+  </header>
+
+  <div class="scale" id="scale" aria-label="Barra del tempo in scala"></div>
+  <p class="scalenote">Barra in scala: dai primi animali a oggi passa solo il <b id="pctAnim"></b> della storia dell'Universo.</p>
+
+  <div class="stripwrap">
+    <div class="strip" id="strip" tabindex="0" aria-label="Le tappe della storia dell'Universo"></div>
+  </div>
+  <div class="nav">
+    <button type="button" class="brick ghost" id="prev">◀ Indietro</button>
+    <button type="button" class="brick ghost" style="--c:#e8862a" id="first">⏮ Big Bang</button>
+    <button type="button" class="brick ghost" id="next">Avanti ▶</button>
+  </div>
+
+  <h2>La storia in un giorno<span class="dot">.</span></h2>
+  <p class="sub">Comprimiamo il tempo in 24 ore: l'evento di partenza avviene a mezzanotte e oggi è la mezzanotte successiva. A che ora accade l'altro evento?</p>
+  <div class="calc">
+    Se a mezzanotte <span id="verbA">fosse avvenuto</span><br><select id="selA" aria-label="Evento di partenza"></select><br>
+    <span id="artB">allora</span> <select id="selB" aria-label="Evento da calcolare"></select><br>
+    <span id="verbB">sarebbe avvenuto</span> alle
+    <div class="res"><span class="clock" id="clock">--:--:--</span></div>
+    <svg class="dial" id="dial" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+    <div class="math" id="math"></div>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <details class="refs">
+    <summary>Le fonti di tutte le date</summary>
+    <ol id="refs"></ol>
+    <p>Le date antiche sono stime con un margine d'errore: per esempio l'età dell'Universo è 13,787 ± 0,020 miliardi di anni. Le date «più antiche» della vita cambiano quando si trovano nuovi fossili, quindi vanno lette come «almeno da allora».</p>
+  </details>
+
+  <footer>
+    <p class="made">Realizzato da <b>Andrea Gramazio</b> per STEM in Brick</p>
+  </footer>
+</div>
+
+<script>
+/* ===================== LE TAPPE =====================
+   a = anni fa; g = genere ('m'/'f') del nome usato nel calcolatore; c = nome per il calcolatore */
+var NOW = new Date().getFullYear();
+var EV = [
+ { id:'bigbang', a:13.787e9, t:'Il Big Bang', c:'il Big Bang', g:'m',
+   d:'Tutto lo spazio, la materia e l\'energia che conosciamo erano concentrati in uno stato caldissimo e densissimo, che inizia a espandersi e raffreddarsi.',
+   f:'Planck Collaboration, «Planck 2018 results. VI. Cosmological parameters», Astronomy & Astrophysics 641, A6 (2020): 13,787 ± 0,020 miliardi di anni.' },
+ { id:'atomi', a:13.787e9 - 380000, t:'I primi atomi e la prima luce', c:'la formazione dei primi atomi', g:'f',
+   d:'Dopo circa 380 000 anni l\'Universo si è raffreddato abbastanza perché elettroni e nuclei formino atomi di idrogeno ed elio. La luce viaggia libera: è la radiazione cosmica di fondo che vediamo ancora oggi.',
+   f:'ESA, missione Planck: la radiazione cosmica di fondo fu emessa circa 380 000 anni dopo il Big Bang.' },
+ { id:'stelle', a:13.6e9, t:'Le prime stelle', c:'l\'accensione delle prime stelle', g:'f',
+   d:'La gravità raccoglie le nubi di idrogeno ed elio: si accendono le prime stelle, enormi e di vita breve. Nelle loro fornaci nascono i primi elementi più pesanti.',
+   f:'NASA, «The First Stars»: le prime stelle si formarono tra 100 e 200 milioni di anni dopo il Big Bang (stima).' },
+ { id:'galassie', a:13.5e9, t:'Le prime galassie', c:'la nascita delle prime galassie', g:'f',
+   d:'Stelle e gas si raccolgono in galassie. Il telescopio spaziale James Webb ne ha osservata una che esisteva già 290 milioni di anni dopo il Big Bang.',
+   f:'Carniani et al., «A shining cosmic dawn: spectroscopic confirmation of two luminous galaxies at z ≈ 14», Nature 633 (2024).' },
+ { id:'sole', a:4.567e9, t:'Nascono il Sole e il Sistema solare', c:'la nascita del Sole', g:'f',
+   d:'Una nube di gas e polveri, arricchita dalle stelle esplose prima, collassa: al centro si accende il Sole, attorno un disco di materiale da cui nasceranno i pianeti.',
+   f:'Connelly et al., «The absolute chronology and thermal processing of solids in the solar protoplanetary disk», Science 338 (2012): 4,567 miliardi di anni, età dei primi solidi del Sistema solare.' },
+ { id:'terra', a:4.54e9, t:'Nasce la Terra', c:'la nascita della Terra', g:'f',
+   d:'Polveri e rocce del disco si scontrano e si uniscono, formando pianeti. La giovane Terra è una palla di roccia fusa, bombardata da meteoriti.',
+   f:'Dalrymple, «The age of the Earth in the twentieth century», Geological Society, London, Special Publications 190 (2001): 4,54 ± 0,05 miliardi di anni.' },
+ { id:'luna', a:4.51e9, t:'Nasce la Luna', c:'la nascita della Luna', g:'f',
+   d:'Secondo l\'ipotesi più accettata, un pianeta grande come Marte (Theia) urta la Terra: i detriti lanciati in orbita si uniscono e formano la Luna.',
+   f:'Barboni et al., «Early formation of the Moon 4.51 billion years ago», Science Advances 3 (2017).' },
+ { id:'crosta', a:4.404e9, t:'Si solidifica la prima crosta', c:'la solidificazione della crosta terrestre', g:'f',
+   d:'La superficie si raffredda e si forma una crosta solida. Il minerale terrestre più antico conosciuto è un cristallo di zircone trovato a Jack Hills, in Australia.',
+   f:'Wilde et al., «Evidence from detrital zircons for the existence of continental crust and oceans on the Earth 4.4 Gyr ago», Nature 409 (2001): 4,404 miliardi di anni.' },
+ { id:'oceani', a:4.3e9, t:'I primi oceani', c:'la formazione dei primi oceani', g:'f',
+   d:'Il vapore acqueo uscito dai vulcani e portato da comete e asteroidi si condensa: piove per moltissimo tempo e si formano gli oceani.',
+   f:'Mojzsis et al., «Oxygen-isotope evidence from ancient zircons for liquid water at the Earth\'s surface 4,300 Myr ago», Nature 409 (2001).' },
+ { id:'organiche', a:4.2e9, t:'Le prime molecole della vita', c:'la comparsa delle prime molecole organiche', g:'f', stima:true,
+   d:'Nell\'acqua, con l\'energia di fulmini, vulcani e raggi ultravioletti, semplici sostanze si combinano in molecole organiche: amminoacidi, zuccheri, basi azotate. È una stima: non ne restano tracce dirette.',
+   f:'Stima. L\'esperimento di Miller (Science 117, 1953) mostrò che gli amminoacidi si formano da gas semplici e scariche elettriche; Moody et al. (Nature Ecology & Evolution, 2024) stimano che l\'antenato comune di tutti i viventi esistesse già circa 4,2 miliardi di anni fa.' },
+ { id:'procarioti', a:3.48e9, t:'Le prime cellule: i procarioti', c:'la comparsa delle prime cellule', g:'f',
+   d:'Le prime forme di vita sono cellule semplici senza nucleo, come i batteri. Formavano tappeti che, strato dopo strato, costruivano rocce chiamate stromatoliti.',
+   f:'Djokic et al., «Earliest signs of life on land preserved in ca. 3.5 Ga hot spring deposits», Nature Communications 8 (2017): stromatoliti della Dresser Formation (Australia), 3,48 miliardi di anni. Tracce più antiche (3,7 miliardi, Groenlandia) sono ancora discusse.' },
+ { id:'ossigeno', a:2.43e9, t:'L\'ossigeno riempie l\'aria', c:'la Grande Ossidazione', g:'f',
+   d:'Grazie alla fotosintesi dei cianobatteri l\'ossigeno si accumula nell\'atmosfera. Per molti organismi di allora è un veleno; per altri sarà l\'occasione di produrre molta più energia.',
+   f:'Poulton et al., «A 200-million-year delay in permanent atmospheric oxygenation», Nature 592 (2021): inizio intorno a 2,43 miliardi di anni.' },
+ { id:'eucarioti', a:1.63e9, t:'Le cellule con il nucleo: gli eucarioti', c:'la comparsa degli eucarioti', g:'f',
+   d:'Compaiono cellule più grandi, con il nucleo e i mitocondri, che secondo la teoria endosimbiotica erano batteri «inglobati».',
+   f:'Miao et al., «1.63-billion-year-old multicellular eukaryotes from the Chuanlinggou Formation in North China», Science Advances 5 (2019).' },
+ { id:'pluri', a:1.6e9, t:'I primi organismi pluricellulari', c:'la comparsa dei primi pluricellulari', g:'f',
+   d:'Alcune cellule restano unite e si dividono i compiti. Tra i più antichi pluricellulari ci sono alghe rosse fossili trovate in India.',
+   f:'Bengtson et al., «Three-dimensional preservation of cellular and subcellular structures suggests 1.6 billion-year-old crown-group red algae», PLOS Biology 15 (2017).' },
+ { id:'animali', a:575e6, t:'I primi animali', c:'la comparsa dei primi animali', g:'f',
+   d:'Nei mari compaiono animali dal corpo molle, a forma di disco, di foglia o di tubo: è la fauna di Ediacara.',
+   f:'Narbonne, «The Ediacara biota: Neoproterozoic origin of animals and their ecosystems», Annual Review of Earth and Planetary Sciences 33 (2005): circa 575 milioni di anni.' },
+ { id:'cambriano', a:538.8e6, t:'L\'esplosione del Cambriano', c:'l\'esplosione del Cambriano', g:'f',
+   d:'In pochi milioni di anni compaiono quasi tutti i grandi gruppi di animali, con gusci, occhi e zampe articolate, come i trilobiti.',
+   f:'International Commission on Stratigraphy, International Chronostratigraphic Chart (v2023/09): inizio del Cambriano 538,8 milioni di anni fa.' },
+ { id:'pesci', a:518e6, t:'I primi vertebrati', c:'la comparsa dei primi vertebrati', g:'f',
+   d:'Piccoli animali simili a pesci, senza mascelle, sono i primi con una specie di colonna vertebrale: i nostri lontanissimi antenati.',
+   f:'Shu et al., «Lower Cambrian vertebrates from south China», Nature 402 (1999): Chengjiang, circa 518 milioni di anni.' },
+ { id:'piante', a:470e6, t:'Le piante conquistano la terraferma', c:'l\'arrivo delle piante sulla terraferma', g:'m',
+   d:'Piccole piante simili ai muschi lasciano l\'acqua. Le loro spore fossili sono le prime tracce di vita vegetale sulla terraferma.',
+   f:'Wellman et al., «Fragments of the earliest land plants», Nature 425 (2003): circa 470 milioni di anni.' },
+ { id:'foreste', a:385e6, t:'Le prime foreste', c:'la nascita delle prime foreste', g:'f',
+   d:'Compaiono gli alberi, alti fino a 8 metri, con tronchi legnosi ma ancora senza semi: si riproducono con le spore.',
+   f:'Stein et al., «Giant cladoxylopsid trees resolve the enigma of the Earth\'s earliest forest stumps at Gilboa», Nature 446 (2007): circa 385 milioni di anni.' },
+ { id:'tetrapodi', a:375e6, t:'I vertebrati escono dall\'acqua', c:'l\'uscita dall\'acqua dei vertebrati', g:'f',
+   d:'Pesci con pinne robuste e polmoni iniziano a spingersi fuori dall\'acqua: sono il passaggio verso gli anfibi e i tetrapodi.',
+   f:'Daeschler et al., «A Devonian tetrapod-like fish and the evolution of the tetrapod body plan», Nature 440 (2006): Tiktaalik, circa 375 milioni di anni.' },
+ { id:'rettili', a:312e6, t:'I primi rettili', c:'la comparsa dei primi rettili', g:'f',
+   d:'Grazie all\'uovo con il guscio, i rettili non hanno più bisogno dell\'acqua per riprodursi e conquistano l\'entroterra.',
+   f:'Carroll, «The earliest reptiles», Journal of the Linnean Society 45 (1964): Hylonomus, Nuova Scozia, circa 312 milioni di anni.' },
+ { id:'permiano', a:251.9e6, t:'La grande estinzione del Permiano', c:'l\'estinzione del Permiano', g:'f',
+   d:'Enormi eruzioni vulcaniche in Siberia cambiano il clima: scompare circa il 90% delle specie marine. È la più grave estinzione di sempre.',
+   f:'Burgess et al., «High-precision timeline for Earth\'s most severe extinction», PNAS 111 (2014): 251,94 milioni di anni.' },
+ { id:'dinosauri', a:231e6, t:'I primi dinosauri', c:'la comparsa dei primi dinosauri', g:'f',
+   d:'Piccoli dinosauri bipedi corrono nelle pianure del Triassico. Domineranno le terre emerse per oltre 160 milioni di anni.',
+   f:'Martinez et al., «A basal dinosaur from the dawn of the dinosaur era in southwestern Pangaea», Science 331 (2011): Ischigualasto (Argentina), circa 231 milioni di anni.' },
+ { id:'mammiferi', a:205e6, t:'I primi mammiferi', c:'la comparsa dei primi mammiferi', g:'f',
+   d:'Piccoli animali simili a toporagni, attivi di notte, allattano i piccoli. Vivono all\'ombra dei dinosauri.',
+   f:'Kemp, «The Origin and Evolution of Mammals», Oxford University Press (2005): Morganucodon e i primi mammaliaformi, circa 205 milioni di anni.' },
+ { id:'uccelli', a:150e6, t:'I primi uccelli', c:'la comparsa dei primi uccelli', g:'f',
+   d:'Archaeopteryx ha le penne e le ali come un uccello, ma i denti e la coda lunga come un piccolo dinosauro: gli uccelli discendono dai dinosauri.',
+   f:'Wellnhofer, «Archaeopteryx: The Icon of Evolution», Pfeil (2009): calcari di Solnhofen, circa 150 milioni di anni.' },
+ { id:'fiori', a:130e6, t:'I primi fiori', c:'la comparsa dei primi fiori', g:'f',
+   d:'Compaiono le piante con i fiori e i frutti, che oggi sono la maggior parte delle piante. Insieme a loro si diffondono gli insetti impollinatori.',
+   f:'Gomez et al., «Montsechia, an ancient aquatic angiosperm», PNAS 112 (2015): circa 130 milioni di anni.' },
+ { id:'kt', a:66.04e6, t:'L\'asteroide e la fine dei dinosauri', c:'l\'estinzione dei dinosauri', g:'f',
+   d:'Un asteroide largo circa 10 km cade nello Yucatán (Messico). Si estinguono i dinosauri non aviani; i mammiferi ne approfittano e si diversificano.',
+   f:'Renne et al., «Time scales of critical events around the Cretaceous-Paleogene boundary», Science 339 (2013): 66,04 milioni di anni.' },
+ { id:'ominini', a:7e6, t:'I primi ominini', c:'la comparsa dei primi ominini', g:'f',
+   d:'In Africa la nostra linea si separa da quella degli scimpanzé. Sahelanthropus è forse uno dei primi a camminare su due piedi.',
+   f:'Brunet et al., «A new hominid from the Upper Miocene of Chad, Central Africa», Nature 418 (2002): circa 7 milioni di anni.' },
+ { id:'homo', a:2.8e6, t:'Il genere Homo', c:'la comparsa del genere Homo', g:'f',
+   d:'Compaiono i primi rappresentanti del genere Homo, con un cervello più grande. Poco dopo fabbricano i primi strumenti di pietra.',
+   f:'Villmoare et al., «Early Homo at 2.8 Ma from Ledi-Geraru, Afar, Ethiopia», Science 347 (2015).' },
+ { id:'fuoco', a:1e6, t:'L\'uso del fuoco', c:'il primo uso del fuoco', g:'m',
+   d:'Homo erectus impara a usare il fuoco: per scaldarsi, difendersi e cuocere il cibo.',
+   f:'Berna et al., «Microstratigraphic evidence of in situ fire in the Acheulean strata of Wonderwerk Cave», PNAS 109 (2012): circa 1 milione di anni.' },
+ { id:'sapiens', a:300e3, t:'Homo sapiens', c:'la comparsa di Homo sapiens', g:'f',
+   d:'In Africa compare la nostra specie. Da lì, in decine di migliaia di anni, popolerà tutti i continenti.',
+   f:'Hublin et al., «New fossils from Jebel Irhoud, Morocco and the pan-African origin of Homo sapiens», Nature 546 (2017): circa 300 000 anni.' },
+ { id:'agricoltura', a:11500, t:'L\'agricoltura', c:'la nascita dell\'agricoltura', g:'f',
+   d:'Nella Mezzaluna fertile gli esseri umani iniziano a coltivare cereali e allevare animali: nascono i primi villaggi stabili.',
+   f:'Zeder, «The origins of agriculture in the Near East», Current Anthropology 52, S4 (2011): circa 11 500 anni fa.' },
+ { id:'scrittura', a:5200, t:'La scrittura', c:'l\'invenzione della scrittura', g:'f',
+   d:'In Mesopotamia, i Sumeri incidono segni su tavolette d\'argilla: inizia la Storia.',
+   f:'Schmandt-Besserat, «How Writing Came About», University of Texas Press (1996): tavolette di Uruk, circa 3200 a.C.' },
+ { id:'luna69', a:NOW - 1969, t:'Il primo passo sulla Luna', c:'lo sbarco sulla Luna', g:'m',
+   d:'Il 20 luglio 1969 Neil Armstrong scende dal modulo dell\'Apollo 11: per la prima volta un essere umano cammina su un altro corpo celeste.',
+   f:'NASA, «Apollo 11 Mission Overview»: 20 luglio 1969.' }
+];
+
+/* ===================== LE SCENE ===================== */
+// piccolo generatore pseudo-casuale per le stelle, uguale a ogni apertura
+function rng(seed){ return function(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+function stars(n, seed, ymax){ var r = rng(seed), s = ''; for (var i = 0; i < n; i++){ s += '<circle class="' + (i % 3 ? '' : 'tw') + '" style="animation-delay:' + (r() * 3).toFixed(2) + 's" cx="' + (r() * 200).toFixed(1) + '" cy="' + (r() * (ymax || 120)).toFixed(1) + '" r="' + (0.3 + r() * 0.8).toFixed(2) + '" fill="#fff"/>'; } return s; }
+function sky(id, a, b){ return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="200" height="120" fill="url(#' + id + ')"/>'; }
+function rad(id, c1, c2){ return '<radialGradient id="' + id + '"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '" stop-opacity="0"/></radialGradient>'; }
+function sea(y, c){ return '<g class="wave"><path d="M-40 ' + y + ' q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V120 H-40z" fill="' + c + '"/></g>'; }
+function ground(y, c){ return '<path d="M0 ' + y + ' Q50 ' + (y - 6) + ' 100 ' + y + ' T200 ' + y + ' V120 H0z" fill="' + c + '"/>'; }
+function tree(x, y, h, c){ return '<rect x="' + (x - 1.5) + '" y="' + (y - h) + '" width="3" height="' + h + '" fill="#6b4a2b"/><circle cx="' + x + '" cy="' + (y - h) + '" r="' + (h * 0.45) + '" fill="' + c + '"/>'; }
+var SCENES = {
+ bigbang: function(){ return '<defs>' + rad('bb', '#fff', '#ff7a1a') + '</defs><rect width="200" height="120" fill="#05030a"/><circle class="pulse" cx="100" cy="60" r="55" fill="url(#bb)"/><circle class="pulse" cx="100" cy="60" r="16" fill="#fff"/>' + stars(30, 3); },
+ atomi: function(){ var s = sky('at', '#2a1640', '#0d0820'), r = rng(9); for (var i = 0; i < 14; i++){ var x = 10 + r() * 180, y = 10 + r() * 100; s += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="2.2" fill="#ff8a5b"/><ellipse class="spin" cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="6" ry="2.5" fill="none" stroke="#9fd8ff" stroke-width=".6"/>'; } return s + '<text x="100" y="114" font-size="7" fill="#9fd8ff" text-anchor="middle" font-family="Roboto Mono,monospace">H · He</text>'; },
+ stelle: function(){ return '<defs>' + rad('st', '#bfe3ff', '#3a6cff') + '</defs><rect width="200" height="120" fill="#04060f"/>' + stars(50, 7) + '<circle class="pulse" cx="70" cy="50" r="18" fill="url(#st)"/><circle cx="70" cy="50" r="5" fill="#fff"/><circle class="pulse" cx="150" cy="80" r="11" fill="url(#st)"/><circle cx="150" cy="80" r="3" fill="#fff"/>'; },
+ galassie: function(){ return '<rect width="200" height="120" fill="#03040b"/>' + stars(60, 11) + '<g transform="translate(100 60) rotate(-25)"><ellipse rx="52" ry="16" fill="#3b4aa8" opacity=".35"/><ellipse rx="34" ry="10" fill="#7c8cff" opacity=".45"/><ellipse class="pulse" rx="10" ry="5" fill="#ffe7b0"/></g><g transform="translate(35 25) rotate(30)"><ellipse rx="14" ry="5" fill="#b38cff" opacity=".5"/><ellipse rx="3" ry="2" fill="#fff"/></g>'; },
+ sole: function(){ var s = '<defs>' + rad('sn', '#fff6c0', '#ff9a1a') + '</defs><rect width="200" height="120" fill="#06050c"/>' + stars(25, 5); s += '<ellipse cx="100" cy="62" rx="90" ry="22" fill="none" stroke="#c48a4a" stroke-width="7" opacity=".35"/><ellipse cx="100" cy="62" rx="70" ry="16" fill="none" stroke="#e0a865" stroke-width="4" opacity=".4"/>'; return s + '<circle class="pulse" cx="100" cy="62" r="30" fill="url(#sn)"/><circle cx="100" cy="62" r="11" fill="#fff4b0"/>'; },
+ terra: function(){ return '<rect width="200" height="120" fill="#07050c"/>' + stars(25, 13) + '<circle cx="100" cy="64" r="36" fill="#7a2a10"/><path d="M75 50 q10 8 22 2 t26 6 M70 72 q16 -6 30 4 t30 -4" stroke="#ffb03a" stroke-width="3" fill="none"/><circle cx="85" cy="80" r="4" fill="#ffcf5a"/><g fill="#9a8a7a"><circle cx="30" cy="20" r="3"/><circle cx="170" cy="30" r="2.5"/><path d="M160 14 l-18 14" stroke="#ffcf5a" stroke-width="1.2"/></g>'; },
+ luna: function(){ return '<rect width="200" height="120" fill="#05050b"/>' + stars(25, 17) + '<circle cx="80" cy="64" r="34" fill="#8a3a1a"/><circle cx="122" cy="44" r="16" fill="#b05a3a"/><g fill="#d9a07a"><circle cx="108" cy="54" r="3"/><circle cx="115" cy="60" r="2"/><circle cx="100" cy="50" r="2.4"/><circle cx="160" cy="30" r="2"/><circle cx="150" cy="40" r="1.6"/></g><path d="M104 56 q20 -8 40 -2" stroke="#ffcf5a" stroke-width="1" fill="none" opacity=".6"/><circle cx="170" cy="24" r="9" fill="#cfc8bd"/>'; },
+ crosta: function(){ return sky('cr', '#3a1a12', '#7a3a20') + '<path d="M0 70 L40 64 L80 72 L120 62 L160 70 L200 64 V120 H0z" fill="#3a3535"/><path d="M0 92 L60 88 L110 96 L200 90" stroke="#ff7a2a" stroke-width="1.6" fill="none"/><path d="M40 64 L48 120 M120 62 L112 120" stroke="#ff5a1a" stroke-width="1" opacity=".7"/><polygon points="150,70 165,40 180,70" fill="#2a2525"/><circle class="pulse" cx="165" cy="38" r="5" fill="#ff8a2a"/><g transform="translate(60 102)"><polygon points="0,-8 5,0 0,8 -5,0" fill="#e8c07a" stroke="#fff" stroke-width=".6"/></g><text x="74" y="106" font-size="6" fill="#e8c07a" font-family="Roboto Mono,monospace">zircone</text>'; },
+ oceani: function(){ var s = sky('oc', '#4a4a5a', '#7a7a8a') + '<g fill="#5a5a6a"><ellipse cx="50" cy="22" rx="40" ry="10"/><ellipse cx="140" cy="16" rx="50" ry="11"/></g>', r = rng(4); for (var i = 0; i < 30; i++){ var x = r() * 200, y = 25 + r() * 50; s += '<line x1="' + x.toFixed(0) + '" y1="' + y.toFixed(0) + '" x2="' + (x - 2).toFixed(0) + '" y2="' + (y + 7).toFixed(0) + '" stroke="#bfe3ff" stroke-width=".8" opacity=".7"/>'; } return s + '<polygon points="140,80 160,50 180,80" fill="#3a3535"/>' + sea(82, '#1f5f8a'); },
+ organiche: function(){ return sky('or', '#2f6f9a', '#0f3f5f') + '<path d="M150 0 l-10 26 l8 0 l-12 28" stroke="#fff6a0" stroke-width="2" fill="none" class="tw"/><g class="bob"><g stroke="#00e49a" stroke-width="1.2" fill="#0f3f5f"><line x1="60" y1="70" x2="74" y2="62"/><line x1="74" y1="62" x2="88" y2="70"/><line x1="88" y1="70" x2="102" y2="62"/><line x1="74" y1="62" x2="74" y2="48"/><circle cx="60" cy="70" r="4"/><circle cx="74" cy="62" r="4"/><circle cx="88" cy="70" r="4"/><circle cx="102" cy="62" r="4"/><circle cx="74" cy="48" r="4"/></g><g stroke="#ffd23f" stroke-width="1.2" fill="#0f3f5f"><polygon points="120,90 130,84 140,90 140,100 130,106 120,100"/><circle cx="150" cy="84" r="3.5"/><line x1="140" y1="90" x2="147" y2="86"/></g></g>' + sea(108, '#0a2f4a'); },
+ procarioti: function(){ var s = sky('pr', '#2f7f9a', '#174f6a'); s += '<g fill="#3fae6a" stroke="#1f6f3f" stroke-width="1"><path d="M10 120 V100 q15 -12 30 0 V120z"/><path d="M50 120 V92 q18 -14 36 0 V120z"/><path d="M98 120 V104 q12 -10 24 0 V120z"/><path d="M132 120 V96 q20 -14 40 0 V120z"/></g><g stroke="#1f6f3f" stroke-width=".7" fill="none"><path d="M55 100 q13 -8 26 0 M55 108 q13 -8 26 0 M137 104 q15 -9 30 0"/></g>'; var r = rng(21); for (var i = 0; i < 6; i++){ var x = 20 + r() * 160, y = 25 + r() * 45; s += '<g class="bob" style="animation-delay:' + (i * .4) + 's"><rect x="' + x.toFixed(0) + '" y="' + y.toFixed(0) + '" width="14" height="6" rx="3" fill="#8ff0b8" stroke="#1f6f3f" stroke-width=".7"/></g>'; } return s; },
+ ossigeno: function(){ var s = sky('ox', '#7fc8f0', '#2f8ac0') + '<circle cx="170" cy="22" r="12" fill="#ffe27a"/>'; var r = rng(31); for (var i = 0; i < 12; i++){ var x = 10 + r() * 180, y = 20 + r() * 60; s += '<g class="bob" style="animation-delay:' + (r() * 3).toFixed(1) + 's"><circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="4" fill="none" stroke="#fff" stroke-width=".9"/><text x="' + x.toFixed(0) + '" y="' + (y + 2).toFixed(0) + '" font-size="5" fill="#fff" text-anchor="middle" font-family="Roboto Mono,monospace">O₂</text></g>'; } return s + sea(95, '#1f6f9a') + '<g fill="#2fae5a"><circle cx="40" cy="104" r="5"/><circle cx="48" cy="108" r="4"/><circle cx="130" cy="106" r="5"/></g>'; },
+ eucarioti: function(){ return sky('eu', '#1f5f7a', '#0f3a4f') + '<g class="bob"><ellipse cx="100" cy="60" rx="58" ry="38" fill="#9fe0c8" opacity=".85" stroke="#2f8f6f" stroke-width="1.5"/><circle cx="95" cy="58" r="14" fill="#b38cff" stroke="#6f4fbf" stroke-width="1.2"/><circle cx="95" cy="58" r="4" fill="#6f4fbf"/><g fill="#ff9a6a" stroke="#b05a3a" stroke-width=".8"><ellipse cx="132" cy="48" rx="9" ry="5"/><ellipse cx="70" cy="80" rx="8" ry="4.5" transform="rotate(25 70 80)"/><ellipse cx="128" cy="78" rx="8" ry="4.5" transform="rotate(-20 128 78)"/></g><path d="M130 47 q2 -3 4 0 t4 0" stroke="#b05a3a" stroke-width=".6" fill="none"/></g><text x="95" y="38" font-size="6" fill="#fff" text-anchor="middle" font-family="Roboto Mono,monospace">nucleo</text>'; },
+ pluri: function(){ var s = sky('pl', '#1f5f7a', '#0f3a4f') + '<g class="bob">'; for (var i = 0; i < 7; i++){ var y = 100 - i * 11; s += '<rect x="' + (92 + (i % 2) * 2) + '" y="' + y + '" width="14" height="10" rx="3" fill="#e8667a" stroke="#9a2a3a" stroke-width=".8"/>'; } s += '</g><g class="bob" style="animation-delay:1s">'; for (var j = 0; j < 4; j++) s += '<circle cx="' + (40 + j * 7) + '" cy="' + (50 + (j % 2) * 6) + '" r="4" fill="#7fd08a" stroke="#2f7f3f" stroke-width=".7"/>'; return s + '</g>' + ground(112, '#3a5a4a'); },
+ animali: function(){ return sky('an', '#3f8fb0', '#1a4f6a') + ground(100, '#c9b27a') + '<g class="bob"><ellipse cx="60" cy="96" rx="16" ry="5" fill="#d98a6a"/><path d="M48 96 h24 M52 93 h16 M52 99 h16" stroke="#9a4a2a" stroke-width=".7"/></g><g><path d="M120 100 q-4 -30 2 -50 q6 20 2 50z" fill="#e0a070" stroke="#9a5a2a" stroke-width=".8"/><path d="M122 56 l-6 6 M122 64 l6 6 M122 72 l-6 6 M122 80 l6 6" stroke="#9a5a2a" stroke-width=".7"/></g><circle cx="160" cy="98" r="7" fill="#c97ab0" opacity=".85"/><path d="M160 91 v14 M153 98 h14 M155 93 l10 10 M165 93 l-10 10" stroke="#7a3a6a" stroke-width=".6"/>'; },
+ cambriano: function(){ return sky('cb', '#2f8fb0', '#0f4f6a') + ground(104, '#bfa36a') + '<g class="bob"><ellipse cx="80" cy="96" rx="20" ry="10" fill="#8a6a4a" stroke="#4a3a2a" stroke-width="1"/><path d="M62 96 h36 M66 90 v12 M74 88 v16 M82 88 v16 M90 89 v14" stroke="#4a3a2a" stroke-width=".8"/><circle cx="64" cy="92" r="1.4" fill="#000"/></g><g class="bob" style="animation-delay:1.2s"><path d="M130 50 q20 -8 34 0 q-14 10 -34 0z" fill="#c97a4a"/><path d="M164 50 l8 -6 M164 50 l8 6" stroke="#c97a4a" stroke-width="2"/><circle cx="134" cy="48" r="1.5" fill="#000"/></g>'; },
+ pesci: function(){ return sky('ps', '#2f8fb0', '#0f3f5a') + '<g class="bob"><path d="M60 60 q30 -16 60 0 q-30 16 -60 0z" fill="#9ac4d8" stroke="#3a6a8a" stroke-width="1"/><path d="M120 60 l14 -10 v20z" fill="#9ac4d8" stroke="#3a6a8a" stroke-width="1"/><circle cx="70" cy="58" r="2" fill="#000"/><path d="M75 60 h40" stroke="#3a6a8a" stroke-width=".8" stroke-dasharray="2 2"/></g><g class="bob" style="animation-delay:1.5s" opacity=".7"><path d="M140 90 q15 -8 30 0 q-15 8 -30 0z" fill="#9ac4d8"/><path d="M170 90 l7 -5 v10z" fill="#9ac4d8"/></g>' + ground(112, '#6a5a3a'); },
+ piante: function(){ var s = sky('pi', '#9ad0f0', '#d0ecff') + '<circle cx="170" cy="22" r="11" fill="#ffe27a"/>' + ground(92, '#8a6a4a') + sea(100, '#2f7fa0'); for (var i = 0; i < 9; i++){ var x = 14 + i * 9; s += '<path d="M' + x + ' 92 q-2 -10 2 -16 q2 6 -2 16" fill="#4fae5a"/>'; } return s; },
+ foreste: function(){ var s = sky('fo', '#8ac8e8', '#cfeaf8') + ground(104, '#5a7a3a'); for (var i = 0; i < 6; i++){ var x = 20 + i * 32, h = 50 + (i % 3) * 14; s += '<rect x="' + (x - 3) + '" y="' + (104 - h) + '" width="6" height="' + h + '" fill="#6b4a2b"/><g fill="#3f8f3f"><path d="M' + x + ' ' + (104 - h) + ' l-12 -8 M' + x + ' ' + (104 - h) + ' l12 -8 M' + x + ' ' + (104 - h) + ' l-6 -12 M' + x + ' ' + (104 - h) + ' l6 -12" stroke="#3f8f3f" stroke-width="3" stroke-linecap="round"/></g>'; } return s; },
+ tetrapodi: function(){ return sky('tp', '#8ac8e8', '#cfeaf8') + '<path d="M0 90 Q60 82 110 90 V120 H0z" fill="#2f7fa0"/><path d="M100 90 Q150 80 200 86 V120 H100z" fill="#8a7a4a"/><g class="bob"><path d="M60 88 q30 -14 60 -4 q-28 12 -60 4z" fill="#8a9a5a" stroke="#4a5a2a" stroke-width="1"/><path d="M60 88 l-14 -6 v12z" fill="#8a9a5a"/><path d="M100 90 l6 8 M86 90 l4 8" stroke="#4a5a2a" stroke-width="2.4" stroke-linecap="round"/><circle cx="114" cy="83" r="1.6" fill="#000"/></g>' + tree(165, 86, 26, '#3f8f3f'); },
+ rettili: function(){ return sky('re', '#9ad0f0', '#e0f2ff') + ground(100, '#a08a5a') + tree(30, 100, 40, '#2f7f3f') + '<g><ellipse cx="110" cy="94" rx="26" ry="6" fill="#6a8a3a"/><circle cx="138" cy="91" r="5" fill="#6a8a3a"/><path d="M84 94 q-20 2 -28 8" stroke="#6a8a3a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M96 98 l-4 6 M124 98 l4 6" stroke="#4a6a2a" stroke-width="2.4"/><circle cx="140" cy="90" r="1" fill="#000"/></g><ellipse cx="170" cy="98" rx="5" ry="6.5" fill="#f4ecd2" stroke="#b0a080" stroke-width=".6"/>'; },
+ permiano: function(){ return sky('pe', '#5a2a1a', '#a04a1a') + ground(96, '#3a2a25') + '<polygon points="60,96 90,40 120,96" fill="#2a1f1c"/><circle class="pulse" cx="90" cy="38" r="9" fill="#ff7a1a"/><path d="M90 40 q-20 -20 -40 -30 M90 40 q10 -24 30 -36" stroke="#5a4a4a" stroke-width="10" fill="none" opacity=".6" stroke-linecap="round"/><path d="M84 52 l-8 44 M96 52 l10 44" stroke="#ff5a1a" stroke-width="3"/><g fill="#d0c0a0" opacity=".8"><path d="M150 104 l14 0 l-2 4 l-10 0z"/><circle cx="168" cy="104" r="2"/></g>'; },
+ dinosauri: function(){ return sky('di', '#f0c890', '#ffe8c0') + ground(100, '#c09a5a') + '<g class="bob"><ellipse cx="100" cy="76" rx="20" ry="8" fill="#5a8a4a"/><path d="M118 72 q10 -14 16 -14 q6 0 4 6 q-6 2 -12 12z" fill="#5a8a4a"/><circle cx="133" cy="60" r="1.3" fill="#000"/><path d="M82 76 q-20 4 -34 -2" stroke="#5a8a4a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M96 82 l-2 18 M106 82 l2 18" stroke="#4a7a3a" stroke-width="3.5" stroke-linecap="round"/></g>' + tree(170, 100, 30, '#4f8f3f'); },
+ mammiferi: function(){ return sky('ma', '#1a2050', '#3a3a70') + '<circle cx="160" cy="24" r="10" fill="#f4f0d8"/>' + stars(20, 41, 50) + ground(96, '#3a4a2a') + '<g><ellipse cx="96" cy="90" rx="13" ry="6" fill="#8a6a4a"/><circle cx="110" cy="87" r="5" fill="#8a6a4a"/><circle cx="111" cy="82" r="2" fill="#a0806a"/><circle cx="113" cy="86" r="1" fill="#fff"/><path d="M83 90 q-10 0 -14 -6" stroke="#8a6a4a" stroke-width="1.5" fill="none"/></g><g opacity=".5"><path d="M20 96 q4 -40 30 -40 q20 0 26 40" fill="#2a3a2a"/></g>'; },
+ uccelli: function(){ return sky('uc', '#9ad0f0', '#e0f2ff') + ground(104, '#a8b07a') + tree(40, 104, 38, '#4f8f3f') + '<g class="bob"><ellipse cx="110" cy="56" rx="14" ry="7" fill="#7a5a3a"/><circle cx="125" cy="51" r="5" fill="#7a5a3a"/><path d="M129 52 l6 1 l-6 2" fill="#c9a06a"/><path d="M100 54 q-14 -20 -32 -14 q14 4 24 18z" fill="#a0805a"/><path d="M118 54 q12 -22 30 -18 q-14 6 -22 20z" fill="#a0805a"/><path d="M96 58 l-26 6 M96 58 l-24 10" stroke="#7a5a3a" stroke-width="2"/><circle cx="126" cy="50" r="1" fill="#000"/></g>'; },
+ fiori: function(){ var s = sky('fi', '#9ad0f0', '#e0f2ff') + ground(98, '#5a9a4a'), cols = ['#ff6fae', '#ffd23f', '#b38cff', '#ff8a5b', '#6fd3ff']; for (var i = 0; i < 7; i++){ var x = 18 + i * 27, y = 80 - (i % 2) * 8, c = cols[i % 5]; s += '<path d="M' + x + ' 100 V' + y + '" stroke="#2f7f3f" stroke-width="1.6"/>'; for (var k = 0; k < 5; k++){ var an = k * 72 * Math.PI / 180; s += '<circle cx="' + (x + Math.cos(an) * 5).toFixed(1) + '" cy="' + (y + Math.sin(an) * 5).toFixed(1) + '" r="3.6" fill="' + c + '"/>'; } s += '<circle cx="' + x + '" cy="' + y + '" r="2.4" fill="#fff4b0"/>'; } return s + '<g class="bob"><ellipse cx="120" cy="40" rx="4" ry="2.6" fill="#ffd23f"/><path d="M120 40 h-4 M118 38 h4" stroke="#000" stroke-width=".8"/><ellipse cx="118" cy="37" rx="3" ry="2" fill="#fff" opacity=".8"/></g>'; },
+ kt: function(){ return sky('kt', '#3a1a1a', '#c0501a') + ground(100, '#3a2a20') + '<path d="M180 4 L120 70" stroke="#ffcf5a" stroke-width="7" stroke-linecap="round" opacity=".55"/><circle cx="120" cy="72" r="9" fill="#fff4b0"/><circle class="pulse" cx="120" cy="80" r="24" fill="#ff7a1a" opacity=".55"/><g opacity=".8"><ellipse cx="44" cy="92" rx="14" ry="5" fill="#2a3a2a"/><path d="M56 90 q8 -10 12 -10" stroke="#2a3a2a" stroke-width="3.5" fill="none"/></g>'; },
+ ominini: function(){ return sky('om', '#f0c890', '#ffe8c0') + ground(98, '#c0a060') + tree(160, 98, 34, '#7a9a3a') + '<g fill="#5a3a2a"><circle cx="80" cy="56" r="6"/><rect x="75" y="62" width="10" height="20" rx="4"/><path d="M77 82 l-3 16 M83 82 l3 16" stroke="#5a3a2a" stroke-width="3.5" stroke-linecap="round"/><path d="M76 66 l-8 12 M84 66 l8 12" stroke="#5a3a2a" stroke-width="3" stroke-linecap="round"/></g>'; },
+ homo: function(){ return sky('ho', '#f0c890', '#ffe8c0') + ground(98, '#b09060') + '<g fill="#6a4a3a"><circle cx="90" cy="54" r="6.5"/><rect x="85" y="61" width="11" height="22" rx="4"/><path d="M87 83 l-2 15 M94 83 l2 15" stroke="#6a4a3a" stroke-width="3.6" stroke-linecap="round"/><path d="M86 66 l-6 14 M95 66 l10 8" stroke="#6a4a3a" stroke-width="3" stroke-linecap="round"/></g><polygon points="104,72 116,66 112,78" fill="#8a8a8a" stroke="#4a4a4a" stroke-width=".8"/><polygon points="130,96 142,90 140,98" fill="#9a9a9a"/>'; },
+ fuoco: function(){ return sky('fu', '#10142a', '#2a2040') + stars(25, 51, 50) + ground(98, '#2a2a20') + '<g><path d="M96 98 l12 -6 M96 92 l12 6" stroke="#6b4a2b" stroke-width="3"/><path class="pulse" d="M102 94 q-12 -12 0 -30 q2 12 8 14 q4 10 -8 16z" fill="#ff8a1a"/><path class="pulse" d="M102 94 q-6 -6 0 -16 q4 8 4 10 q0 4 -4 6z" fill="#ffe27a"/></g><circle cx="102" cy="84" r="30" fill="#ff8a1a" opacity=".12"/><g fill="#3a2a2a"><circle cx="60" cy="66" r="6"/><rect x="55" y="72" width="10" height="20" rx="4"/></g><g fill="#3a2a2a"><circle cx="146" cy="70" r="6"/><rect x="141" y="76" width="10" height="16" rx="4"/></g>'; },
+ sapiens: function(){ return sky('sa', '#9ad0f0', '#e0f2ff') + ground(100, '#c0a060') + '<g fill="#7a5a4a"><circle cx="86" cy="52" r="6.5"/><rect x="81" y="59" width="11" height="24" rx="4"/><path d="M83 83 l-2 17 M90 83 l2 17" stroke="#7a5a4a" stroke-width="3.6" stroke-linecap="round"/><path d="M82 64 l-8 14 M91 64 l14 -10" stroke="#7a5a4a" stroke-width="3" stroke-linecap="round"/></g><path d="M104 54 l18 -24" stroke="#6b4a2b" stroke-width="1.6"/><polygon points="121,31 126,24 124,33" fill="#8a8a8a"/><g fill="#a05a3a" opacity=".85"><path d="M150 60 q8 -6 16 0 q-2 6 -8 6 q-6 0 -8 -6z"/><path d="M152 70 h12 M156 72 l-2 6 M162 72 l2 6" stroke="#a05a3a" stroke-width="1.4"/></g>'; },
+ agricoltura: function(){ var s = sky('ag', '#9ad0f0', '#e0f2ff') + '<circle cx="170" cy="22" r="11" fill="#ffe27a"/>' + ground(80, '#8ab05a'); for (var r = 0; r < 4; r++) s += '<path d="M0 ' + (88 + r * 8) + ' H200" stroke="#c9a85a" stroke-width="4"/>'; for (var i = 0; i < 10; i++){ var x = 10 + i * 19; s += '<path d="M' + x + ' 84 V68" stroke="#c9a85a" stroke-width="1.4"/><ellipse cx="' + x + '" cy="66" rx="2" ry="5" fill="#e8c05a"/>'; } return s + '<g><rect x="140" y="56" width="26" height="20" fill="#c9a07a"/><polygon points="136,58 153,44 170,58" fill="#8a5a3a"/><rect x="150" y="64" width="6" height="12" fill="#5a3a2a"/></g>'; },
+ scrittura: function(){ var s = sky('sc', '#f0d8a0', '#e0c080') + '<rect x="50" y="18" width="100" height="86" rx="10" fill="#c9a06a" stroke="#8a6a3a" stroke-width="1.5"/>', r = rng(61); for (var row = 0; row < 6; row++) for (var k = 0; k < 7; k++){ var x = 60 + k * 12 + r() * 3, y = 30 + row * 12; s += '<path d="M' + x.toFixed(0) + ' ' + y + ' l4 2 l-4 2 z M' + (x + 5).toFixed(0) + ' ' + (y + 2) + ' h' + (2 + r() * 4).toFixed(0) + '" fill="#7a5a2a" stroke="#7a5a2a" stroke-width=".8"/>'; } return s; },
+ luna69: function(){ return '<rect width="200" height="120" fill="#05050a"/>' + stars(30, 71, 70) + '<circle cx="160" cy="26" r="12" fill="#2f7fd0"/><path d="M152 22 q6 -4 10 2 q4 6 10 2" fill="#3fae5a"/>' + '<path d="M0 92 Q60 86 120 92 T200 90 V120 H0z" fill="#9a9a9a"/><g fill="#7a7a7a"><ellipse cx="40" cy="104" rx="10" ry="3"/><ellipse cx="150" cy="108" rx="14" ry="3.5"/></g><g><rect x="80" y="70" width="10" height="16" rx="3" fill="#f0f0f0"/><circle cx="85" cy="64" r="6" fill="#f0f0f0"/><rect x="81.5" y="61" width="7" height="4" rx="2" fill="#d0a020"/><path d="M82 86 l-2 8 M88 86 l2 8" stroke="#f0f0f0" stroke-width="3" stroke-linecap="round"/></g><path d="M104 90 V60" stroke="#ccc" stroke-width="1"/><rect x="104" y="60" width="16" height="10" fill="#fff"/><g fill="#c0392b"><rect x="104" y="60" width="16" height="1.4"/><rect x="104" y="63" width="16" height="1.4"/><rect x="104" y="66" width="16" height="1.4"/></g><rect x="104" y="60" width="7" height="5" fill="#2a3a8a"/>'; }
+};
+
+/* ===================== FORMATI ===================== */
+function itNum(x, dec){ return x.toLocaleString('it-IT', { minimumFractionDigits:dec || 0, maximumFractionDigits:dec || 0 }); }
+function agoText(e){
+  var a = e.a;
+  if (e.id === 'luna69') return 'nel 1969 (' + itNum(a) + ' anni fa)';
+  if (e.id === 'atomi') return '13,8 miliardi di anni fa (380 000 anni dopo il Big Bang)';
+  if (a >= 1e9) return itNum(a / 1e9, a === 13.787e9 ? 3 : (a % 1e7 ? 3 : 2)).replace(/0+$/, '').replace(/,$/, '') + ' miliardi di anni fa';
+  if (a >= 1e6) return itNum(a / 1e6, a % 1e6 ? 2 : 0).replace(/(,\d*?)0+$/, '$1').replace(/,$/, '') + (a === 1e6 ? ' milione di anni fa' : ' milioni di anni fa');
+  return 'circa ' + itNum(a) + ' anni fa';
+}
+
+/* ===================== COSTRUZIONE ===================== */
+var T0 = EV[0].a, cur = 0;
+function el(id){ return document.getElementById(id); }
+el('strip').innerHTML = EV.map(function(e, i){
+  return '<article class="card" id="c' + i + '" data-i="' + i + '"><svg viewBox="0 0 200 120" role="img" aria-label="' + e.t + '">' + SCENES[e.id]() + '</svg>'
+    + '<div class="body"><span class="when">' + agoText(e) + (e.stima ? ' · stima' : '') + '<span class="n">' + (i + 1) + '/' + EV.length + '</span></span><h3>' + e.t + '</h3><p>' + e.d + '</p><div class="src"><b>Fonte:</b> ' + e.f + '</div></div></article>';
+}).join('');
+// barra in scala
+var sc = '<div class="track"></div>';
+EV.forEach(function(e, i){ sc += '<button type="button" class="dotm" data-i="' + i + '" title="' + e.t + '" aria-label="' + e.t + '" style="left:' + ((1 - e.a / T0) * 100).toFixed(3) + '%"></button>'; });
+sc += '<span class="lab l" style="left:0">Big Bang</span><span class="lab" style="left:' + ((1 - 4.567e9 / T0) * 100).toFixed(1) + '%">Sole</span><span class="lab v" style="left:' + ((1 - 3.48e9 / T0) * 100).toFixed(1) + '%">vita</span><span class="lab r" style="left:100%">oggi</span>';
+el('scale').innerHTML = sc;
+el('pctAnim').textContent = itNum(575e6 / T0 * 100, 1) + '%';
+el('refs').innerHTML = EV.map(function(e){ return '<li><b>' + e.t + '</b> – ' + agoText(e) + '. ' + e.f + '</li>'; }).join('');
+
+function goTo(i, smooth){
+  cur = Math.max(0, Math.min(EV.length - 1, i));
+  var c = el('c' + cur), s = el('strip');
+  s.scrollTo({ left:c.offsetLeft - (s.clientWidth - c.clientWidth) / 2 - s.offsetLeft, behavior:smooth === false ? 'auto' : 'smooth' });
+  mark();
+}
+function mark(){
+  document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('on', +c.dataset.i === cur); });
+  document.querySelectorAll('.dotm').forEach(function(d){ d.classList.toggle('on', +d.dataset.i === cur); });
+}
+var scT = null;
+el('strip').addEventListener('scroll', function(){
+  clearTimeout(scT);
+  scT = setTimeout(function(){
+    var s = el('strip'), mid = s.scrollLeft + s.clientWidth / 2 + s.offsetLeft, best = 0, bd = 1e9;
+    document.querySelectorAll('.card').forEach(function(c){ var d = Math.abs(c.offsetLeft + c.clientWidth / 2 - mid); if (d < bd){ bd = d; best = +c.dataset.i; } });
+    if (best !== cur){ cur = best; mark(); }
+  }, 90);
+});
+el('prev').addEventListener('click', function(){ goTo(cur - 1); });
+el('next').addEventListener('click', function(){ goTo(cur + 1); });
+el('first').addEventListener('click', function(){ goTo(0); });
+el('scale').addEventListener('click', function(ev){
+  var d = ev.target.closest('.dotm');
+  if (!d){ // tocco sulla barra: tappa più vicina
+    var r = el('scale').getBoundingClientRect(), f = (ev.clientX - r.left) / r.width, best = 0, bd = 9;
+    EV.forEach(function(e, i){ var dd = Math.abs(1 - e.a / T0 - f); if (dd < bd){ bd = dd; best = i; } }); goTo(best); return;
+  }
+  goTo(+d.dataset.i);
+});
+el('strip').addEventListener('keydown', function(ev){ if (ev.key === 'ArrowRight'){ ev.preventDefault(); goTo(cur + 1); } if (ev.key === 'ArrowLeft'){ ev.preventDefault(); goTo(cur - 1); } });
+mark();
+
+/* ===================== IL CALCOLATORE ===================== */
+var opts = EV.map(function(e, i){ return '<option value="' + i + '">' + e.c + '</option>'; }).join('');
+el('selA').innerHTML = opts; el('selB').innerHTML = opts;
+el('selA').value = '7'; el('selB').value = '10';
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function calc(){
+  var A = EV[+el('selA').value], B = EV[+el('selB').value];
+  el('verbA').textContent = 'fosse avvenut' + (A.g === 'f' ? 'a' : 'o');
+  el('verbB').textContent = 'sarebbe avvenut' + (B.g === 'f' ? 'a' : 'o');
+  if (B.a > A.a || A === B){
+    el('clock').textContent = '--:--:--'; el('dial').innerHTML = '';
+    el('math').innerHTML = '<span class="err">' + (A === B ? 'Scegli due eventi diversi.' : 'Questo evento viene <b>prima</b> di quello di partenza: avverrebbe «ieri», prima di mezzanotte. Scegli un evento più recente.') + '</span>';
+    return;
+  }
+  var frac = (A.a - B.a) / A.a, sec = frac * 86400, h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  var txt = pad(h) + ':' + pad(m) + ':' + pad(Math.floor(s)), left = 86400 - sec;
+  // vicino alla mezzanotte servono i decimali dei secondi: tante cifre quante ne servono a vedere la differenza
+  var dec = left < 60 ? Math.min(9, Math.max(2, Math.ceil(-Math.log10(left)) + 2)) : 0;
+  function trunc(v, d){ var k = Math.pow(10, d); return (Math.floor(v * k) / k).toFixed(d).replace('.', ','); }
+  if (dec) txt = pad(h) + ':' + pad(m) + ':' + (s < 10 ? '0' : '') + trunc(s, dec);
+  el('clock').textContent = txt;
+  var tail = left < 60 ? ' Mancano solo <b>' + left.toPrecision(2).replace('.', ',') + ' secondi</b> alla mezzanotte successiva, cioè a oggi.' : (left < 3600 ? ' Mancano <b>' + itNum(left / 60, 1) + ' minuti</b> alla mezzanotte successiva, cioè a oggi.' : '');
+  el('math').innerHTML = '<b>' + A.c + '</b>: ' + agoText(A) + '; <b>' + B.c + '</b>: ' + agoText(B) + '.<br>'
+    + 'Tra i due eventi passa la frazione <b>(' + itNum(A.a, 0) + ' − ' + itNum(B.a, 0) + ') : ' + itNum(A.a, 0) + ' = ' + itNum(frac * 100, frac > 0.999 ? 5 : 2) + '%</b> del tempo che va da quell\'evento a oggi, '
+    + 'e il ' + itNum(frac * 100, frac > 0.999 ? 5 : 2) + '% di 24 ore è ' + txt + '.' + tail;
+  // orologio a 24 ore
+  var an = frac * 2 * Math.PI, x = Math.sin(an) * 40, y = -Math.cos(an) * 40, big = frac > 0.5 ? 1 : 0, d = '';
+  d += '<circle r="44" fill="#0b111b" stroke="#2c3b4f" stroke-width="2"/>';
+  for (var k = 0; k < 24; k++){ var a2 = k / 24 * 2 * Math.PI; d += '<line x1="' + (Math.sin(a2) * 40).toFixed(1) + '" y1="' + (-Math.cos(a2) * 40).toFixed(1) + '" x2="' + (Math.sin(a2) * (k % 6 ? 37 : 34)).toFixed(1) + '" y2="' + (-Math.cos(a2) * (k % 6 ? 37 : 34)).toFixed(1) + '" stroke="#8ba0a0" stroke-width="' + (k % 6 ? .6 : 1.2) + '"/>'; }
+  d += '<path d="M0 0 L0 -40 A40 40 0 ' + big + ' 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + 'z" fill="rgba(0,228,154,.25)"/>';
+  d += '<line x1="0" y1="0" x2="' + (x * .9).toFixed(2) + '" y2="' + (y * .9).toFixed(2) + '" stroke="#e8862a" stroke-width="2.5" stroke-linecap="round"/><circle r="2.5" fill="#e8862a"/>';
+  d += '<text y="-26" font-size="6" fill="#8ba0a0" text-anchor="middle" font-family="Roboto Mono,monospace">0</text><text x="27" y="2" font-size="6" fill="#8ba0a0" text-anchor="middle" font-family="Roboto Mono,monospace">6</text><text y="30" font-size="6" fill="#8ba0a0" text-anchor="middle" font-family="Roboto Mono,monospace">12</text><text x="-27" y="2" font-size="6" fill="#8ba0a0" text-anchor="middle" font-family="Roboto Mono,monospace">18</text>';
+  el('dial').innerHTML = d;
+}
+el('selA').addEventListener('change', calc); el('selB').addEventListener('change', calc);
+// esempi pronti
+var PRE = [['bigbang', 'sole'], ['bigbang', 'sapiens'], ['terra', 'procarioti'], ['terra', 'kt'], ['crosta', 'procarioti'], ['animali', 'scrittura']];
+function idx(id){ for (var i = 0; i < EV.length; i++) if (EV[i].id === id) return i; return 0; }
+el('presets').innerHTML = PRE.map(function(p, k){ return '<button type="button" class="brick ghost" style="--c:#e8862a" data-k="' + k + '">' + EV[idx(p[0])].t + ' → ' + EV[idx(p[1])].t + '</button>'; }).join('');
+el('presets').addEventListener('click', function(ev){ var b = ev.target.closest('[data-k]'); if (!b) return; var p = PRE[+b.dataset.k]; el('selA').value = idx(p[0]); el('selB').value = idx(p[1]); calc(); });
+calc();
+</script>
+</body>
+</html>
