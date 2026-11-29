@@ -48,6 +48,7 @@
   .card h3{margin:0;color:#fff;font-size:15px;line-height:1.3}
   .card p{margin:0;font-size:12px;line-height:1.55}
   .card .src{margin-top:auto;padding-top:6px;font-size:10.5px;color:var(--muted);line-height:1.45;border-top:1px dashed rgba(139,160,160,.25)}
+  .card .where{font-size:11.5px;color:#4fd8ff;font-weight:700}
   .card .n{float:right;color:var(--muted);font-size:11px}
   .nav{display:flex;justify-content:center;gap:10px;margin-top:2px}
 
@@ -91,6 +92,10 @@
   @keyframes met{0%{transform:translate(0,0);opacity:0}10%{opacity:1}70%{transform:translate(-40px,32px);opacity:1}80%,100%{transform:translate(-44px,35px);opacity:0}}
   .met{animation:met 3.3s ease-in infinite}
   @keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:.9}100%{transform:translate(-30px,-38px) scale(2.2);opacity:0}}
+  @keyframes march{to{stroke-dashoffset:-16}}
+  .march{animation:march 1s linear infinite}
+  @keyframes fadeaway{0%,45%{opacity:1}75%,90%{opacity:.08}100%{opacity:1}}
+  .fadeaway{animation:fadeaway 9s ease-in-out infinite}
   .puff{transform-box:fill-box;transform-origin:center;animation:puff 2.2s ease-out infinite}
   @keyframes earth{to{transform:translateX(-30px)}}
   .earth{animation:earth 6s linear infinite}
@@ -103,7 +108,7 @@
   .spin.r{animation-direction:reverse;animation-duration:22s}.spin.s{animation-duration:10s}
   .bob{animation:bob 3s ease-in-out infinite}
   .wave{animation:wave 5s linear infinite}
-  @media (prefers-reduced-motion:reduce){.tw,.pulse,.spin,.bob,.wave,.rain line,.met,.earth,.arm,.night,.puff{animation:none}}
+  @media (prefers-reduced-motion:reduce){.tw,.pulse,.spin,.bob,.wave,.rain line,.met,.earth,.arm,.night,.puff,.march,.fadeaway{animation:none}}
 </style>
 </head>
 <body>
@@ -119,7 +124,7 @@
       <b>STEM in <span>brick</span></b>
     </div>
     <h1>Timeline dell'Universo<span class="dot">.</span></h1>
-    <p>Dal Big Bang a oggi in 40 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
+    <p>Dal Big Bang a oggi in 42 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
   </header>
 
   <div class="scale" id="scale" aria-label="Barra del tempo in scala"></div>
@@ -243,43 +248,49 @@ var EV = [
  { id:'kt', a:66.04e6, t:'L\'asteroide e la fine dei dinosauri', c:'l\'estinzione dei dinosauri', g:'f',
    d:'Un asteroide largo circa 10 km cade nello Yucatán (Messico). Si estinguono i dinosauri non aviani; i mammiferi ne approfittano e si diversificano.',
    f:'Renne et al., «Time scales of critical events around the Cretaceous-Paleogene boundary», Science 339 (2013): 66,04 milioni di anni.' },
- { id:'ominini', a:7e6, t:'I primi ominini', c:'la comparsa dei primi ominini', g:'f',
+ { id:'ominini', l:'Africa centrale', a:7e6, t:'I primi ominini', c:'la comparsa dei primi ominini', g:'f',
    d:'In Africa la nostra linea si separa da quella degli scimpanzé. Sahelanthropus è forse uno dei primi a camminare su due piedi.',
    f:'Brunet et al., «A new hominid from the Upper Miocene of Chad, Central Africa», Nature 418 (2002): circa 7 milioni di anni.' },
- { id:'homo', a:2.8e6, t:'Il genere Homo', c:'la comparsa del genere Homo', g:'f',
+ { id:'homo', l:'Africa orientale', a:2.8e6, t:'Il genere Homo', c:'la comparsa del genere Homo', g:'f',
    d:'Compaiono i primi rappresentanti del genere Homo, con un cervello più grande. Poco dopo fabbricano i primi strumenti di pietra.',
    f:'Villmoare et al., «Early Homo at 2.8 Ma from Ledi-Geraru, Afar, Ethiopia», Science 347 (2015).' },
- { id:'fuoco', a:1e6, t:'L\'uso del fuoco', c:'il primo uso del fuoco', g:'m',
+ { id:'fuoco', l:'Africa', a:1e6, t:'L\'uso del fuoco', c:'il primo uso del fuoco', g:'m',
    d:'Homo erectus impara a usare il fuoco: per scaldarsi, difendersi e cuocere il cibo.',
    f:'Berna et al., «Microstratigraphic evidence of in situ fire in the Acheulean strata of Wonderwerk Cave», PNAS 109 (2012): circa 1 milione di anni.' },
- { id:'sapiens', a:300e3, t:'Homo sapiens', c:'la comparsa di Homo sapiens', g:'f',
+ { id:'sapiens', l:'Africa', a:300e3, t:'Homo sapiens', c:'la comparsa di Homo sapiens', g:'f',
    d:'In Africa compare la nostra specie. Da lì, in decine di migliaia di anni, popolerà tutti i continenti.',
    f:'Hublin et al., «New fossils from Jebel Irhoud, Morocco and the pan-African origin of Homo sapiens», Nature 546 (2017): circa 300 000 anni.' },
- { id:'cognitiva', a:70000, t:'La rivoluzione cognitiva', c:'la rivoluzione cognitiva', g:'f',
+ { id:'cognitiva', l:'Africa, poi ovunque arrivi Homo sapiens', a:70000, t:'La rivoluzione cognitiva', c:'la rivoluzione cognitiva', g:'f',
    d:'Homo sapiens inizia a pensare e comunicare in modo nuovo: linguaggio complesso, simboli, arte, racconti condivisi. Compaiono incisioni, conchiglie forate come ornamenti e, più tardi, le prime pitture nelle grotte.',
    f:'Harari, «Sapiens. Da animali a dèi» (2011, trad. it. 2014): la «rivoluzione cognitiva» tra 70 000 e 30 000 anni fa. Henshilwood et al., «An abstract drawing from the 73,000-year-old levels at Blombos Cave, South Africa», Nature 562 (2018).' },
- { id:'agricoltura', a:11500, t:'L\'agricoltura', c:'la nascita dell\'agricoltura', g:'f',
+ { id:'outafrica', a:60000, l:'Dall\'Africa verso Asia, Australia ed Europa', t:'Out of Africa: Homo sapiens esce dall\'Africa', c:'l\'uscita dall\'Africa di Homo sapiens', g:'f',
+   d:'Piccoli gruppi di Homo sapiens lasciano l\'Africa e in poche decine di migliaia di anni raggiungono Asia, Australia (circa 50 000 anni fa), Europa e infine le Americhe. Tutti gli esseri umani di oggi discendono da queste popolazioni africane.',
+   f:'Bergström et al., «Origins of modern human ancestry», Nature 590 (2021): la principale dispersione fuori dall\'Africa tra circa 70 000 e 50 000 anni fa.' },
+ { id:'neanderthal', a:40000, l:'Europa e Asia occidentale', t:'Insieme ai Neanderthal, poi la loro estinzione', c:'l\'estinzione dei Neanderthal', g:'f',
+   d:'In Europa e in Asia Homo sapiens incontra l\'uomo di Neanderthal: per migliaia di anni le due specie convivono e a volte hanno figli insieme. Circa 40 000 anni fa i Neanderthal si estinguono, ma un po\' del loro DNA è rimasto in noi.',
+   f:'Higham et al., «The timing and spatiotemporal patterning of Neanderthal disappearance», Nature 512 (2014): scomparsa tra 41 000 e 39 000 anni fa. Green et al., Science 328 (2010): gli umani non africani hanno circa l\'1–4% di DNA neanderthaliano.' },
+ { id:'agricoltura', l:'Mezzaluna fertile (Medio Oriente)', a:11500, t:'L\'agricoltura', c:'la nascita dell\'agricoltura', g:'f',
    d:'Nella Mezzaluna fertile gli esseri umani iniziano a coltivare cereali e allevare animali: nascono i primi villaggi stabili.',
    f:'Zeder, «The origins of agriculture in the Near East», Current Anthropology 52, S4 (2011): circa 11 500 anni fa.' },
- { id:'ruota', a:5500, t:'La ruota', c:'l\'invenzione della ruota', g:'f',
+ { id:'ruota', l:'Mesopotamia ed Europa centrale', a:5500, t:'La ruota', c:'l\'invenzione della ruota', g:'f',
    d:'In Mesopotamia e in Europa compaiono i primi carri con le ruote: dischi di legno pieni, fissati a un asse. Trasportare carichi diventa molto più facile.',
    f:'Bakker et al., «The earliest evidence of wheeled vehicles in Europe and the Near East», Antiquity 73 (1999): circa 3500 a.C. La ruota di legno più antica conservata, dalle paludi di Lubiana, ha circa 5150 anni.' },
- { id:'scrittura', a:5200, t:'La scrittura', c:'l\'invenzione della scrittura', g:'f',
+ { id:'scrittura', l:'Mesopotamia (oggi Iraq)', a:5200, t:'La scrittura', c:'l\'invenzione della scrittura', g:'f',
    d:'In Mesopotamia, i Sumeri incidono segni su tavolette d\'argilla: inizia la Storia.',
    f:'Schmandt-Besserat, «How Writing Came About», University of Texas Press (1996): tavolette di Uruk, circa 3200 a.C.' },
- { id:'vapore', y:1769, a:NOW - 1769, t:'1ª rivoluzione industriale: la macchina a vapore', c:'la macchina a vapore', g:'f',
-   d:'James Watt brevetta una macchina a vapore molto più efficiente: il carbone muove fabbriche, treni e navi. Nasce l\'industria moderna.',
+ { id:'vapore', l:'Gran Bretagna', y:1769, a:NOW - 1769, t:'1ª rivoluzione industriale: la macchina a vapore', c:'la macchina a vapore', g:'f',
+   d:'In Gran Bretagna James Watt brevetta una macchina a vapore molto più efficiente: il carbone muove fabbriche, treni e navi. Nasce l\'industria moderna.',
    f:'Brevetto inglese n. 913 di James Watt, 5 gennaio 1769, «A New Invented Method of Lessening the Consumption of Steam and Fuel in Fire Engines».' },
- { id:'elettricita', y:1882, a:NOW - 1882, t:'2ª rivoluzione industriale: l\'elettricità', c:'la diffusione dell\'elettricità', g:'f',
+ { id:'elettricita', l:'Stati Uniti ed Europa', y:1882, a:NOW - 1882, t:'2ª rivoluzione industriale: l\'elettricità', c:'la diffusione dell\'elettricità', g:'f',
    d:'A New York entra in funzione la centrale elettrica di Pearl Street di Thomas Edison: l\'elettricità arriva nelle case e nelle fabbriche, con la lampadina, il motore elettrico e la catena di montaggio.',
    f:'IEEE Milestone «Pearl Street Station, 1882»: la prima centrale elettrica commerciale, attiva dal 4 settembre 1882.' },
- { id:'luna69', a:NOW - 1969, t:'Il primo passo sulla Luna', c:'lo sbarco sulla Luna', g:'m',
+ { id:'luna69', l:'Mare della Tranquillità, Luna (missione degli Stati Uniti)', a:NOW - 1969, t:'Il primo passo sulla Luna', c:'lo sbarco sulla Luna', g:'m',
    d:'Il 20 luglio 1969 Neil Armstrong scende dal modulo dell\'Apollo 11: per la prima volta un essere umano cammina su un altro corpo celeste.',
    f:'NASA, «Apollo 11 Mission Overview»: 20 luglio 1969.' },
- { id:'internet', y:1969, a:NOW - 1969, t:'3ª rivoluzione industriale: Internet', c:'la nascita di Internet', g:'f',
+ { id:'internet', l:'Stati Uniti (California), poi tutto il mondo', y:1969, a:NOW - 1969, t:'3ª rivoluzione industriale: Internet', c:'la nascita di Internet', g:'f',
    d:'Il 29 ottobre 1969 due computer di ARPANET, a Los Angeles e a Stanford, si scambiano il primo messaggio: è l\'antenata di Internet. Con il World Wide Web (1991) l\'informazione diventa digitale e globale.',
    f:'Leiner et al., «A Brief History of the Internet», Internet Society (1997): primo collegamento ARPANET, 29 ottobre 1969. CERN, «The birth of the Web»: World Wide Web, 1991.' },
- { id:'ia', y:2022, a:NOW - 2022, t:'4ª rivoluzione industriale: l\'intelligenza artificiale', c:'l\'intelligenza artificiale generativa', g:'f',
+ { id:'ia', l:'Stati Uniti, Cina, Europa: tutto il mondo', y:2022, a:NOW - 2022, t:'4ª rivoluzione industriale: l\'intelligenza artificiale', c:'l\'intelligenza artificiale generativa', g:'f',
    d:'Le intelligenze artificiali generative, capaci di scrivere testi, creare immagini e programmare, diventano strumenti usati ogni giorno da milioni di persone.',
    f:'Vaswani et al., «Attention Is All You Need» (2017), l\'architettura alla base dei modelli linguistici; OpenAI, lancio pubblico di ChatGPT, 30 novembre 2022.' }
 ];
@@ -299,6 +310,17 @@ function dayNight(svg, i){
   var arm = '<g class="arm" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's"><circle cx="100" cy="16" r="15" fill="#ffe27a" opacity=".25"/><circle cx="100" cy="16" r="10" fill="#ffe27a"/><circle cx="100" cy="244" r="8" fill="#f4f0d8"/><circle cx="97" cy="242" r="2" fill="#d8d2b8"/></g>';
   var night = '<g class="night" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's"><rect width="200" height="120" fill="#0a1030"/>' + stars(22, 90 + i, 60) + '</g>';
   return svg.replace(/(<rect width="200" height="120" fill="url\(#\w+\)"\/>)/, '$1' + arm) + night;
+}
+// un omino: testa e braccia color pelle, tunica, capelli. y = cima della testa
+function person(x, y, skin, cloth, hair, o){
+  o = o || {}; var aL = o.aL || [-7, 13], aR = o.aR || [7, 13], h = o.h || 1, s = '<g transform="translate(' + x + ' ' + y + ') scale(' + h + ')">';
+  s += '<path d="M-3 35 l-2 15 M3 35 l2 15" stroke="' + skin + '" stroke-width="3.4" stroke-linecap="round"/>';
+  s += '<path d="M-5 17 l' + aL[0] + ' ' + aL[1] + ' M5 17 l' + aR[0] + ' ' + aR[1] + '" stroke="' + skin + '" stroke-width="3" stroke-linecap="round"/>';
+  s += '<path d="M-6 14 h12 l2 22 h-16z" fill="' + cloth + '"/><path d="M-6 14 h12 l2 22 h-16z" fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".8"/>';
+  s += '<circle cx="0" cy="7" r="6.5" fill="' + skin + '"/>' + (o.brow ? '<path d="M-6 4 h12" stroke="' + hair + '" stroke-width="2.6" stroke-linecap="round"/>' : '');
+  s += '<path d="M-6.8 6 q1 -8.5 6.8 -8.5 q6 0 6.8 8.5 q-3 -4 -6.8 -4 q-4 0 -6.8 4z" fill="' + hair + '"/>';
+  s += '<circle cx="' + (o.left ? -2.6 : 2.6) + '" cy="7" r="1" fill="#1a1a1a"/></g>';
+  return s;
 }
 var SCENES = {
  bigbang: function(){ return '<defs>' + rad('bb', '#fff', '#ff7a1a') + '</defs><rect width="200" height="120" fill="#05030a"/><circle class="pulse" cx="100" cy="60" r="55" fill="url(#bb)"/><circle class="pulse" cx="100" cy="60" r="16" fill="#fff"/>' + stars(30, 3); },
@@ -330,22 +352,31 @@ var SCENES = {
  uccelli: function(){ return sky('uc', '#9ad0f0', '#e0f2ff') + ground(104, '#a8b07a') + tree(40, 104, 38, '#4f8f3f') + '<g class="bob"><ellipse cx="110" cy="56" rx="14" ry="7" fill="#7a5a3a"/><circle cx="125" cy="51" r="5" fill="#7a5a3a"/><path d="M129 52 l6 1 l-6 2" fill="#c9a06a"/><path d="M100 54 q-14 -20 -32 -14 q14 4 24 18z" fill="#a0805a"/><path d="M118 54 q12 -22 30 -18 q-14 6 -22 20z" fill="#a0805a"/><path d="M96 58 l-26 6 M96 58 l-24 10" stroke="#7a5a3a" stroke-width="2"/><circle cx="126" cy="50" r="1" fill="#000"/></g>'; },
  fiori: function(){ var s = sky('fi', '#9ad0f0', '#e0f2ff') + ground(98, '#5a9a4a'), cols = ['#ff6fae', '#ffd23f', '#b38cff', '#ff8a5b', '#6fd3ff']; for (var i = 0; i < 7; i++){ var x = 18 + i * 27, y = 80 - (i % 2) * 8, c = cols[i % 5]; s += '<path d="M' + x + ' 100 V' + y + '" stroke="#2f7f3f" stroke-width="1.6"/>'; for (var k = 0; k < 5; k++){ var an = k * 72 * Math.PI / 180; s += '<circle cx="' + (x + Math.cos(an) * 5).toFixed(1) + '" cy="' + (y + Math.sin(an) * 5).toFixed(1) + '" r="3.6" fill="' + c + '"/>'; } s += '<circle cx="' + x + '" cy="' + y + '" r="2.4" fill="#fff4b0"/>'; } return s + '<g class="bob"><ellipse cx="120" cy="40" rx="4" ry="2.6" fill="#ffd23f"/><path d="M120 40 h-4 M118 38 h4" stroke="#000" stroke-width=".8"/><ellipse cx="118" cy="37" rx="3" ry="2" fill="#fff" opacity=".8"/></g>'; },
  kt: function(){ return sky('kt', '#3a1a1a', '#c0501a') + ground(100, '#3a2a20') + '<path d="M180 4 L120 70" stroke="#ffcf5a" stroke-width="7" stroke-linecap="round" opacity=".55"/><circle cx="120" cy="72" r="9" fill="#fff4b0"/><circle class="pulse" cx="120" cy="80" r="24" fill="#ff7a1a" opacity=".55"/><g opacity=".8"><ellipse cx="44" cy="92" rx="14" ry="5" fill="#2a3a2a"/><path d="M56 90 q8 -10 12 -10" stroke="#2a3a2a" stroke-width="3.5" fill="none"/></g>'; },
- ominini: function(){ return sky('om', '#f0c890', '#ffe8c0') + ground(98, '#c0a060') + tree(160, 98, 34, '#7a9a3a') + '<g fill="#5a3a2a"><circle cx="80" cy="56" r="6"/><rect x="75" y="62" width="10" height="20" rx="4"/><path d="M77 82 l-3 16 M83 82 l3 16" stroke="#5a3a2a" stroke-width="3.5" stroke-linecap="round"/><path d="M76 66 l-8 12 M84 66 l8 12" stroke="#5a3a2a" stroke-width="3" stroke-linecap="round"/></g>'; },
- homo: function(){ return sky('ho', '#f0c890', '#ffe8c0') + ground(98, '#b09060') + '<g fill="#6a4a3a"><circle cx="90" cy="54" r="6.5"/><rect x="85" y="61" width="11" height="22" rx="4"/><path d="M87 83 l-2 15 M94 83 l2 15" stroke="#6a4a3a" stroke-width="3.6" stroke-linecap="round"/><path d="M86 66 l-6 14 M95 66 l10 8" stroke="#6a4a3a" stroke-width="3" stroke-linecap="round"/></g><polygon points="104,72 116,66 112,78" fill="#8a8a8a" stroke="#4a4a4a" stroke-width=".8"/><polygon points="130,96 142,90 140,98" fill="#9a9a9a"/>'; },
- fuoco: function(){ return sky('fu', '#10142a', '#2a2040') + stars(25, 51, 50) + ground(98, '#2a2a20') + '<g><path d="M96 98 l12 -6 M96 92 l12 6" stroke="#6b4a2b" stroke-width="3"/><path class="pulse" d="M102 94 q-12 -12 0 -30 q2 12 8 14 q4 10 -8 16z" fill="#ff8a1a"/><path class="pulse" d="M102 94 q-6 -6 0 -16 q4 8 4 10 q0 4 -4 6z" fill="#ffe27a"/></g><circle cx="102" cy="84" r="30" fill="#ff8a1a" opacity=".12"/><g fill="#3a2a2a"><circle cx="60" cy="66" r="6"/><rect x="55" y="72" width="10" height="20" rx="4"/></g><g fill="#3a2a2a"><circle cx="146" cy="70" r="6"/><rect x="141" y="76" width="10" height="16" rx="4"/></g>'; },
- sapiens: function(){ return sky('sa', '#9ad0f0', '#e0f2ff') + ground(100, '#c0a060') + '<g fill="#7a5a4a"><circle cx="86" cy="52" r="6.5"/><rect x="81" y="59" width="11" height="24" rx="4"/><path d="M83 83 l-2 17 M90 83 l2 17" stroke="#7a5a4a" stroke-width="3.6" stroke-linecap="round"/><path d="M82 64 l-8 14 M91 64 l14 -10" stroke="#7a5a4a" stroke-width="3" stroke-linecap="round"/></g><path d="M104 54 l18 -24" stroke="#6b4a2b" stroke-width="1.6"/><polygon points="121,31 126,24 124,33" fill="#8a8a8a"/><g fill="#a05a3a" opacity=".85"><path d="M150 60 q8 -6 16 0 q-2 6 -8 6 q-6 0 -8 -6z"/><path d="M152 70 h12 M156 72 l-2 6 M162 72 l2 6" stroke="#a05a3a" stroke-width="1.4"/></g>'; },
+ ominini: function(){ return sky('om', '#f0c890', '#ffe8c0') + ground(98, '#c0a060') + tree(160, 98, 34, '#7a9a3a') + person(80, 48, '#6b4226', '#4a3020', '#2a1a10', {aL:[-8, 14], aR:[8, 14], brow:true}); },
+ homo: function(){ return sky('ho', '#f0c890', '#ffe8c0') + ground(98, '#b09060') + person(90, 46, '#7a4a2a', '#8a6a3a', '#1a1410', {aR:[10, 6]}) + '<polygon points="104,62 116,56 112,68" fill="#8a8a8a" stroke="#4a4a4a" stroke-width=".8"/><polygon points="130,96 142,90 140,98" fill="#9a9a9a"/>'; },
+ fuoco: function(){ return sky('fu', '#10142a', '#2a2040') + stars(25, 51, 50) + ground(98, '#2a2a20') + '<circle cx="102" cy="84" r="34" fill="#ff8a1a" opacity=".14"/><g><path d="M96 98 l12 -6 M96 92 l12 6" stroke="#6b4a2b" stroke-width="3"/><path class="pulse" d="M102 94 q-12 -12 0 -30 q2 12 8 14 q4 10 -8 16z" fill="#ff8a1a"/><path class="pulse" d="M102 94 q-6 -6 0 -16 q4 8 4 10 q0 4 -4 6z" fill="#ffe27a"/></g>' + person(62, 48, '#8d5524', '#6b4a2b', '#1a1410', {aR:[12, 8]}) + person(146, 50, '#c68642', '#7a5a3a', '#3a2010', {aL:[-12, 8], left:true}); },
+ sapiens: function(){ return sky('sa', '#9ad0f0', '#e0f2ff') + ground(100, '#c0a060') + person(86, 46, '#5a3825', '#a0703a', '#120c08', {aR:[14, -10]}) + person(58, 56, '#8d5524', '#8a5a2a', '#1a1410', {h:.8, aL:[-6, 12]}) + '<path d="M104 54 l18 -24" stroke="#6b4a2b" stroke-width="1.6"/><polygon points="121,31 126,24 124,33" fill="#8a8a8a"/><g fill="#a05a3a" opacity=".85"><path d="M150 60 q8 -6 16 0 q-2 6 -8 6 q-6 0 -8 -6z"/><path d="M152 70 h12 M156 72 l-2 6 M162 72 l2 6" stroke="#a05a3a" stroke-width="1.4"/></g>'; },
  agricoltura: function(){ var s = sky('ag', '#9ad0f0', '#e0f2ff') + '<circle cx="170" cy="22" r="11" fill="#ffe27a"/>' + ground(80, '#8ab05a'); for (var r = 0; r < 4; r++) s += '<path d="M0 ' + (88 + r * 8) + ' H200" stroke="#c9a85a" stroke-width="4"/>'; for (var i = 0; i < 10; i++){ var x = 10 + i * 19; s += '<path d="M' + x + ' 84 V68" stroke="#c9a85a" stroke-width="1.4"/><ellipse cx="' + x + '" cy="66" rx="2" ry="5" fill="#e8c05a"/>'; } return s + '<g><rect x="140" y="56" width="26" height="20" fill="#c9a07a"/><polygon points="136,58 153,44 170,58" fill="#8a5a3a"/><rect x="150" y="64" width="6" height="12" fill="#5a3a2a"/></g>'; },
  scrittura: function(){ var s = sky('sc', '#f0d8a0', '#e0c080') + '<rect x="50" y="18" width="100" height="86" rx="10" fill="#c9a06a" stroke="#8a6a3a" stroke-width="1.5"/>', r = rng(61); for (var row = 0; row < 6; row++) for (var k = 0; k < 7; k++){ var x = 60 + k * 12 + r() * 3, y = 30 + row * 12; s += '<path d="M' + x.toFixed(0) + ' ' + y + ' l4 2 l-4 2 z M' + (x + 5).toFixed(0) + ' ' + (y + 2) + ' h' + (2 + r() * 4).toFixed(0) + '" fill="#7a5a2a" stroke="#7a5a2a" stroke-width=".8"/>'; } return s; },
+ outafrica: function(){ var s = '<rect width="200" height="120" fill="#2f7fb0"/>';
+   s += '<g fill="#c9a86a" stroke="#8a6a3a" stroke-width=".8"><path d="M70 50 q14 -6 26 2 q6 10 2 22 q-6 16 -14 30 q-6 4 -8 -4 q-4 -14 -10 -22 q-8 -6 -6 -18 q2 -8 10 -10z"/><path d="M78 20 q20 -10 40 -4 q10 6 6 14 q-14 4 -26 2 q-10 -2 -20 -12z"/><path d="M110 22 q30 -12 66 -2 q8 14 -6 26 q-14 8 -30 4 q-14 -6 -26 -16z"/><path d="M160 84 q14 -6 24 2 q2 10 -8 14 q-12 2 -16 -16z"/></g>';
+   s += '<g fill="none" stroke="#ff5b4a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4" class="march"><path d="M92 52 Q100 30 96 22"/><path d="M96 52 Q120 40 150 34"/><path d="M150 40 Q170 60 172 86"/></g>';
+   s += person(84, 70, '#5a3825', '#a0703a', '#120c08', {h:.45}) + person(92, 72, '#8d5524', '#8a5a2a', '#1a1410', {h:.4}) + person(100, 70, '#6b4226', '#a07a4a', '#120c08', {h:.45});
+   return s + '<text x="84" y="116" fill="#fff" font-size="7" font-weight="700" text-anchor="middle" font-family="Roboto Mono,monospace">AFRICA</text>'; },
+ neanderthal: function(){ var s = sky('ne', '#a8c8d8', '#e8f0f0') + '<path d="M0 70 L30 40 L60 66 L90 36 L130 70 L170 44 L200 66 V120 H0z" fill="#e8eef2"/>' + ground(98, '#8a9a7a');
+   s += '<g class="fadeaway">' + person(70, 50, '#e8b890', '#7a5a3a', '#a0482a', {h:1.05, brow:true, aR:[9, 12]}) + '<text x="70" y="114" fill="#3a3a3a" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">Neanderthal</text></g>';
+   s += person(130, 44, '#7a4a2a', '#8a6a3a', '#1a1410', {h:1.1, left:true, aL:[-9, 12]}) + '<text x="130" y="114" fill="#3a3a3a" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">Homo sapiens</text>';
+   return s; },
  ruota: function(){ var s = sky('ru', '#f0c890', '#ffe8c0') + ground(96, '#c0a060');
    s += '<g class="bob" style="animation-duration:.5s"><rect x="64" y="62" width="72" height="20" rx="3" fill="#8a5a2b" stroke="#5a3a1a" stroke-width="1.5"/><path d="M64 70 H136 M88 62 V82 M112 62 V82" stroke="#5a3a1a" stroke-width="1"/><path d="M136 72 L168 66" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round"/></g>';
    [80, 120].forEach(function(x){ s += '<g class="spin s" style="animation-duration:2.4s"><circle cx="' + x + '" cy="88" r="11" fill="#a0703a" stroke="#5a3a1a" stroke-width="2"/><path d="M' + (x - 10) + ' 84 H' + (x + 10) + ' M' + (x - 10) + ' 92 H' + (x + 10) + '" stroke="#6b4a2b" stroke-width="1.4"/><path d="M' + (x - 6) + ' 80 l12 16" stroke="#c09060" stroke-width="1" opacity=".7"/><circle cx="' + x + '" cy="88" r="2.4" fill="#3a2a1a"/></g>'; });
-   return s + '<g fill="#7a5a4a"><circle cx="176" cy="58" r="5"/><rect x="171" y="63" width="10" height="20" rx="3"/><path d="M173 83 l-2 13 M179 83 l2 13" stroke="#7a5a4a" stroke-width="3" stroke-linecap="round"/></g>'; },
+   return s + person(176, 46, '#d9a066', '#5a7aa0', '#3a2414', {aL:[-12, 4], left:true}); },
  cognitiva: function(){ var s = sky('cg', '#3a2418', '#1e120c') + '<path d="M0 0 H200 V120 H0z M10 110 Q20 30 100 18 Q180 30 190 110z" fill="#2a1a12"/>';
    s += '<g fill="#b0502a" opacity=".9"><path d="M60 50 q12 -10 26 -2 l6 -6 2 8 q4 6 -2 10 l2 10 h-3 l-2 -8 q-10 4 -20 0 l-2 8 h-3 l1 -10 q-8 -4 -5 -10z"/></g>';
    s += '<g fill="#e8c07a" opacity=".85"><path d="M120 40 l3 -12 2 12 3 -13 2 13 3 -11 1 14 q6 4 2 10 q-6 6 -14 2 q-6 -6 -2 -15z"/></g>';
    s += '<g stroke="#e8c07a" stroke-width="1.2" opacity=".8" fill="none"><path d="M140 70 l6 6 l6 -6 l6 6 l6 -6 M140 78 l6 6 l6 -6 l6 6 l6 -6"/></g>';
    s += '<g class="pulse"><circle cx="40" cy="104" r="30" fill="#ff9a2a" opacity=".12"/></g><path class="pulse" d="M40 108 q-8 -8 0 -20 q2 8 6 9 q2 7 -6 11z" fill="#ff9a2a"/>';
-   s += '<g fill="#6a4a3a"><circle cx="78" cy="88" r="5"/><rect x="74" y="93" width="9" height="16" rx="3"/><path d="M82 96 l10 -14" stroke="#6a4a3a" stroke-width="2.6" stroke-linecap="round"/></g>';
+   s += person(78, 66, '#8d5524', '#8a6a3a', '#1a1410', {h:.9, aR:[12, -12]});
    return s + '<text x="100" y="116" fill="#e8c07a" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace" class="tw">linguaggio · arte · simboli</text>'; },
  vapore: function(){ var s = sky('vp', '#b8b0a0', '#e0d6c0') + ground(100, '#6a5a4a') + '<path d="M0 104 H200" stroke="#3a3030" stroke-width="2"/>';
    s += '<g class="bob" style="animation-duration:.6s"><rect x="60" y="72" width="70" height="22" rx="4" fill="#2a2a30"/><rect x="118" y="58" width="22" height="36" rx="3" fill="#3a3a44"/><rect x="72" y="56" width="10" height="18" fill="#2a2a30"/><rect x="69" y="52" width="16" height="6" rx="2" fill="#3a3a44"/><path d="M60 94 l-10 6 h14z" fill="#c0392b"/>';
@@ -386,7 +417,7 @@ var T0 = EV[0].a, cur = 0;
 function el(id){ return document.getElementById(id); }
 el('strip').innerHTML = EV.map(function(e, i){
   return '<article class="card" id="c' + i + '" data-i="' + i + '"><svg viewBox="0 0 200 120" role="img" aria-label="' + e.t + '">' + (DAY.indexOf(e.id) >= 0 ? dayNight(SCENES[e.id]().replace(/<circle cx="170" cy="22" r="1[12]" fill="#ffe27a"\/>/, ''), i) : SCENES[e.id]()) + '</svg>'
-    + '<div class="body"><span class="when">' + agoText(e) + (e.stima ? ' · stima' : '') + '<span class="n">' + (i + 1) + '/' + EV.length + '</span></span><h3>' + e.t + '</h3><p>' + e.d + '</p><div class="src"><b>Fonte:</b> ' + e.f + '</div></div></article>';
+    + '<div class="body"><span class="when">' + agoText(e) + (e.stima ? ' · stima' : '') + '<span class="n">' + (i + 1) + '/' + EV.length + '</span></span><h3>' + e.t + '</h3>' + (e.l ? '<span class="where">📍 ' + e.l + '</span>' : '') + '<p>' + e.d + '</p><div class="src"><b>Fonte:</b> ' + e.f + '</div></div></article>';
 }).join('');
 // barra in scala
 var sc = '<div class="track"></div>';
