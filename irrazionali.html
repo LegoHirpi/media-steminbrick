@@ -231,19 +231,13 @@ function zoomFrame(now){
   // il buco (rosso) e il mattoncino in più (tratteggiato, spostato di lato per vederlo)
   var g0 = r.gapTr(r.frac), g1 = r.gapTr(0);
   s += '<line x1="' + g0.x.toFixed(3) + '" y1="' + g0.y.toFixed(3) + '" x2="' + g1.x.toFixed(3) + '" y2="' + g1.y.toFixed(3) + '" stroke="#ff5b4a" stroke-width="' + Math.max(1, r.th * .9).toFixed(2) + '" stroke-dasharray="' + (r.th * .5).toFixed(2) + ' ' + (r.th * .35).toFixed(2) + '"/>';
-  if (end){
-    var off = r.th * 1.8, pts = [];
-    for (var i = 0; i <= 8; i++){ var p = r.gapTr(r.frac - i / 8); pts.push((p.x - p.nx * off).toFixed(3) + ',' + (p.y - p.ny * off).toFixed(3)); }
-    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#dfe8e6" stroke-width="' + (r.th * .9).toFixed(2) + '" opacity=".35"/>';
-  }
   s += '<circle cx="' + V.x.toFixed(2) + '" cy="' + V.y.toFixed(2) + '" r="1.6" fill="#fff"/>';
   if (e < .3) s += '<text x="50" y="98" fill="#8ba0a0" font-size="4.2" text-anchor="middle" font-family="Roboto Mono,monospace" opacity="' + (1 - e / .3).toFixed(2) + '">' + (MODE === 'q' ? 'lato: ' : 'raggio: ') + it(N, 0) + (N === 1 ? ' mattoncino' : ' mattoncini') + '</text>';
   var mag = S / v.S0;
   s += '<rect x="3" y="3" width="44" height="9" rx="2" fill="rgba(6,10,16,.85)"/><text x="5" y="9.6" fill="#00e49a" font-size="4.6" font-weight="700" font-family="Roboto Mono,monospace">🔍 ×' + it(mag, mag < 10 ? 1 : 0) + '</text>';
   if (end){
-    s += '<rect x="2" y="78" width="96" height="16" rx="3" fill="rgba(6,10,16,.85)"/>';
+    s += '<rect x="2" y="78" width="96" height="9" rx="3" fill="rgba(6,10,16,.85)"/>';
     s += '<text x="50" y="84" fill="#ff5b4a" font-size="5" font-weight="700" text-anchor="middle" font-family="Roboto Mono,monospace">manca ' + small(r.frac) + ' di mattoncino</text>';
-    s += '<text x="50" y="91" fill="#8ba0a0" font-size="3.4" text-anchor="middle" font-family="Roboto Mono,monospace">con uno in più (in grigio): sporge di ' + small(1 - r.frac) + '</text>';
   }
   s += '<text x="' + (V.x > 80 ? V.x - 3 : V.x + 3).toFixed(2) + '" y="' + (V.y - 3).toFixed(2) + '" fill="#fff" font-size="3.6"' + (V.x > 80 ? ' text-anchor="end"' : '') + ' font-family="Roboto Mono,monospace">' + (MODE === 'q' ? 'vertice' : 'partenza') + '</text>';
   el('lens').innerHTML = s;
