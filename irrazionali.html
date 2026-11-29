@@ -26,7 +26,7 @@
   .seg button{font-family:inherit;font-size:12.5px;font-weight:700;background:transparent;color:var(--muted);border:0;padding:9px 12px;cursor:pointer}
   .seg button.on{background:var(--mint);color:#08110c}
   .panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
-  .figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .figs{display:grid;grid-template-columns:minmax(0,600px);justify-content:center;gap:12px;align-items:start}
   @media (max-width:720px){ .figs{grid-template-columns:1fr} }
   .fig{background:#0b111b;border:1px solid var(--line);border-radius:10px;padding:6px}
   .fig svg{display:block;width:100%;height:auto}
@@ -87,8 +87,7 @@
 
   <div class="panel">
     <div class="figs">
-      <div class="fig"><p class="cap" id="cap1">Il quadrato</p><svg id="main" viewBox="0 0 100 100" role="img"></svg></div>
-      <div class="fig"><p class="cap">Zoom sul punto d'arrivo <button type="button" id="rezoom" class="rz">↻ rivedi</button></p><svg id="lens" viewBox="0 0 100 100" role="img"></svg></div>
+      <div class="fig"><p class="cap"><span id="cap1">Il quadrato: zoom sul vertice</span> <button type="button" id="rezoom" class="rz">↻ rivedi</button></p><svg id="lens" viewBox="0 0 100 100" role="img"></svg></div>
     </div>
     <div class="ctrl">
       <label for="inN" id="lblN">Mattoncini sul lato:</label>
@@ -151,7 +150,7 @@ function stickCol(i){ return i % 2 ? '#e8862a' : '#00e49a'; }
    della circonferenza): così la stessa funzione disegna sia la vista intera sia lo zoom, anche a ingrandimenti enormi. */
 function scene(S, V, full){
   var D = N * K[MODE], whole = Math.floor(D + 1e-12), frac = D - whole, out = '';
-  var th = Math.max(1.1, Math.min(full ? 4.2 : 5.5, S * .3)), studs = S >= 16, WIN = 150 / S;
+  var th = Math.max(1.1, Math.min(full ? 2.6 : 4, S * .22)), studs = false, WIN = 150 / S;
   var sq = MODE === 'q', R2_ = Math.SQRT1_2;
   // posizione sullo schermo e normale (lato dei bottoncini) per un punto a «l» mattoncini lungo un binario
   var T = {
@@ -164,7 +163,7 @@ function scene(S, V, full){
   function inView(p){ return p.x > -20 && p.x < 120 && p.y > -20 && p.y < 120; }
   // un mattoncino da l0 a l1 sul binario tr
   function brick(tr, l0, l1, col, extra){
-    var m = Math.max(2, Math.min(10, Math.ceil((l1 - l0) * S / 8))), pts = [], gap = Math.min(.04, .5 / S);
+    var m = Math.max(2, Math.min(10, Math.ceil((l1 - l0) * S / 8))), pts = [], gap = 0;
     for (var i = 0; i <= m; i++){ var p = tr(l0 + gap + (l1 - l0 - 2 * gap) * i / m); pts.push(p.x.toFixed(3) + ',' + p.y.toFixed(3)); }
     var s = '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + col + '" stroke-width="' + th.toFixed(2) + '" stroke-linecap="butt"' + (extra || '') + '/>';
     if (studs && !extra){
@@ -220,7 +219,6 @@ function drawMain(){
   var v = stageView(), r = scene(v.S0, v.V0, true);
   var s = r.svg + '<circle cx="' + v.V0.x + '" cy="' + v.V0.y + '" r="7" fill="none" stroke="#ff5b4a" stroke-width=".7" stroke-dasharray="1.5 1"/><circle cx="' + v.V0.x + '" cy="' + v.V0.y + '" r="1.4" fill="#fff"/>';
   s += '<text x="50" y="98" fill="#8ba0a0" font-size="4.2" text-anchor="middle" font-family="Roboto Mono,monospace">' + (MODE === 'q' ? 'lato: ' : 'raggio: ') + it(N, 0) + (N === 1 ? ' mattoncino' : ' mattoncini') + '</text>';
-  el('main').innerHTML = s;
   return r;
 }
 /* ---------- lo zoom animato sul punto d'arrivo ---------- */
@@ -239,6 +237,7 @@ function zoomFrame(now){
     s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#dfe8e6" stroke-width="' + (r.th * .9).toFixed(2) + '" opacity=".35"/>';
   }
   s += '<circle cx="' + V.x.toFixed(2) + '" cy="' + V.y.toFixed(2) + '" r="1.6" fill="#fff"/>';
+  if (e < .3) s += '<text x="50" y="98" fill="#8ba0a0" font-size="4.2" text-anchor="middle" font-family="Roboto Mono,monospace" opacity="' + (1 - e / .3).toFixed(2) + '">' + (MODE === 'q' ? 'lato: ' : 'raggio: ') + it(N, 0) + (N === 1 ? ' mattoncino' : ' mattoncini') + '</text>';
   var mag = S / v.S0;
   s += '<rect x="3" y="3" width="44" height="9" rx="2" fill="rgba(6,10,16,.85)"/><text x="5" y="9.6" fill="#00e49a" font-size="4.6" font-weight="700" font-family="Roboto Mono,monospace">🔍 ×' + it(mag, mag < 10 ? 1 : 0) + '</text>';
   if (end){
@@ -246,11 +245,11 @@ function zoomFrame(now){
     s += '<text x="50" y="84" fill="#ff5b4a" font-size="5" font-weight="700" text-anchor="middle" font-family="Roboto Mono,monospace">manca ' + small(r.frac) + ' di mattoncino</text>';
     s += '<text x="50" y="91" fill="#8ba0a0" font-size="3.4" text-anchor="middle" font-family="Roboto Mono,monospace">con uno in più (in grigio): sporge di ' + small(1 - r.frac) + '</text>';
   }
-  s += '<text x="' + (V.x + 3).toFixed(2) + '" y="' + (V.y - 3).toFixed(2) + '" fill="#fff" font-size="3.6" font-family="Roboto Mono,monospace">' + (MODE === 'q' ? 'vertice' : 'partenza') + '</text>';
+  s += '<text x="' + (V.x > 80 ? V.x - 3 : V.x + 3).toFixed(2) + '" y="' + (V.y - 3).toFixed(2) + '" fill="#fff" font-size="3.6"' + (V.x > 80 ? ' text-anchor="end"' : '') + ' font-family="Roboto Mono,monospace">' + (MODE === 'q' ? 'vertice' : 'partenza') + '</text>';
   el('lens').innerHTML = s;
   if (!end) ZOOM.raf = requestAnimationFrame(zoomFrame); else ZOOM.raf = null;
 }
-function startZoom(){ if (ZOOM && ZOOM.raf) cancelAnimationFrame(ZOOM.raf); ZOOM = { t0:performance.now() + 500 }; ZOOM.raf = requestAnimationFrame(zoomFrame); }
+function startZoom(){ if (ZOOM && ZOOM.raf) cancelAnimationFrame(ZOOM.raf); ZOOM = { t0:performance.now() + 1200 }; ZOOM.raf = requestAnimationFrame(zoomFrame); }
 function drawLens(){ startZoom(); }
 
 function update(addHist){
@@ -274,7 +273,7 @@ document.querySelectorAll('[data-n]').forEach(function(b){ b.addEventListener('c
 el('tabs').addEventListener('click', function(ev){
   var b = ev.target.closest('[data-t]'); if (!b) return; MODE = b.dataset.t;
   [].forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x === b); });
-  el('cap1').textContent = MODE === 'q' ? 'Il quadrato' : 'Il cerchio';
+  el('cap1').textContent = MODE === 'q' ? 'Il quadrato: zoom sul vertice' : 'Il cerchio: zoom sul punto di partenza';
   el('lblN').textContent = MODE === 'q' ? 'Mattoncini sul lato:' : 'Mattoncini sul raggio:';
   el('thN').textContent = el('thN2').textContent = MODE === 'q' ? 'Lato' : 'Raggio';
   el('thD').textContent = MODE === 'q' ? 'Diagonale (mattoncini)' : 'Circonferenza (mattoncini)';
