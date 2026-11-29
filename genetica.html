@@ -261,6 +261,53 @@
   .base{display:inline-block;min-width:30px;text-align:center;border-radius:6px;font-weight:700;color:#111;padding:0 5px}
   .bA{background:#e2453c}.bT{background:#f2c230}.bC{background:#2fb5e8}.bG{background:#53c24a}
   .ask{color:var(--cyan);font-weight:700}
+  /* ---------- animazioni della lezione di genetica ----------
+     .pop / .grow / .fromL ... partono quando la slide è attiva (dentro .live) o quando il loro blocco .f compare */
+  @keyframes gpop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+  @keyframes ggrow{0%{transform:scaleY(0);opacity:0}100%{transform:scaleY(1);opacity:1}}
+  @keyframes gfromL{0%{transform:translateX(-70px);opacity:0}70%{transform:translateX(4px);opacity:1}100%{transform:none}}
+  @keyframes gfromR{0%{transform:translateX(70px);opacity:0}70%{transform:translateX(-4px);opacity:1}100%{transform:none}}
+  @keyframes gzoom{0%{transform:scale(.15);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes gfly{0%{transform:translate(var(--fx),var(--fy)) scale(1.35);opacity:.4}100%{transform:none;opacity:1}}
+  @keyframes gdraw{from{stroke-dashoffset:var(--len,600)}to{stroke-dashoffset:0}}
+  @keyframes gfade{from{opacity:1}to{opacity:.22}}
+  @keyframes gshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  @keyframes gslideR{0%,15%{transform:translateX(-60px)}45%,80%{transform:translateX(0)}100%{transform:translateX(-60px)}}
+  @keyframes gslideL{0%,15%{transform:translateX(60px)}45%,80%{transform:translateX(0)}100%{transform:translateX(60px)}}
+  @keyframes gbounceAC{0%,20%{transform:translateX(40px)}35%{transform:translateX(0)}42%{transform:translateX(16px)}50%,100%{transform:translateX(40px)}}
+  @keyframes gblink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  @keyframes gdrip{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(70px);opacity:0}}
+  @keyframes gfall{0%{transform:translate(0,-60px);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+  @keyframes gpulse{0%,100%{opacity:1}50%{opacity:.25}}
+  @keyframes gswim{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,6px)}}
+  @keyframes gtail{0%,100%{transform:skewY(-6deg)}50%{transform:skewY(6deg)}}
+  .pop,.grow,.fromL,.fromR,.zoomin,.fly,.drawn,.fadeX{transform-box:fill-box;transform-origin:center}
+  .grow{transform-origin:50% 100%}
+  .slide.active .live .pop:not(.f:not(.on) *), .slide.active .f.on .pop, .slide.active .pop.f.on{animation:gpop .7s cubic-bezier(.3,1.4,.5,1) var(--d,0s) both}
+  .slide.active .live .grow:not(.f:not(.on) *), .slide.active .f.on .grow{animation:ggrow .8s cubic-bezier(.3,1.3,.5,1) var(--d,0s) both}
+  .slide.active .live .fromL:not(.f:not(.on) *), .slide.active .f.on .fromL{animation:gfromL .8s ease-out var(--d,0s) both}
+  .slide.active .live .fromR:not(.f:not(.on) *), .slide.active .f.on .fromR{animation:gfromR .8s ease-out var(--d,0s) both}
+  .slide.active .zoomin.f.on, .slide.active .f.on .zoomin{animation:gzoom .9s cubic-bezier(.2,1.2,.4,1) var(--d,0s) both}
+  .slide.active .f.on .fly, .slide.active td.f.on .fly{animation:gfly .8s cubic-bezier(.3,1.25,.5,1) var(--d,0s) both}
+  .slide.active .live .drawn:not(.f:not(.on) *), .slide.active .f.on .drawn{stroke-dasharray:var(--len,600);animation:gdraw 1.4s ease-in-out var(--d,0s) both}
+  .slide.active .f.on .fadeX{animation:gfade .8s ease var(--d,0s) both}
+  .slide.active .shakeL{animation:gshake 1.2s ease 1.4s infinite}
+  .slide.active .f.on .pieceL{animation:gslideR 4.5s ease-in-out infinite}
+  .slide.active .f.on .pieceR{animation:gslideL 4.5s ease-in-out infinite}
+  .slide.active .f.on .pieceAC{animation:gbounceAC 4.5s ease-in-out infinite}
+  .blink{transform-box:fill-box;transform-origin:center;animation:gblink 4s infinite}
+  .drip{animation:gdrip 2.2s ease-in infinite}
+  .slide.active .f.on .fall, .slide.active .live .fall{animation:gfall .9s ease-out var(--d,0s) both}
+  .gpulse{animation:gpulse 1.4s ease-in-out infinite}
+  .swim{animation:gswim 4s ease-in-out infinite}
+  .tail{transform-box:fill-box;transform-origin:0 50%;animation:gtail .5s ease-in-out infinite}
+  .pq .gt{display:block;font-size:24px;margin-top:2px;white-space:nowrap}
+  .pq .al{display:inline-block}
+  .pq .ic{display:block;transform-box:fill-box;transform-origin:center}
+  .slide.active .f.on .pq .ic, .slide.active .pq td.f.on .ic{animation:gpop .6s cubic-bezier(.3,1.4,.5,1) var(--d2,.8s) both}
+  @media (prefers-reduced-motion: reduce){
+    .pop,.grow,.fromL,.fromR,.zoomin,.fly,.drawn,.fadeX,.shakeL,.pieceL,.pieceR,.pieceAC,.blink,.drip,.fall,.gpulse,.swim,.tail,.pq .ic{animation:none !important}
+  }
 </style>
 </head>
 <body>
@@ -1238,14 +1285,14 @@ addHelix('replic', t => {
 /* ---------- 9. cellule somatiche diploidi ---------- */
 (function(){
   let s = '';
-  const box = (x, y, title, art, note, col) => `<rect x="${x}" y="${y}" width="240" height="250" rx="16" fill="rgba(10,24,30,.78)" stroke="${col}" stroke-width="2"/>${art}
+  const box = (x, y, title, art, note, col) => `<g class="pop" style="--d:${(x / 1100 + y / 1000).toFixed(2)}s"><rect x="${x}" y="${y}" width="240" height="250" rx="16" fill="rgba(10,24,30,.78)" stroke="${col}" stroke-width="2"/>${art}
     <text x="${x + 120}" y="${y + 212}" fill="${col}" font-size="18" font-weight="700" text-anchor="middle" ${MONO}>${title}</text>
-    <text x="${x + 120}" y="${y + 236}" fill="#9fb9ae" font-size="15" text-anchor="middle" ${MONO}>${note}</text>`;
+    <text x="${x + 120}" y="${y + 236}" fill="#9fb9ae" font-size="15" text-anchor="middle" ${MONO}>${note}</text></g>`;
   s += box(10, 20, 'Pelle', `<g>${[0,1,2].map(i => [0,1].map(j => `<rect x="${44 + i * 58}" y="${52 + j * 62}" width="54" height="56" rx="8" fill="rgba(240,170,130,.3)" stroke="#f0a58a" stroke-width="2"/><circle cx="${71 + i * 58}" cy="${80 + j * 62}" r="10" fill="#b07ad8"/>`).join('')).join('')}</g>`, '46 cromosomi', COL.mint);
   s += box(280, 20, 'Muscolo', `<g>${[0,1,2].map(i => `<rect x="310" y="${56 + i * 44}" width="180" height="34" rx="17" fill="rgba(226,69,60,.35)" stroke="#e2453c" stroke-width="2"/><circle cx="${360 + i * 40}" cy="${73 + i * 44}" r="7" fill="#b07ad8"/>`).join('')}</g>`, '46 cromosomi', COL.mint);
   s += box(10, 300, 'Neurone', `<g stroke="#4fd8ff" stroke-width="3" fill="none"><path d="M130,410 L60,350 M130,410 L80,460 M130,410 L200,360 M130,410 L230,470 M100,380 L80,340 M180,370 L196,334"/></g><circle cx="130" cy="410" r="30" fill="rgba(79,216,255,.25)" stroke="#4fd8ff" stroke-width="3"/><circle cx="130" cy="410" r="11" fill="#b07ad8"/>`, '46 cromosomi', COL.mint);
   s += box(280, 300, 'Globulo rosso', `<ellipse cx="400" cy="410" rx="74" ry="56" fill="#c8283a" stroke="#7a1020" stroke-width="3"/><ellipse cx="400" cy="410" rx="34" ry="24" fill="#a01a2c"/>`, 'niente nucleo!', COL.red);
-  $id('diploid').innerHTML = s;
+  $id('diploid').classList.add('live'); $id('diploid').innerHTML = s;
 })();
 
 /* ---------- 10. i gameti, carini ---------- */
@@ -1255,7 +1302,7 @@ addHelix('replic', t => {
     <ellipse cx="148" cy="350" rx="18" ry="10" fill="#f7a6c0" opacity=".8"/><ellipse cx="232" cy="350" rx="18" ry="10" fill="#f7a6c0" opacity=".8"/>
     <circle cx="160" cy="318" r="10" fill="#222"/><circle cx="220" cy="318" r="10" fill="#222"/><circle cx="163" cy="314" r="3" fill="#fff"/><circle cx="223" cy="314" r="3" fill="#fff"/>
     <path d="M176,362 Q190,376 204,362" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <g class="wobble"><path d="M330,180 C380,190 420,240 400,300 C390,330 430,360 480,340" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <g class="swim"><path d="M330,180 C380,190 420,240 400,300 C390,330 430,360 480,340" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>
     <ellipse cx="300" cy="160" rx="62" ry="54" fill="#fff"/>
     <circle cx="282" cy="148" r="9" fill="#222"/><circle cx="318" cy="148" r="9" fill="#222"/><circle cx="285" cy="145" r="3" fill="#fff"/><circle cx="321" cy="145" r="3" fill="#fff"/>
     <path d="M282,176 Q300,198 320,176 Z" fill="#e2453c"/></g>
@@ -1367,7 +1414,7 @@ addHelix('dogma', t => `
     <g>${[0,1,2,3,4,5,6,7].map(i => `<path d="M${200 + i * 36},400 q9,-22 18,0 t18,0" stroke="${i % 2 ? '#7a3a1e' : '#e2453c'}" stroke-width="7" fill="none"/>`).join('')}</g>
     <text x="345" y="456" fill="#e9f2ee" font-size="18" font-weight="700" text-anchor="middle" ${MONO}>Gene del colore degli occhi</text>
     ${ARROW(500, 400, 540, 400)}
-    <ellipse cx="612" cy="400" rx="64" ry="34" fill="#fff"/><circle cx="612" cy="400" r="26" fill="#7a3a1e"/><circle cx="612" cy="400" r="11" fill="#111"/><circle cx="620" cy="392" r="5" fill="#fff"/>
+    <g class="blink"><ellipse cx="612" cy="400" rx="64" ry="34" fill="#fff"/><circle cx="612" cy="400" r="26" fill="#7a3a1e"/><circle cx="612" cy="400" r="11" fill="#111"/><circle cx="620" cy="392" r="5" fill="#fff"/></g>
     <text x="612" y="460" fill="#9fb9ae" font-size="15" text-anchor="middle" ${MONO}>occhi marroni</text>`;
 })();
 
@@ -1376,9 +1423,9 @@ addHelix('dogma', t => `
   const pairAB = (x, a, b, lab) => chromX(x - 26, 190, 260, 24, '#2f6fb8', {open:5, bandsD:[[.5, a]]}) + chromX(x + 26, 190, 260, 24, '#2f6fb8', {open:5, bandsD:[[.5, b]]})
     + `<text x="${x}" y="370" fill="#e9f2ee" font-size="22" font-weight="700" text-anchor="middle" ${MONO}>${lab}</text>`;
   const A = '#53c24a', a = '#ff6fae';
-  $id('alleli').innerHTML = `<g class="f" data-f="1">${pairAB(80, A, a, 'Aa')}${pairAB(220, a, A, 'aA')}
+  $id('alleli').innerHTML = `<g class="f" data-f="1"><g class="pop">${pairAB(80, A, a, 'Aa')}</g><g class="pop" style="--d:.3s">${pairAB(220, a, A, 'aA')}</g>
     <text x="150" y="410" fill="#00e49a" font-size="17" font-weight="700" text-anchor="middle" ${MONO}>eterozigoti</text></g>
-    <g class="f" data-f="3">${pairAB(380, A, A, 'AA')}${pairAB(520, a, a, 'aa')}
+    <g class="f" data-f="3"><g class="pop">${pairAB(380, A, A, 'AA')}</g><g class="pop" style="--d:.3s">${pairAB(520, a, a, 'aa')}</g>
     <text x="450" y="410" fill="#f2c230" font-size="17" font-weight="700" text-anchor="middle" ${MONO}>omozigoti</text></g>
     <text x="300" y="470" fill="#9fb9ae" font-size="15" text-anchor="middle" ${MONO}>verde = allele A · rosa = allele a</text>`;
 })();
@@ -1388,8 +1435,10 @@ $id('lobi').innerHTML = `${headSide(130, 140, 1, true, '#9b4fb0')}<text x="130" 
   <g class="f" data-f="4"><text x="130" y="276" fill="${COL.orange}" font-size="17" text-anchor="middle" ${MONO}>l · recessivo</text></g>
   ${headSide(310, 140, 1, false, '#222')}<text x="310" y="250" fill="${COL.mint}" font-size="20" font-weight="700" text-anchor="middle" ${MONO}>STACCATO</text>
   <g class="f" data-f="4"><text x="310" y="276" fill="${COL.mint}" font-size="17" text-anchor="middle" ${MONO}>L · dominante</text></g>
-  <g class="f" data-f="5">${headSide(220, 400, 1, false, '#6b4a2b')}
-  <text x="220" y="508" fill="#fff" font-size="19" font-weight="700" text-anchor="middle" ${MONO}>il figlio: Ll → staccato</text></g>`;
+  <g class="f" data-f="5"><g class="pop" style="--d:.9s">${headSide(220, 400, 1, false, '#6b4a2b')}
+  <text x="220" y="508" fill="#fff" font-size="19" font-weight="700" text-anchor="middle" ${MONO}>il figlio: Ll → staccato</text></g>
+  <g class="fly" style="--fx:-90px;--fy:-230px;--d:0s"><text x="205" y="320" fill="${COL.orange}" font-size="32" font-weight="700" text-anchor="middle" ${MONO}>l</text></g>
+  <g class="fly" style="--fx:90px;--fy:-230px;--d:.25s"><text x="235" y="320" fill="${COL.mint}" font-size="32" font-weight="700" text-anchor="middle" ${MONO}>L</text></g></g>`;
 
 /* ---------- 19. Mendel ---------- */
 (function(){
@@ -1421,7 +1470,8 @@ $id('pisello').innerHTML = `
   <g class="f" data-f="3">
     ${flower(100, 420, 1.5, '#e2453c', {stem:80})}${flower(400, 420, 1.5, '#f4f4f4', {stem:80})}
     <path d="M130,380 C200,300 300,300 370,380" stroke="#f2c230" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
-    <g class="drift"><line x1="230" y1="300" x2="270" y2="350" stroke="#c48a3a" stroke-width="6" stroke-linecap="round"/><path d="M220,288 l14,10 -6,8 -14,-10 z" fill="#f2c230"/></g>
+    <circle r="7" fill="#f2c230" stroke="#c48a10" stroke-width="1.5"><animateMotion dur="3s" repeatCount="indefinite" path="M130,380 C200,300 300,300 370,380"/></circle>
+    <g><line x1="0" y1="-6" x2="30" y2="34" stroke="#c48a3a" stroke-width="6" stroke-linecap="round"/><path d="M-12,-16 l14,10 -6,8 -14,-10 z" fill="#f2c230"/><animateMotion dur="3s" repeatCount="indefinite" path="M130,372 C200,292 300,292 370,372"/></g>
     <text x="250" y="540" fill="#e9f2ee" font-size="16" text-anchor="middle" ${MONO}>impollinazione incrociata</text></g>`;
 
 /* ---------- 21. le linee pure ---------- */
@@ -1432,7 +1482,7 @@ $id('pisello').innerHTML = `
     const y = 80 + k * 150;
     s += `<g class="f" data-f="${k + 2}"><text x="250" y="${y - 30}" fill="#9fb9ae" font-size="15" ${MONO}>${k + 1}ª generazione</text>`;
     for (let i = 0; i < 4; i++){ const red = i < g[0]; s += flower(270 + i * 58, y + 20, .9, red ? '#e2453c' : '#f4f4f4', {stem:44});
-      if (red) s += `<path d="M${252 + i * 58},${y + 2} l36,36 M${288 + i * 58},${y + 2} l-36,36" stroke="#ff5b4a" stroke-width="4"/>`; }
+      if (red) s += `<path class="drawn" style="--len:110;--d:.7s" d="M${252 + i * 58},${y + 2} l36,36 M${288 + i * 58},${y + 2} l-36,36" stroke="#ff5b4a" stroke-width="5" stroke-linecap="round"/>`; }
     s += `</g>`;
   });
   s += `<g class="f" data-f="4">${tag(370, 560, 'linea pura!', COL.mint, 17)}</g>`;
@@ -1453,8 +1503,8 @@ cross('incrocio2', '#e2453c', '#e2453c', [['#e2453c', 'RR'], ['#e2453c', 'Rr'], 
 /* ---------- 23. omozigoti ---------- */
 (function(){
   const pr = (x, y, a, b) => chromX(x - 22, y, 170, 20, '#2f6fb8', {open:5, bandsD:[[.5, a]]}) + chromX(x + 22, y, 170, 20, '#2f6fb8', {open:5, bandsD:[[.5, b]]});
-  $id('omozig').innerHTML = `<g class="f" data-f="2">${flower(80, 70, 1.6, '#e2453c')}${pr(250, 100, '#e2453c', '#e2453c')}<text x="250" y="230" fill="#e2453c" font-size="24" font-weight="700" text-anchor="middle" ${MONO}>RR</text></g>
-    <g class="f" data-f="4">${flower(80, 330, 1.6, '#f4f4f4')}${pr(250, 360, '#f4f4f4', '#f4f4f4')}<text x="250" y="490" fill="#f4f4f4" font-size="24" font-weight="700" text-anchor="middle" ${MONO}>rr</text></g>`;
+  $id('omozig').innerHTML = `<g class="f" data-f="2"><g class="pop">${flower(80, 70, 1.6, '#e2453c')}</g><g class="fromR" style="--d:.3s">${pr(250, 100, '#e2453c', '#e2453c')}</g><text x="250" y="230" fill="#e2453c" font-size="24" font-weight="700" text-anchor="middle" ${MONO}>RR</text></g>
+    <g class="f" data-f="4"><g class="pop">${flower(80, 330, 1.6, '#f4f4f4')}</g><g class="fromR" style="--d:.3s">${pr(250, 360, '#f4f4f4', '#f4f4f4')}</g><text x="250" y="490" fill="#f4f4f4" font-size="24" font-weight="700" text-anchor="middle" ${MONO}>rr</text></g>`;
 })();
 
 /* ---------- semi: giallo/verde, liscio/rugoso ---------- */
@@ -1464,7 +1514,8 @@ cross('incrocio2', '#e2453c', '#e2453c', [['#e2453c', 'RR'], ['#e2453c', 'Rr'], 
        <path d="M${x - 20},${y - 10} q10,8 4,20 M${x + 4},${y - 22} q-6,14 6,24 M${x + 20},${y - 2} q-10,6 -4,18" stroke="rgba(0,0,0,.3)" stroke-width="2" fill="none"/>`
     : `<circle cx="${x}" cy="${y}" r="34" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width="2"/><ellipse cx="${x - 12}" cy="${y - 12}" rx="10" ry="6" fill="rgba(255,255,255,.5)"/>`;
   const Y = '#f2d230', G = '#7ccf4a';
-  $id('semi').innerHTML = `${seed(70, 70, Y, false)}${seed(170, 70, Y, true)}${seed(270, 70, G, false)}${seed(370, 70, G, true)}
+  $id('semi').classList.add('live');
+  $id('semi').innerHTML = `${[[70, Y, false], [170, Y, true], [270, G, false], [370, G, true]].map((q, i) => `<g class="fall" style="--d:${i * .25}s">${seed(q[0], 70, q[1], q[2])}</g>`).join('')}
 ${[['giallo', 'liscio'], ['giallo', 'rugoso'], ['verde', 'liscio'], ['verde', 'rugoso']].map((l, i) => `<text x="${70 + i * 100}" y="134" fill="#9fb9ae" font-size="14" text-anchor="middle" ${MONO}>${l[0]}</text><text x="${70 + i * 100}" y="152" fill="#9fb9ae" font-size="14" text-anchor="middle" ${MONO}>${l[1]}</text>`).join('')}
     <text x="220" y="200" fill="#e9f2ee" font-size="16" text-anchor="middle" ${MONO}>colore e forma si ereditano</text><text x="220" y="224" fill="#e9f2ee" font-size="16" text-anchor="middle" ${MONO}>in modo indipendente</text>`;
 })();
@@ -1474,12 +1525,13 @@ $id('rosa').innerHTML = `${flower(90, 70, 1.6, '#e2453c', {stem:60})}<text x="90
   <text x="205" y="86" fill="#fff" font-size="40" font-weight="700" text-anchor="middle" ${MONO}>×</text>
   ${flower(320, 70, 1.6, '#f4f4f4', {stem:60})}<text x="320" y="200" fill="#9fb9ae" font-size="16" text-anchor="middle" ${MONO}>rr</text>
   ${ARROW(205, 210, 205, 250)}
-  ${flower(205, 300, 1.8, '#ff9ec4', {stem:80})}<text x="205" y="410" fill="#ff9ec4" font-size="18" font-weight="700" text-anchor="middle" ${MONO}>Rr: rosa!</text>`;
+  <circle r="6" fill="#f2c230" stroke="#c48a10" stroke-width="1.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M320,60 C260,0 150,0 90,60"/></circle>
+  <g class="grow" style="--d:.5s">${flower(205, 300, 1.8, '#ff9ec4', {stem:80})}</g><g class="pop" style="--d:1.2s"><text x="205" y="410" fill="#ff9ec4" font-size="18" font-weight="700" text-anchor="middle" ${MONO}>Rr: rosa!</text></g>`;
 
 /* ---------- 31. gruppi sanguigni ---------- */
 $id('sangue').innerHTML = [['A', 'AA oppure A0', 0], ['B', 'BB oppure B0', 1], ['0', 'solo 00', 2], ['AB', 'solo AB', 3]].map((g, i) => {
   const x = 110 + (i % 2) * 230, y = 110 + Math.floor(i / 2) * 250;
-  return `<g class="f" data-f="${[2, 2, 3, 4][i]}">${drop(x, y, 1.5, g[0])}<text x="${x}" y="${y + 100}" fill="#e9f2ee" font-size="17" text-anchor="middle" ${MONO}>${g[1]}</text></g>`;
+  return `<g class="f" data-f="${[2, 2, 3, 4][i]}"><g class="pop" style="--d:${i % 2 * .25}s">${drop(x, y, 1.5, g[0])}</g><circle class="drip" style="animation-delay:${i * .55}s" cx="${x}" cy="${y + 70}" r="5" fill="#c8283a"/><text x="${x}" y="${y + 100}" fill="#e9f2ee" font-size="17" text-anchor="middle" ${MONO}>${g[1]}</text></g>`;
 }).join('');
 
 /* ---------- 34. portatori sani ---------- */
@@ -1487,16 +1539,16 @@ $id('portatori').innerHTML = `${fig(120, 70, 1, '#5aa0e8', '#2f5fb8', {hair:'#3a
   <text x="120" y="200" fill="#f2c230" font-size="20" font-weight="700" text-anchor="middle" ${MONO}>Mm</text><text x="320" y="200" fill="#f2c230" font-size="20" font-weight="700" text-anchor="middle" ${MONO}>Mm</text>
   <text x="220" y="230" fill="#9fb9ae" font-size="15" text-anchor="middle" ${MONO}>portatori sani</text>
   ${ARROW(220, 250, 220, 290)}
-  ${[['MM', COL.mint, 'sano'], ['Mm', '#f2c230', 'portatore'], ['Mm', '#f2c230', 'portatore'], ['mm', COL.red, 'malato']].map((k, i) => `${fig(55 + i * 110, 330, .62, i === 3 ? '#9fb9ae' : '#f2c230', '#2f5fb8', {hair:'#3a2a1a', style:'short'})}
-    <text x="${55 + i * 110}" y="430" fill="${k[1]}" font-size="18" font-weight="700" text-anchor="middle" ${MONO}>${k[0]}</text><text x="${55 + i * 110}" y="452" fill="#9fb9ae" font-size="13" text-anchor="middle" ${MONO}>${k[2]}</text>`).join('')}`;
+  ${[['MM', COL.mint, 'sano'], ['Mm', '#f2c230', 'portatore'], ['Mm', '#f2c230', 'portatore'], ['mm', COL.red, 'malato']].map((k, i) => `<g class="pop" style="--d:${(.4 + i * .35).toFixed(2)}s">${i === 3 ? `<circle cx="${55 + i * 110}" cy="380" r="52" fill="none" stroke="${COL.red}" stroke-width="3" class="gpulse"/>` : ''}${fig(55 + i * 110, 330, .62, i === 3 ? '#9fb9ae' : '#f2c230', '#2f5fb8', {hair:'#3a2a1a', style:'short'})}
+    <text x="${55 + i * 110}" y="430" fill="${k[1]}" font-size="18" font-weight="700" text-anchor="middle" ${MONO}>${k[0]}</text><text x="${55 + i * 110}" y="452" fill="#9fb9ae" font-size="13" text-anchor="middle" ${MONO}>${k[2]}</text></g>`).join('')}`;
 
 /* ---------- 35. caratteri legati al cromosoma X ---------- */
 (function(){
-  const X = (x, y, bad) => chromX(x, y, 110, 18, '#e8667a', {open:16, bandsD:bad ? [[.5, '#111']] : []});
+  const X = (x, y, bad) => chromX(x, y, 110, 18, '#e8667a', {open:16}) + (bad ? `<g class="gpulse">${chromX(x, y, 110, 18, 'rgba(0,0,0,0)', {open:16, bandsD:[[.5, '#111']], cen:'rgba(0,0,0,0)'})}</g>` : '');
   const Yc = (x, y) => chromX(x, y + 16, 60, 18, '#5aa0e8', {open:16});
-  const box = (x, kids, lab, sub, col) => `<rect x="${x}" y="10" width="210" height="300" rx="16" fill="rgba(10,24,30,.78)" stroke="${col}" stroke-width="2"/>${kids}
+  const box = (x, kids, lab, sub, col) => `<g class="pop" style="--d:${(x / 1000 * 1.2).toFixed(2)}s"><rect x="${x}" y="10" width="210" height="300" rx="16" fill="rgba(10,24,30,.78)" stroke="${col}" stroke-width="2"/>${kids}
     <text x="${x + 105}" y="236" fill="#fff" font-size="22" font-weight="700" text-anchor="middle" ${MONO}>${lab}</text>
-    <text x="${x + 105}" y="270" fill="${col}" font-size="16" font-weight="700" text-anchor="middle" ${MONO}>${sub}</text>`;
+    <text x="${x + 105}" y="270" fill="${col}" font-size="16" font-weight="700" text-anchor="middle" ${MONO}>${sub}</text></g>`;
   $id('xlinked').innerHTML = box(10, X(85, 120) + X(135, 120), 'XX', 'F sana', COL.mint)
     + box(250, X(325, 120) + X(375, 120, true), 'XX⁺', 'F portatrice sana', '#f2c230')
     + box(490, X(565, 120, true) + X(615, 120, true), 'X⁺X⁺', 'F malata', COL.red)
@@ -1524,6 +1576,261 @@ punnett('pq4', ['R', 'r'], ['r', 'r'], flowerCell, {corner:'Rr ×<br>rr'});
 punnett('pq5', ['A', '0'], ['A', '0'], (a, b) => { const g = a === '0' ? b + a : a + b; return { txt:g, col:g === '00' ? COL.cyan : COL.mint }; }, {step:[[4, 4], [5, 5]]});
 punnett('pq6', ['X', 'Y'], ['X', 'X'], (a, b) => ({ txt:b + a, col:a === 'Y' ? '#5aa0e8' : '#ff8ab0' }), {corner:'♂ →<br>♀ ↓'});
 punnett('pq7', ['M', 'm'], ['M', 'm'], (a, b) => { const g = geno(a, b); return { txt:g, col:g === 'MM' ? COL.mint : (g === 'mm' ? COL.red : COL.yellow) }; }, {corner:'Mm ×<br>Mm'});
+
+
+/* =========================================================
+   GENETICA: ANIMAZIONI
+   Un disegno animato riparte da capo ogni volta che diventa visibile
+   (slide attiva e, se è dentro un blocco a comparsa, blocco comparso).
+   ========================================================= */
+const ANIMS = [];
+function anim(id, make){ ANIMS.push({ el:$id(id), make, t0:null }); }
+function visible(el){
+  if (!el.closest('.slide').classList.contains('active')) return false;
+  const f = el.closest('.f'); return !f || f.classList.contains('on');
+}
+(function loopAnims(now){
+  ANIMS.forEach(a => {
+    if (visible(a.el)){ if (a.t0 === null) a.t0 = now; a.el.innerHTML = a.make((now - a.t0) / 1000); }
+    else a.t0 = null;
+  });
+  requestAnimationFrame(loopAnims);
+})(performance.now());
+const cl = x => Math.max(0, Math.min(1, x));
+const ez = t => { t = cl(t); return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+const seg = (t, a, b) => ez((t - a) / (b - a));
+const mix = (a, b, t) => a + (b - a) * t;
+const P = (d, inner, cls='pop') => `<g class="${cls}" style="--d:${d}s">${inner}</g>`;   // involucro animato (senza transform proprio)
+
+/* ---------- 2. dalla cellula al DNA: ogni passaggio «zooma» dal precedente ---------- */
+(function(){
+  const el = $id('zoomDNA'), old = HELICES.findIndex(h => h.el === el);
+  if (old >= 0) HELICES.splice(old, 1);
+  anim('zoomDNA', t => {
+    const st = slides0(2);   // passo corrente della slide 2
+    let s = '';
+    s += `<g opacity="${cl(t * 2)}">${cell(110, 120, 92, {nucleus:true, fill:'rgba(120,200,220,.2)', stroke:'#4fb7d8'})}
+      <ellipse cx="70" cy="80" rx="14" ry="7" fill="#7ad86a" opacity=".8"/><ellipse cx="150" cy="170" rx="16" ry="7" fill="#7ad86a" opacity=".8" transform="rotate(30 150 170)"/>
+      <circle cx="110" cy="120" r="${R2(46 + 3 * Math.sin(t * 3))}" fill="none" stroke="#d6a6ff" stroke-width="2" opacity=".6"/>
+      ${tag(110, 242, 'Cellula', COL.cyan)}</g>`;
+    if (st >= 2){
+      if (!this.n2) this.n2 = t; const k = ez((t - this.n2) / .9);
+      s += `<line x1="110" y1="262" x2="110" y2="${R2(262 + 50 * k)}" stroke="#9fb9ae" stroke-width="4"/>
+        <g transform="translate(110 400) scale(${R2(.2 + .8 * k)}) translate(-110 -400)" opacity="${R2(k)}">${cell(110, 400, 70, {fill:'rgba(190,120,220,.18)', stroke:'#b07ad8'})}
+        <path d="M70,380 C90,360 110,420 130,390 S150,380 140,420 M80,420 C96,400 120,440 150,410" stroke="#d6a6ff" stroke-width="2.2" fill="none" stroke-dasharray="200" stroke-dashoffset="${R2(200 - 200 * cl((t - this.n2 - .5) / 1.2))}"/>
+        ${tag(110, 500, 'Nucleo', '#d6a6ff')}</g>`;
+    } else this.n2 = 0;
+    if (st >= 4){
+      if (!this.n4) this.n4 = t; const k = ez((t - this.n4) / 1), k2 = ez((t - this.n4 - .9) / 1);
+      // la cromatina si avvolge e diventa un cromosoma
+      s += `<g opacity="${R2(k)}" transform="translate(330 350) scale(${R2(.3 + .7 * k)}) translate(-330 -350)">${chromX(330, 350, 150, 24, '#5aa0e8', {bandsU:[[.5, '#f2c230']], bandsD:[[.4, '#e2453c'], [.7, '#53c24a']]})}
+        <circle cx="330" cy="350" r="92" fill="none" stroke="#e2453c" stroke-width="3"/>${tag(330, 470, 'Cromosoma', COL.orange)}</g>
+        <line x1="190" y1="380" x2="${R2(190 + 42 * k)}" y2="${R2(380 - 15 * k)}" stroke="#9fb9ae" stroke-width="4"/>
+        <g opacity="${R2(k2)}" transform="translate(530 250) scale(${R2(.25 + .75 * k2)}) translate(-530 -250)"><ellipse cx="530" cy="250" rx="62" ry="230" fill="rgba(255,255,255,.04)" stroke="#fff" stroke-width="3"/>
+        ${helix(530, 40, 460, 38, t * 1.6, 'ATGCATGCGTACATGC', {sw:6, k:.6})}${tag(530, 506, 'DNA', COL.mint)}</g>`;
+    } else this.n4 = 0;
+    return s;
+  });
+}).call({});
+
+/* ---------- 3. il cariotipo: le coppie arrivano una dopo l'altra, papà da sinistra e mamma da destra ---------- */
+(function(){
+  const sv = $id('karyo'); sv.classList.add('live');
+  let s = '';
+  for (let i = 0; i < 22; i++){
+    const col = i % 6, row = Math.floor(i / 6), cx = 60 + col * 104, cy = 110 + row * 130, h = Math.max(46, 116 - i * 3.2), d = (i * .07).toFixed(2);
+    s += P(d, chromX(cx - 15, cy, h, 13, PAT, {open:7}), 'fromL') + P(d, chromX(cx + 15, cy, h, 13, MAT, {open:7}), 'fromR');
+    s += P(+d + .3, `<text x="${cx}" y="${cy + h * .62 + 22}" fill="#9fb9ae" font-size="14" text-anchor="middle" ${MONO}>${i + 1}</text>`);
+  }
+  const cx = 476, cy = 500;
+  s += `<g class="f" data-f="2">` + P(0, chromX(cx - 15, cy, 100, 13, MAT, {open:7}), 'fromR') + P(.1, chromX(cx + 15, cy, 100, 13, PAT, {open:7}), 'fromL')
+    + P(.4, `<text x="${cx}" y="${cy + 84}" fill="#f2c230" font-size="15" font-weight="700" text-anchor="middle" ${MONO}>XX ♀</text>`)
+    + P(.5, chromX(cx + 104 - 15, cy, 100, 13, MAT, {open:7}), 'fromR') + P(.6, chromX(cx + 104 + 15, cy + 14, 52, 13, PAT, {open:7}), 'fromL')
+    + P(.9, `<text x="${cx + 104}" y="${cy + 84}" fill="#f2c230" font-size="15" font-weight="700" text-anchor="middle" ${MONO}>XY ♂</text>`) + `</g>`;
+  s += `<g class="f" data-f="3"><rect x="160" y="12" width="22" height="16" rx="5" fill="${PAT}"/><text x="190" y="26" fill="#e9f2ee" font-size="16" ${MONO}>dal papà</text>
+    <rect x="350" y="12" width="22" height="16" rx="5" fill="${MAT}"/><text x="380" y="26" fill="#e9f2ee" font-size="16" ${MONO}>dalla mamma</text></g>`;
+  sv.innerHTML = s;
+})();
+
+/* ---------- 5. le basi: i mattoncini si avvicinano e si incastrano; A con C rimbalza ---------- */
+(function(){
+  const piece = (x, y, b, flip) => {
+    const n = (b === 'A' || b === 'T') ? 2 : 3, w = 150, h = 70, col = BASECOL[b];
+    let teeth = '';
+    for (let i = 0; i < n; i++){ const ty = y + h * (i + 1) / (n + 1) - 9; teeth += flip ? `<rect x="${x - 14}" y="${ty}" width="16" height="18" rx="3" fill="${col}"/>` : `<rect x="${x + w - 2}" y="${ty}" width="16" height="18" rx="3" fill="${col}"/>`; }
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${col}"/>${teeth}<rect x="${x}" y="${y}" width="${w}" height="12" rx="6" fill="rgba(255,255,255,.22)"/>
+      <text x="${x + w / 2}" y="${y + 46}" fill="#111" font-size="34" font-weight="700" text-anchor="middle" ${MONO}>${b}</text>`;
+  };
+  const NAMES = { A:'adenina', T:'timina', C:'citosina', G:'guanina' };
+  let s = '';
+  [['A', 'T', 20], ['C', 'G', 720]].forEach(([a, b, x]) => {
+    s += `<g class="pieceL">${piece(x, 60, a, false)}</g><g class="pieceR">${piece(x + 190, 60, b, true)}</g>`;
+    s += `<text x="${x + 75}" y="160" fill="#e9f2ee" font-size="17" text-anchor="middle" ${MONO}>${NAMES[a]}</text><text x="${x + 265}" y="160" fill="#e9f2ee" font-size="17" text-anchor="middle" ${MONO}>${NAMES[b]}</text>`;
+    s += `<text x="${x + 170}" y="40" fill="#9fb9ae" font-size="16" text-anchor="middle" ${MONO}>${a === 'A' ? '2 legami' : '3 legami'}</text>`;
+    s += `<text x="${x + 170}" y="214" fill="#fff" font-size="22" font-weight="700" text-anchor="middle" ${MONO}>${a} – ${b}</text>`;
+  });
+  // A e C: i dentini non combaciano
+  s += `<g transform="translate(440 70) scale(.5)">${piece(0, 0, 'A', false)}<g class="pieceAC">${piece(190, 0, 'C', true)}</g></g>
+    <text x="560" y="140" fill="#e2453c" font-size="20" font-weight="700" text-anchor="middle" ${MONO}>A–C ✗</text><text x="560" y="164" fill="#9fb9ae" font-size="13" text-anchor="middle" ${MONO}>non si incastrano</text>`;
+  $id('basePairs').innerHTML = s;
+})();
+
+/* ---------- 6. i codoni: le parole di tre lettere diventano amminoacidi, che si legano in una proteina ---------- */
+(function(){
+  const seq = 'ATGGCATTTGGA', AA = [['Met', '#b38cff'], ['Ala', '#4fd8ff'], ['Phe', '#f2c230'], ['Gly', '#53c24a']];
+  let s = '';
+  for (let i = 0; i < 12; i++){
+    const x = 30 + i * 46 + Math.floor(i / 3) * 6;
+    s += P((i * .06).toFixed(2), `<rect x="${x}" y="30" width="40" height="52" rx="7" fill="${BASECOL[seq[i]]}"/><text x="${x + 20}" y="66" fill="#111" font-size="24" font-weight="700" text-anchor="middle" ${MONO}>${seq[i]}</text>`, 'fall');
+  }
+  for (let c = 0; c < 4; c++){
+    const x0 = 30 + c * 144, cx = x0 + 68, d = .9 + c * .5;
+    s += `<path class="drawn" style="--d:${d}s;--len:160" d="M${x0 + 2},96 v10 h132 v-10" stroke="#9fb9ae" stroke-width="2.4" fill="none"/>`;
+    s += P(d + .3, ARROW(cx, 116, cx, 176), 'fall') + P(d + .55, ball(cx, 216, 34, AA[c][1], AA[c][0], '#111'));
+    if (c < 3) s += `<line class="drawn" style="--d:${d + .8}s;--len:80" x1="${cx + 34}" y1="216" x2="${cx + 110}" y2="216" stroke="#e9f2ee" stroke-width="5"/>`;
+  }
+  s += P(3.4, `<text x="300" y="296" fill="#9fb9ae" font-size="16" text-anchor="middle" ${MONO}>codone → amminoacido</text>${ARROW(300, 320, 300, 370)}`, 'fall')
+    + `<path class="drawn" style="--d:3.8s;--len:520" d="M140,420 C170,370 220,460 260,410 S330,380 350,430 S420,470 450,410" stroke="#b38cff" stroke-width="16" fill="none" stroke-linecap="round"/>`
+    + P(4.6, `<text x="300" y="490" fill="#fff" font-size="20" font-weight="700" text-anchor="middle" ${MONO}>una proteina</text>`);
+  $id('codons').innerHTML = s;
+})();
+
+/* ---------- 8. la mitosi animata: una cellula che si divide, in ciclo ---------- */
+anim('mitosi', t => {
+  const T = t % 12, CX = 600, CY = 100, C1 = MAT, C2 = '#8fd8f0';
+  const PHN = [['Interfase', 0, 1.6], ['Profase', 1.6, 3.4], ['Metafase', 3.4, 5.2], ['Anafase', 5.2, 7.2], ['Telofase', 7.2, 9.4], ['Cellule figlie', 9.4, 12]];
+  const pr = seg(T, 1.6, 3), me = seg(T, 3.4, 4.6), an = seg(T, 5.2, 7), te = seg(T, 7.2, 9.2);
+  let s = '';
+  // la membrana: un cerchio che si allunga e poi si strozza in due
+  const sep = an * 22 + te * 70, rr = 82 - te * 16;
+  s += `<circle cx="${R2(CX - sep)}" cy="${CY}" r="${R2(rr + 3)}" fill="#f0a58a"/><circle cx="${R2(CX + sep)}" cy="${CY}" r="${R2(rr + 3)}" fill="#f0a58a"/>
+        <circle cx="${R2(CX - sep)}" cy="${CY}" r="${R2(rr)}" fill="#3a2a2e"/><circle cx="${R2(CX + sep)}" cy="${CY}" r="${R2(rr)}" fill="#3a2a2e"/>`;
+  if (te > .9) s += `<line x1="${CX}" y1="${CY - 40}" x2="${CX}" y2="${CY + 40}" stroke="#f0a58a" stroke-width="3" opacity="${R2((te - .9) * 10)}"/>`;
+  // il nucleo e la cromatina che si dissolvono
+  if (pr < 1) s += `<g opacity="${R2(1 - pr)}"><circle cx="${CX}" cy="${CY}" r="42" fill="rgba(190,120,220,.22)" stroke="#b07ad8" stroke-width="2.5" stroke-dasharray="${pr > 0 ? '6 6' : '0'}"/>
+      <path d="M570,92 C585,72 600,118 615,90 S640,98 625,118 M578,112 C592,98 606,130 628,108" stroke="#d6a6ff" stroke-width="2.4" fill="none"/></g>`;
+  // il fuso
+  if (me > 0 && te < 1) for (let k = -3; k <= 3; k++) s += `<path d="M${CX - 92 - sep * .2},${CY} Q${CX},${CY + k * 16} ${CX + 92 + sep * .2},${CY}" stroke="rgba(255,255,255,.22)" stroke-width="1.5" fill="none" opacity="${R2(Math.min(me, 1 - te))}"/>`;
+  // i cromosomi: compaiono condensati, si allineano all'equatore, poi i cromatidi vanno ai poli
+  const lay = [[-28, -20, C1, 64], [26, 22, C2, 50]];
+  lay.forEach(([dx, dy, col, h]) => {
+    const x = CX + dx * (1 - me), y = CY + dy;
+    if (an <= 0) s += `<g opacity="${R2(pr)}">${chromX(x, y, h, 12, col, {open:13})}</g>`;
+    else { const d = an * 52 + te * 46; s += chromI(CX - d, y, h * .6, 12, col, 0) + chromI(CX + d, y, h * .6, 12, col, 0); }
+  });
+  // i due nuovi nuclei
+  if (te > .4) [-1, 1].forEach(sg => s += `<circle cx="${R2(CX + sg * sep)}" cy="${CY}" r="38" fill="rgba(190,120,220,.18)" stroke="#b07ad8" stroke-width="2.5" opacity="${R2((te - .4) / .6)}"/>`);
+  // la fila delle fasi
+  PHN.forEach(([n, a, b], i) => { const on = T >= a && T < b, x = 160 + i * 176;
+    s += `<rect x="${x - 82}" y="196" width="164" height="30" rx="15" fill="${on ? 'rgba(0,228,154,.2)' : 'rgba(255,255,255,.04)'}" stroke="${on ? COL.mint : 'rgba(255,255,255,.15)'}" stroke-width="1.5"/>
+      <text x="${x}" y="216" fill="${on ? COL.mint : '#9fb9ae'}" font-size="15" font-weight="${on ? 700 : 400}" text-anchor="middle" ${MONO}>${n}</text>`; });
+  return s;
+});
+
+/* ---------- 11. la meiosi, un passaggio alla volta ---------- */
+(function(){
+  const sv = $id('meiosi');
+  // il disegno è già diviso in quattro zone orizzontali: le avvolgiamo in gruppi che compaiono in sequenza
+  const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g'); tmp.innerHTML = sv.innerHTML;
+  const zones = [[0, 230], [230, 460], [460, 700], [700, 1200]], G = zones.map(() => []);
+  [...tmp.childNodes].forEach(n => {
+    if (n.nodeType !== 1){ return; }
+    const b = (() => { const m = (n.getAttribute('cx') || n.getAttribute('x') || n.getAttribute('x1') || ''); if (m) return +m;
+      const tr = n.getAttribute('transform') || ''; const mm = tr.match(/translate\(([-\d.]+)/); if (mm) return +mm[1];
+      const d = n.getAttribute('d') || ''; const md = d.match(/M\s*([-\d.]+)/); return md ? +md[1] : 0; })();
+    const z = zones.findIndex(([a, c]) => b >= a && b < c); G[Math.max(0, z)].push(n.outerHTML);
+  });
+  sv.innerHTML = G.map((g, i) => `<g class="pop" style="--d:${(i * .9).toFixed(1)}s">${g.join('')}</g>`).join('');
+})();
+
+/* ---------- 12. il crossing-over animato ---------- */
+anim('crossing', t => {
+  const T = t % 9, ap = seg(T, .3, 1.8), sw = T >= 3.2, fl = cl(1 - Math.abs(T - 3.2) / .35), back = seg(T, 4, 5.4);
+  const gap = mix(170, 74, ap) + mix(0, 96, back), xL = 205 - gap / 2, xR = 205 + gap / 2;
+  const L = sw ? {d:[[.5, PAT, .62]]} : {}, R = sw ? {d:[[.5, MAT, .62]]} : {};
+  let s = chromX(xL, 220, 230, 28, MAT, {open:12, bandsR:L}) + chromX(xR, 220, 230, 28, PAT, {open:12, bandsL:R});
+  if (ap > .95 && back < .05){
+    const k = seg(T, 1.8, 2.6);
+    s += `<path d="M${R2(xL + 20)},300 L${R2(xR - 20)},350 M${R2(xR - 20)},300 L${R2(xL + 20)},350" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="${R2(k)}"/>`;
+  }
+  if (fl > 0) s += `<circle cx="205" cy="325" r="${R2(20 + 40 * fl)}" fill="#fff" opacity="${R2(fl * .6)}"/>`;
+  const lab = T < 1.8 ? 'Due cromosomi omologhi' : (T < 4 ? 'Crossing-over: si scambiano un pezzo' : 'Più variabilità genetica');
+  s += tag(205, 436, lab, T < 4 ? '#e9f2ee' : COL.mint, 16);
+  s += `<text x="275" y="500" fill="#9fb9ae" font-size="16" text-anchor="middle" ${MONO}>rosso = dalla mamma · blu = dal papà</text>`;
+  return s;
+});
+
+/* ---------- 13. la fecondazione animata ---------- */
+anim('fecond', t => {
+  const T = t % 10, EX = 330, EY = 150;
+  const swim = seg(T, 0, 2.6), inside = T > 2.6, merge = seg(T, 3.4, 5.2), done = T > 5.4;
+  let s = `<circle cx="${EX}" cy="${EY}" r="130" fill="#f2c230" stroke="#c48a10" stroke-width="4"/>`;
+  if (inside && T < 3.2) s += `<circle cx="${EX}" cy="${EY}" r="${R2(130 + (T - 2.6) * 60)}" fill="none" stroke="#fff" stroke-width="4" opacity="${R2(1 - (T - 2.6) / .6)}"/>`;
+  // nucleo della cellula uovo (23) e nucleo dello spermatozoo (23) che si avvicinano e si fondono
+  const nx1 = mix(EX - 40, EX, merge), nx2 = mix(EX + 70, EX, merge);
+  if (!done){
+    s += `<circle cx="${R2(nx1)}" cy="${EY}" r="44" fill="#e8862a" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><text x="${R2(nx1)}" y="${EY + 7}" fill="#fff" font-size="20" font-weight="700" text-anchor="middle" ${MONO}>23</text>`;
+    if (inside) s += `<circle cx="${R2(nx2)}" cy="${EY}" r="${R2(mix(18, 40, cl((T - 2.6) / .8)))}" fill="#5aa0e8" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity=".95"/><text x="${R2(nx2)}" y="${EY + 7}" fill="#fff" font-size="20" font-weight="700" text-anchor="middle" ${MONO}>23</text>`;
+  } else {
+    const k = seg(T, 5.4, 6.2);
+    s += `<circle cx="${EX}" cy="${EY}" r="${R2(44 + 12 * k)}" fill="#b07ad8" stroke="#fff" stroke-width="2"/><text x="${EX}" y="${EY + 9}" fill="#fff" font-size="26" font-weight="700" text-anchor="middle" ${MONO}>46</text>`;
+  }
+  // lo spermatozoo arriva nuotando da destra
+  if (!inside){
+    const x = mix(1060, EX + 140, swim), y = EY + Math.sin(T * 5) * 10, w = Math.sin(T * 14) * 12;
+    s += `<path d="M${R2(x + 20)},${R2(y)} q30,${R2(w)} 60,0 t60,0 t60,0" stroke="#cfe8ff" stroke-width="5" fill="none"/>
+      <ellipse cx="${R2(x)}" cy="${R2(y)}" rx="26" ry="18" fill="#cfe8ff" stroke="#7ab0e0" stroke-width="3"/>`;
+  }
+  s += `<text x="${EX}" y="300" fill="#e9f2ee" font-size="17" text-anchor="middle" ${MONO}>${done ? 'zigote: 23 + 23 = 46' : 'cellula uovo (23)'}</text>`;
+  if (done) s += `<g opacity="${R2(seg(T, 5.6, 6.4))}">${tag(780, 150, 'Lo zigote è diploide', COL.mint, 22)}</g>`;
+  else s += `<text x="${R2(mix(1000, 700, swim))}" y="${EY + 70}" fill="#9fb9ae" font-size="16" text-anchor="middle" ${MONO} opacity="${R2(1 - swim)}">spermatozoo (23)</text>`;
+  return s;
+});
+
+/* ---------- 14. i pesci: la femmina depone, le uova scendono; il maschio rilascia gli spermatozoi ---------- */
+(function(){
+  let eggs = '', r = 1;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 34; i++){ const ex = 280 + rnd() * 110, ey = 218 + rnd() * 34; eggs += `<g class="fall" style="--d:${(1 + i * .05).toFixed(2)}s"><circle cx="${R2(ex)}" cy="${R2(ey)}" r="5" fill="#ffd28a" stroke="#c48a10" stroke-width="1"/></g>`; }
+  const scene = (x, w, inner, title) => `<rect x="${x}" y="30" width="${w}" height="250" rx="20" fill="#7cc8e8"/><path d="M${x},230 C${x + 100},214 ${x + 200},240 ${x + w},222 L${x + w},280 L${x},280 Z" fill="#c9a86a"/>
+    <path d="M${x + w - 70},240 C${x + w - 80},200 ${x + w - 60},170 ${x + w - 74},130 M${x + w - 56},240 C${x + w - 50},210 ${x + w - 70},180 ${x + w - 54},150" stroke="#3f9e4a" stroke-width="5" fill="none"/>${inner}
+    <text x="${x + w / 2}" y="20" fill="#e9f2ee" font-size="17" font-weight="700" text-anchor="middle" ${MONO}>${title}</text>`;
+  const eggs2 = eggs.replace(/cx="([\d.]+)"/g, (m, v) => `cx="${R2(+v + 600)}"`).replace(/class="fall"/g, 'class="still"');
+  const cloud = [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<g class="drift${i % 2 ? ' b' : ''}" style="animation-delay:-${i * .7}s"><path d="M${870 + i * 9},${196 + (i % 3) * 7} q4,-6 8,0 t8,0" stroke="#fff" stroke-width="2" fill="none"/></g>`).join('');
+  $id('pesci').innerHTML = scene(20, 560, `<g class="swim">${fish(250, 140, 1.1, '#6a8aa8')}</g>${eggs}`, 'La femmina depone le uova')
+    + scene(620, 560, `<g class="swim" style="animation-delay:-2s">${fish(870, 130, 1.1, '#5f9a9a')}</g>${eggs2}${cloud}`, 'Il maschio rilascia gli spermatozoi sulle uova');
+})();
+
+/* ---------- incroci: il polline vola e i figli crescono ---------- */
+function cross(id, p1, p2, kids, g1, g2){
+  $id(id).innerHTML = `${flower(80, 60, 1.4, p1)}<text x="80" y="120" fill="#9fb9ae" font-size="16" text-anchor="middle" ${MONO}>${g1}</text>
+    <text x="190" y="72" fill="#fff" font-size="40" font-weight="700" text-anchor="middle" ${MONO}>×</text>
+    ${flower(300, 60, 1.4, p2)}<text x="300" y="120" fill="#9fb9ae" font-size="16" text-anchor="middle" ${MONO}>${g2}</text>
+    <circle r="6" fill="#f2c230" stroke="#c48a10" stroke-width="1.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300,50 C250,0 130,0 80,50"/></circle>
+    ${ARROW(190, 140, 190, 180)}
+    ${kids.map((c, i) => `<g class="grow" style="--d:${(.6 + i * .3).toFixed(1)}s">${flower(50 + i * 94, 230, 1.15, c[0], {stem:30})}</g><g class="pop" style="--d:${(1 + i * .3).toFixed(1)}s"><text x="${50 + i * 94}" y="292" fill="#9fb9ae" font-size="15" text-anchor="middle" ${MONO}>${c[1]}</text></g>`).join('')}`;
+}
+
+/* ---------- quadrati di Punnett: ogni allele vola dalla sua intestazione nella casella ---------- */
+function punnett(id, top, left, cellf, opts={}){
+  const icon = c => c ? `<svg class="ic" width="46" height="46" viewBox="0 0 46 46">${flower(23, 23, .9, c)}</svg>` : '';
+  let h = `<table class="pq"><tr><th>${opts.corner || 'gameti →<br>↓'}</th>${top.map(g => `<th class="g">${g}</th>`).join('')}</tr>`;
+  let k = 0;
+  left.forEach((g, r) => {
+    h += `<tr><th class="g">${g}</th>`;
+    top.forEach((t, c) => {
+      const o = cellf(t, g), d = (opts.step ? 0 : k * .45) + .2; k++;
+      // lettere nell'ordine del genotipo, ognuna con la sua provenienza
+      const fromTop = `<span class="al fly" style="--fx:0px;--fy:${-(r + 1) * 98}px;--d:${d.toFixed(2)}s">${t}</span>`;
+      const fromLeft = `<span class="al fly" style="--fx:${-(c + 1) * 110}px;--fy:0px;--d:${(d + .15).toFixed(2)}s">${g}</span>`;
+      const first = o.txt[0] === t && o.txt[1] === g ? [fromTop, fromLeft] : [fromLeft, fromTop];
+      h += `<td class="${opts.step ? 'f' : ''}" ${opts.step ? `data-f="${opts.step[r][c]}"` : ''} style="--d2:${(d + .8).toFixed(2)}s">${o.icon ? icon(o.icon) : ''}<span class="gt" style="color:${o.col || '#fff'}">${first.join('')}</span></td>`;
+    });
+    h += `</tr>`;
+  });
+  $id(id).innerHTML = h + `</table>`;
+}
+
 
 /* =========================================================
    NAVIGAZIONE: slide e comparse a clic
