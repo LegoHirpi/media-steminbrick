@@ -26,7 +26,7 @@
   .seg button{font-family:inherit;font-size:12.5px;font-weight:700;background:transparent;color:var(--muted);border:0;padding:9px 12px;cursor:pointer}
   .seg button.on{background:var(--mint);color:#08110c}
   .panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
-  .figs{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}
+  .figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
   @media (max-width:720px){ .figs{grid-template-columns:1fr} }
   .fig{background:#0b111b;border:1px solid var(--line);border-radius:10px;padding:6px}
   .fig svg{display:block;width:100%;height:auto}
@@ -56,6 +56,8 @@
   .box h3{margin:0 0 4px;font-size:13px;color:#fff}
   .box p{margin:0;font-size:12px;color:var(--muted);line-height:1.55}
   .theory{display:grid;gap:10px;margin-top:22px}
+  .theory[hidden]{display:none}
+  .rz{font-family:inherit;font-size:11px;font-weight:700;background:transparent;border:1px solid var(--line);color:var(--mint);border-radius:6px;padding:2px 8px;margin-left:8px;cursor:pointer}
   .step{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.65}
   .step h3{margin:0 0 4px;font-size:14px;color:#fff}
   .step h3 b{color:var(--orange)}
@@ -78,7 +80,7 @@
       <b>STEM in <span>brick</span></b>
     </div>
     <h1>La diagonale che non torna<span class="dot">.</span></h1>
-    <p>Costruisci il lato di un quadrato con dei bastoncini tutti uguali, poi prova a coprire la diagonale con gli stessi bastoncini. Rimpicciolisci quanto vuoi i bastoncini: la diagonale non arriverà mai esattamente al vertice. È la scoperta dei <b>numeri irrazionali</b>.</p>
+    <p>Costruisci il lato di un quadrato con dei mattoncini tutti uguali, poi prova a coprire la diagonale con gli stessi mattoncini. Rimpicciolisci quanto vuoi i mattoncini: la diagonale non arriverà mai esattamente al vertice. È la scoperta dei <b>numeri irrazionali</b>.</p>
   </header>
 
   <div class="tabs"><div class="seg" id="tabs"><button type="button" data-t="q" class="on">Lato e diagonale del quadrato</button><button type="button" data-t="c">Raggio e circonferenza</button></div></div>
@@ -86,10 +88,10 @@
   <div class="panel">
     <div class="figs">
       <div class="fig"><p class="cap" id="cap1">Il quadrato</p><svg id="main" viewBox="0 0 100 100" role="img"></svg></div>
-      <div class="fig"><p class="cap">Lente d'ingrandimento sulla fine</p><svg id="lens" viewBox="0 0 100 100" role="img"></svg></div>
+      <div class="fig"><p class="cap">Zoom sul punto d'arrivo <button type="button" id="rezoom" class="rz">↻ rivedi</button></p><svg id="lens" viewBox="0 0 100 100" role="img"></svg></div>
     </div>
     <div class="ctrl">
-      <label for="inN" id="lblN">Bastoncini sul lato:</label>
+      <label for="inN" id="lblN">Mattoncini sul lato:</label>
       <button type="button" class="brick ghost" id="minus" aria-label="Uno in meno">−</button>
       <input type="number" id="inN" min="1" max="10000000" value="1">
       <button type="button" class="brick ghost" id="plus" aria-label="Uno in più">+</button>
@@ -102,12 +104,12 @@
       <button type="button" class="brick ghost" data-n="1000000">1 milione</button>
     </div>
     <p class="verdict" id="verdict"></p>
-    <table><thead><tr><th id="thN">Lato</th><th id="thD">Diagonale (bastoncini)</th><th>Ne entrano</th><th>Pezzo mancante</th></tr></thead><tbody id="hist"></tbody></table>
+    <table><thead><tr><th id="thN">Lato</th><th id="thD">Diagonale (mattoncini)</th><th>Ne entrano</th><th>Pezzo mancante</th></tr></thead><tbody id="hist"></tbody></table>
 
     <div class="twocol">
       <div class="box">
         <h3>🎯 Sfida: trova il quadrato perfetto</h3>
-        <p id="chTxt">Riesci a trovare un numero di bastoncini sul lato per cui la diagonale arriva esattamente al vertice? Prova! Oppure lascia cercare il computer.</p>
+        <p id="chTxt">Riesci a trovare un numero di mattoncini sul lato per cui la diagonale arriva esattamente al vertice? Prova! Oppure lascia cercare il computer.</p>
         <div class="ctrl"><button type="button" class="brick" style="--c:#e8862a" id="search">🔎 Prova tutti i lati fino a 1 milione</button></div>
       </div>
       <div class="box" id="recBox" hidden>
@@ -118,16 +120,16 @@
   </div>
 
   <div class="theory" id="theoryQ">
-    <div class="step"><h3>Che cosa vuol dire <b>«non torna»</b>?</h3>Se lato e diagonale fossero fatti dello stesso numero intero di bastoncini, diciamo <i>ℓ</i> sul lato e <i>d</i> sulla diagonale, il rapporto <i>d : ℓ</i> sarebbe una frazione. Il rapporto tra diagonale e lato invece è sempre lo stesso numero:
+    <div class="step"><h3>Che cosa vuol dire <b>«non torna»</b>?</h3>Se lato e diagonale fossero fatti dello stesso numero intero di mattoncini, diciamo <i>ℓ</i> sul lato e <i>d</i> sulla diagonale, il rapporto <i>d : ℓ</i> sarebbe una frazione. Il rapporto tra diagonale e lato invece è sempre lo stesso numero:
       <span class="f">d : ℓ = √2 = 1,41421356237…</span>
-      Le sue cifre decimali non finiscono mai e non si ripetono mai con un periodo: <b>√2 non è una frazione</b>. Per questo, con qualsiasi bastoncino, sulla diagonale avanza sempre un pezzetto.</div>
-    <div class="step"><h3>Perché ne siamo <b>sicuri</b>? (per i curiosi)</h3>Supponiamo che esista un quadrato con <i>ℓ</i> bastoncini sul lato e <i>d</i> sulla diagonale. Per il teorema di Pitagora <b>d² = 2 · ℓ²</b>, quindi <i>d²</i> è pari, e allora anche <i>d</i> è pari: <i>d</i> = 2<i>k</i>. Sostituendo, 4<i>k</i>² = 2<i>ℓ</i>², cioè <b>ℓ² = 2 · k²</b>: anche <i>ℓ</i> è pari. Allora potremmo usare bastoncini lunghi il doppio, con la metà dei bastoncini su entrambi… e ripetere il ragionamento all'infinito, dimezzando ogni volta due numeri interi. È impossibile: i numeri interi positivi non possono diminuire per sempre. Quindi quel quadrato non esiste.</div>
+      Le sue cifre decimali non finiscono mai e non si ripetono mai con un periodo: <b>√2 non è una frazione</b>. Per questo, con qualsiasi mattoncino, sulla diagonale avanza sempre un pezzetto.</div>
+    <div class="step"><h3>Perché ne siamo <b>sicuri</b>? (per i curiosi)</h3>Supponiamo che esista un quadrato con <i>ℓ</i> mattoncini sul lato e <i>d</i> sulla diagonale. Per il teorema di Pitagora <b>d² = 2 · ℓ²</b>, quindi <i>d²</i> è pari, e allora anche <i>d</i> è pari: <i>d</i> = 2<i>k</i>. Sostituendo, 4<i>k</i>² = 2<i>ℓ</i>², cioè <b>ℓ² = 2 · k²</b>: anche <i>ℓ</i> è pari. Allora potremmo usare mattoncini lunghi il doppio, con la metà dei mattoncini su entrambi… e ripetere il ragionamento all'infinito, dimezzando ogni volta due numeri interi. È impossibile: i numeri interi positivi non possono diminuire per sempre. Quindi quel quadrato non esiste.</div>
     <div class="step"><h3>Una scoperta <b>antica</b></h3>Secondo la tradizione, furono i Pitagorici, nel V secolo a.C., a scoprire che lato e diagonale del quadrato sono <b>incommensurabili</b>: non esiste un'unità di misura, piccola quanto si vuole, che stia un numero intero di volte in entrambi. Per loro, convinti che tutto fosse fatto di numeri interi, fu uno shock.</div>
   </div>
   <div class="theory" id="theoryC" hidden>
     <div class="step"><h3>La circonferenza e il <b>raggio</b></h3>La circonferenza è sempre lunga <b>2π volte</b> il raggio:
       <span class="f">C : r = 2π = 6,28318530717…</span>
-      Come √2, anche <b>π è irrazionale</b>: le sue cifre non finiscono e non si ripetono mai. Con qualsiasi bastoncino, se il raggio ne contiene un numero intero, la circonferenza no: avanza sempre un pezzetto.</div>
+      Come √2, anche <b>π è irrazionale</b>: le sue cifre non finiscono e non si ripetono mai. Con qualsiasi mattoncino, se il raggio ne contiene un numero intero, la circonferenza no: avanza sempre un pezzetto.</div>
     <div class="step"><h3>Le frazioni che <b>si avvicinano</b></h3>Archimede usava 22/7 (cioè 3,142…), i cinesi 355/113 (3,1415929…): ottime approssimazioni, ma non esatte. Che π sia irrazionale lo dimostrò Johann Heinrich Lambert nel 1761, con una dimostrazione molto più difficile di quella per √2.</div>
   </div>
 
@@ -144,78 +146,118 @@ function it(x, d){ return x.toLocaleString('it-IT', { minimumFractionDigits:d, m
 function small(d){ if (d >= 0.001) return it(d, 4); var k = Math.ceil(-Math.log10(d)) + 2; return it(d, Math.min(12, k)); }
 function stickCol(i){ return i % 2 ? '#e8862a' : '#00e49a'; }
 
-/* ---------- figura principale ---------- */
-function drawMain(){
-  var D = N * K[MODE], whole = Math.floor(D + 1e-12), frac = D - whole, s = '';
-  if (MODE === 'q'){
-    var x0 = 10, y0 = 90, L = 80, u = L / N, many = N > 60;
-    // lati del quadrato fatti di bastoncini
-    function side(xa, ya, xb, yb){
-      if (many) return '<line x1="' + xa + '" y1="' + ya + '" x2="' + xb + '" y2="' + yb + '" stroke="#00e49a" stroke-width="1.6"/>';
-      var o = '';
-      for (var i = 0; i < N; i++){ var t1 = i / N, t2 = (i + 1) / N; o += '<line x1="' + (xa + (xb - xa) * t1) + '" y1="' + (ya + (yb - ya) * t1) + '" x2="' + (xa + (xb - xa) * t2) + '" y2="' + (ya + (yb - ya) * t2) + '" stroke="' + stickCol(i) + '" stroke-width="2.2" stroke-linecap="butt"/>'; }
-      return o;
+/* ---------- la scena a mattoncini ----------
+   Tutto è misurato in «mattoncini» a partire dal punto d'arrivo (vertice del quadrato o punto di partenza
+   della circonferenza): così la stessa funzione disegna sia la vista intera sia lo zoom, anche a ingrandimenti enormi. */
+function scene(S, V, full){
+  var D = N * K[MODE], whole = Math.floor(D + 1e-12), frac = D - whole, out = '';
+  var th = Math.max(1.1, Math.min(full ? 4.2 : 5.5, S * .3)), studs = S >= 16, WIN = 150 / S;
+  var sq = MODE === 'q', R2_ = Math.SQRT1_2;
+  // posizione sullo schermo e normale (lato dei bottoncini) per un punto a «l» mattoncini lungo un binario
+  var T = {
+    diag:  function(l){ return { x:V.x - S * l * R2_, y:V.y + S * l * R2_, nx:-R2_, ny:-R2_ }; },          // l = distanza dal vertice verso l'origine
+    top:   function(l){ return { x:V.x - S * l, y:V.y, nx:0, ny:-1 }; },                                  // lato superiore, verso sinistra
+    right: function(l){ return { x:V.x, y:V.y + S * l, nx:1, ny:0 }; },                                   // lato destro, verso il basso
+    circ:  function(l){ var a = l / N, c = -2 * Math.pow(Math.sin(a / 2), 2); return { x:V.x + S * N * c, y:V.y - S * N * Math.sin(a), nx:Math.cos(a), ny:-Math.sin(a) }; },
+    rad:   function(l){ return { x:V.x - S * l, y:V.y, nx:0, ny:-1 }; }
+  };
+  function inView(p){ return p.x > -20 && p.x < 120 && p.y > -20 && p.y < 120; }
+  // un mattoncino da l0 a l1 sul binario tr
+  function brick(tr, l0, l1, col, extra){
+    var m = Math.max(2, Math.min(10, Math.ceil((l1 - l0) * S / 8))), pts = [], gap = Math.min(.04, .5 / S);
+    for (var i = 0; i <= m; i++){ var p = tr(l0 + gap + (l1 - l0 - 2 * gap) * i / m); pts.push(p.x.toFixed(3) + ',' + p.y.toFixed(3)); }
+    var s = '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + col + '" stroke-width="' + th.toFixed(2) + '" stroke-linecap="butt"' + (extra || '') + '/>';
+    if (studs && !extra){
+      [.25, .75].forEach(function(f){
+        var p = tr(l0 + (l1 - l0) * f), w = th * .78, h = th * .36, ang = Math.atan2(p.ny, p.nx) * 180 / Math.PI + 90;
+        s += '<rect x="' + (-w / 2).toFixed(2) + '" y="' + (-th / 2 - h + .2).toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) + '" rx="' + (h * .3).toFixed(2) + '" fill="' + col + '" transform="translate(' + p.x.toFixed(2) + ' ' + p.y.toFixed(2) + ') rotate(' + ang.toFixed(1) + ')"/>';
+      });
+      // riflesso sul mattoncino
+      var a = tr(l0 + .08), b = tr(l1 - .08);
+      s += '<line x1="' + (a.x + a.nx * th * .25).toFixed(2) + '" y1="' + (a.y + a.ny * th * .25).toFixed(2) + '" x2="' + (b.x + b.nx * th * .25).toFixed(2) + '" y2="' + (b.y + b.ny * th * .25).toFixed(2) + '" stroke="rgba(255,255,255,.28)" stroke-width="' + (th * .14).toFixed(2) + '"/>';
     }
-    s += '<rect x="' + x0 + '" y="' + (y0 - L) + '" width="' + L + '" height="' + L + '" fill="rgba(0,228,154,.05)"/>';
-    s += side(x0, y0, x0 + L, y0) + side(x0, y0, x0, y0 - L) + side(x0 + L, y0, x0 + L, y0 - L) + side(x0, y0 - L, x0 + L, y0 - L);
-    // diagonale: bastoncini lunghi u lungo la direzione a 45°
-    var dx = u / Math.SQRT2, dy = -u / Math.SQRT2;
-    if (N <= 60){ for (var k = 0; k < whole; k++) s += '<line x1="' + (x0 + dx * k) + '" y1="' + (y0 + dy * k) + '" x2="' + (x0 + dx * (k + 1)) + '" y2="' + (y0 + dy * (k + 1)) + '" stroke="' + stickCol(k) + '" stroke-width="2.2"/>'; }
-    else s += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + dx * whole) + '" y2="' + (y0 + dy * whole) + '" stroke="#e8862a" stroke-width="1.6"/>';
-    // pezzo mancante e bastoncino in più (fantasma)
-    s += '<line x1="' + (x0 + dx * whole) + '" y1="' + (y0 + dy * whole) + '" x2="' + (x0 + L) + '" y2="' + (y0 - L) + '" stroke="#ff5b4a" stroke-width="2.2" stroke-dasharray="1 .8"/>';
-    s += '<circle cx="' + (x0 + L) + '" cy="' + (y0 - L) + '" r="1.6" fill="#fff"/>';
-    s += '<circle cx="' + (x0 + L) + '" cy="' + (y0 - L) + '" r="7" fill="none" stroke="#ff5b4a" stroke-width=".6" stroke-dasharray="1.5 1"/>';
-    s += '<text x="' + (x0 + L / 2) + '" y="' + (y0 + 7) + '" fill="#8ba0a0" font-size="4.2" text-anchor="middle" font-family="Roboto Mono,monospace">lato: ' + it(N, 0) + (N === 1 ? ' bastoncino' : ' bastoncini') + '</text>';
+    return s;
+  }
+  // una fila di mattoncini da 0 a len sul binario: singoli se si vedono, altrimenti una linea continua
+  function row(tr, from, to, colOf){
+    var s = '';
+    if (S < 2.4){ var a = tr(Math.max(from, 0)), pts = [];
+      var m = tr === T.circ ? 120 : 1; for (var i = 0; i <= m; i++){ var p = tr(from + (to - from) * i / m); pts.push(p.x.toFixed(3) + ',' + p.y.toFixed(3)); }
+      return '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + colOf(0) + '" stroke-width="' + th.toFixed(2) + '"/>'; }
+    var k0 = Math.max(Math.floor(from), 0), k1 = Math.ceil(to);
+    for (var k = k0; k < k1; k++){ var p0 = tr(k), p1 = tr(k + 1); if (!inView(p0) && !inView(p1)) continue; s += brick(tr, k, Math.min(k + 1, to), colOf(k)); }
+    return s;
+  }
+  var col = function(k){ return k % 2 ? '#e8862a' : '#00e49a'; };
+  if (sq){
+    if (full) out += '<rect x="' + (V.x - S * N) + '" y="' + V.y + '" width="' + S * N + '" height="' + S * N + '" fill="rgba(0,228,154,.05)"/>';
+    // i lati: superiore e destro (dal vertice), più gli altri due nella vista intera
+    out += row(T.top, 0, Math.min(N, WIN), col) + row(T.right, 0, Math.min(N, WIN), col);
+    if (full){
+      var O = { x:V.x - S * N, y:V.y + S * N };
+      out += row(function(l){ return { x:O.x + S * l, y:O.y, nx:0, ny:1 }; }, 0, N, col) + row(function(l){ return { x:O.x, y:O.y - S * l, nx:-1, ny:0 }; }, 0, N, col);
+    }
+    // la diagonale: il mattoncino k occupa [D-k-1, D-k] contando dal vertice
+    var dcol = function(j){ return col(whole - 1 - j); }, lo = Math.max(frac, 0), hi = Math.min(D, WIN);
+    if (S < 2.4) out += row(T.diag, frac, D, function(){ return '#e8862a'; });
+    else for (var j = Math.floor(lo); j < Math.ceil(hi); j++){ var l0 = frac + j, l1 = l0 + 1; if (l1 > D + 1e-9) break; out += brick(T.diag, l0, l1, dcol(j)); }
+    var gapTr = T.diag;
   } else {
-    var cx = 50, cy = 52, Rr = 36, ue = Rr / N;   // un bastoncino = Rr/N
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + Rr + '" fill="rgba(0,228,154,.05)" stroke="#2c3b4f" stroke-width=".6"/>';
-    // raggio a bastoncini
-    if (N <= 60){ for (var i = 0; i < N; i++) s += '<line x1="' + (cx + ue * i) + '" y1="' + cy + '" x2="' + (cx + ue * (i + 1)) + '" y2="' + cy + '" stroke="' + stickCol(i) + '" stroke-width="2.2"/>'; }
-    else s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Rr) + '" y2="' + cy + '" stroke="#00e49a" stroke-width="1.6"/>';
-    // circonferenza: archi lunghi un bastoncino, partendo dal punto a destra in senso antiorario
-    function pt(len){ var a = -len / N; return [(cx + Rr * Math.cos(a)).toFixed(3), (cy + Rr * Math.sin(a)).toFixed(3)]; }  // len in bastoncini, angolo = len / N radianti
-    if (whole <= 400){ for (var k2 = 0; k2 < whole; k2++){ var p1 = pt(k2), p2 = pt(k2 + 1); s += '<path d="M' + p1[0] + ' ' + p1[1] + ' A' + Rr + ' ' + Rr + ' 0 0 0 ' + p2[0] + ' ' + p2[1] + '" fill="none" stroke="' + stickCol(k2 + 1) + '" stroke-width="2.2"/>'; } }
-    else { var pe = pt(whole); s += '<path d="M' + (cx + Rr) + ' ' + cy + ' A' + Rr + ' ' + Rr + ' 0 1 0 ' + pe[0] + ' ' + pe[1] + '" fill="none" stroke="#e8862a" stroke-width="1.6"/>'; }
-    var pw = pt(whole);
-    s += '<path d="M' + pw[0] + ' ' + pw[1] + ' A' + Rr + ' ' + Rr + ' 0 0 0 ' + (cx + Rr) + ' ' + cy + '" fill="none" stroke="#ff5b4a" stroke-width="2.2" stroke-dasharray="1 .8"/>';
-    s += '<circle cx="' + (cx + Rr) + '" cy="' + cy + '" r="1.6" fill="#fff"/><circle cx="' + (cx + Rr) + '" cy="' + cy + '" r="7" fill="none" stroke="#ff5b4a" stroke-width=".6" stroke-dasharray="1.5 1"/>';
-    s += '<text x="50" y="97" fill="#8ba0a0" font-size="4.2" text-anchor="middle" font-family="Roboto Mono,monospace">raggio: ' + it(N, 0) + (N === 1 ? ' bastoncino' : ' bastoncini') + '</text>';
+    if (full) out += '<circle cx="' + (V.x - S * N) + '" cy="' + V.y + '" r="' + S * N + '" fill="rgba(0,228,154,.05)" stroke="#2c3b4f" stroke-width=".6"/>';
+    out += row(T.rad, 0, Math.min(N, WIN), col);
+    // circonferenza: i primi mattoncini salgono dal punto di partenza, gli ultimi arrivano da sotto e si fermano «frac» prima
+    if (S < 2.4) out += row(T.circ, 0, whole, function(){ return '#e8862a'; });
+    else {
+      for (var k = 0; k < Math.min(whole, Math.ceil(WIN)); k++) out += brick(T.circ, k, k + 1, col(k));
+      for (var k2 = Math.max(Math.ceil(WIN), whole - Math.ceil(WIN)); k2 < whole; k2++) out += brick(T.circ, k2 - D, k2 + 1 - D, col(k2));
+    }
+    var gapTr = function(l){ return T.circ(-l); };   // distanza «sotto» il punto di partenza
   }
+  return { svg:out, D:D, whole:whole, frac:frac, th:th, gapTr:gapTr };
+}
+function stageView(){ return MODE === 'q' ? { S0:80 / N, V0:{ x:90, y:10 }, V1:{ x:64, y:42 } } : { S0:36 / N, V0:{ x:86, y:52 }, V1:{ x:62, y:50 } }; }
+function drawMain(){
+  var v = stageView(), r = scene(v.S0, v.V0, true);
+  var s = r.svg + '<circle cx="' + v.V0.x + '" cy="' + v.V0.y + '" r="7" fill="none" stroke="#ff5b4a" stroke-width=".7" stroke-dasharray="1.5 1"/><circle cx="' + v.V0.x + '" cy="' + v.V0.y + '" r="1.4" fill="#fff"/>';
+  s += '<text x="50" y="98" fill="#8ba0a0" font-size="4.2" text-anchor="middle" font-family="Roboto Mono,monospace">' + (MODE === 'q' ? 'lato: ' : 'raggio: ') + it(N, 0) + (N === 1 ? ' mattoncino' : ' mattoncini') + '</text>';
   el('main').innerHTML = s;
-  return { D:D, whole:whole, frac:frac };
+  return r;
 }
-
-/* ---------- lente: gli ultimi bastoncini e il punto d'arrivo, ingranditi ---------- */
-function drawLens(r){
-  // in questa vista un bastoncino è lungo 34 unità; il punto d'arrivo (vertice o punto di partenza) è in x = 78
-  var U = 34, VX = 78, Y = 52, s = '', end = VX - r.frac * U;
-  // i due lati del quadrato (o l'arco della circonferenza) che arrivano nel punto
-  if (MODE === 'q') s += '<path d="M' + (VX - 60) + ' ' + (Y - 60) + ' L' + VX + ' ' + Y + ' L' + (VX - 60) + ' ' + (Y + 60) + '" fill="none" stroke="#00e49a" stroke-width="1.6"/>';
-  else s += '<line x1="' + VX + '" y1="' + (Y - 40) + '" x2="' + VX + '" y2="' + (Y + 40) + '" stroke="#00e49a" stroke-width="1.6"/><text x="' + (VX + 3) + '" y="' + (Y + 34) + '" fill="#00e49a" font-size="4" font-family="Roboto Mono,monospace">raggio</text>';
-  // ultimi tre bastoncini
-  for (var k = 0; k < 3; k++){
-    var b = end - k * U, a2 = b - U; if (r.whole - k <= 0) break;
-    s += '<rect x="' + Math.max(-2, a2 + .6) + '" y="' + (Y - 3) + '" width="' + (b - Math.max(-2, a2 + .6) - .6) + '" height="6" rx="1.2" fill="' + stickCol(r.whole - 1 - k + (MODE === 'c' ? 1 : 0)) + '"/>';
-    if (k === 0) s += '<text x="' + ((Math.max(0, a2) + b) / 2) + '" y="' + (Y - 6) + '" fill="#8ba0a0" font-size="3.4" text-anchor="middle" font-family="Roboto Mono,monospace">n° ' + it(r.whole - k, 0) + '</text>';
+/* ---------- lo zoom animato sul punto d'arrivo ---------- */
+var ZOOM = null;
+function zoomFrame(now){
+  var v = stageView(), S1 = Math.max(26, Math.min(v.S0, 26)), t = Math.max(0, Math.min(1, (now - ZOOM.t0) / 2600)), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  if (v.S0 < 26) S1 = 26; else S1 = v.S0;
+  var S = v.S0 * Math.pow(S1 / v.S0, e), V = { x:v.V0.x + (v.V1.x - v.V0.x) * e, y:v.V0.y + (v.V1.y - v.V0.y) * e };
+  var r = scene(S, V, e < .02), s = r.svg, end = t >= 1;
+  // il buco (rosso) e il mattoncino in più (tratteggiato, spostato di lato per vederlo)
+  var g0 = r.gapTr(r.frac), g1 = r.gapTr(0);
+  s += '<line x1="' + g0.x.toFixed(3) + '" y1="' + g0.y.toFixed(3) + '" x2="' + g1.x.toFixed(3) + '" y2="' + g1.y.toFixed(3) + '" stroke="#ff5b4a" stroke-width="' + Math.max(1, r.th * .9).toFixed(2) + '" stroke-dasharray="' + (r.th * .5).toFixed(2) + ' ' + (r.th * .35).toFixed(2) + '"/>';
+  if (end){
+    var off = r.th * 1.8, pts = [];
+    for (var i = 0; i <= 8; i++){ var p = r.gapTr(r.frac - i / 8); pts.push((p.x - p.nx * off).toFixed(3) + ',' + (p.y - p.ny * off).toFixed(3)); }
+    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#dfe8e6" stroke-width="' + (r.th * .9).toFixed(2) + '" opacity=".35"/>';
   }
-  // pezzo mancante
-  s += '<rect x="' + end + '" y="' + (Y - 3) + '" width="' + Math.max(.4, VX - end) + '" height="6" fill="none" stroke="#ff5b4a" stroke-width=".8" stroke-dasharray="1.2 .8"/>';
-  // il bastoncino in più sporgerebbe
-  s += '<rect x="' + (end + .6) + '" y="' + (Y + 7) + '" width="' + (U - 1.2) + '" height="6" rx="1.2" fill="none" stroke="#8ba0a0" stroke-width=".7" stroke-dasharray="1.5 1"/>';
-  s += '<text x="50" y="84" fill="#8ba0a0" font-size="3.8" text-anchor="middle" font-family="Roboto Mono,monospace">uno in più (tratteggiato) sporge di ' + it(1 - r.frac, 4) + '</text>';
-  s += '<circle cx="' + VX + '" cy="' + Y + '" r="1.8" fill="#fff"/>';
-  s += '<text x="50" y="14" fill="#ff5b4a" font-size="5" text-anchor="middle" font-weight="700" font-family="Roboto Mono,monospace">manca ' + it(r.frac, 4) + ' di bastoncino</text>';
-  s += '<text x="' + (VX + 3) + '" y="' + (Y - 3) + '" fill="#fff" font-size="3.6" font-family="Roboto Mono,monospace">' + (MODE === 'q' ? 'vertice' : 'partenza') + '</text>';
-  s += '<text x="50" y="96" fill="#8ba0a0" font-size="3.8" text-anchor="middle" font-family="Roboto Mono,monospace">1 bastoncino = ' + (MODE === 'q' ? 'lato' : 'raggio') + ' : ' + it(N, 0) + '</text>';
+  s += '<circle cx="' + V.x.toFixed(2) + '" cy="' + V.y.toFixed(2) + '" r="1.6" fill="#fff"/>';
+  var mag = S / v.S0;
+  s += '<rect x="3" y="3" width="44" height="9" rx="2" fill="rgba(6,10,16,.85)"/><text x="5" y="9.6" fill="#00e49a" font-size="4.6" font-weight="700" font-family="Roboto Mono,monospace">🔍 ×' + it(mag, mag < 10 ? 1 : 0) + '</text>';
+  if (end){
+    s += '<rect x="2" y="78" width="96" height="16" rx="3" fill="rgba(6,10,16,.85)"/>';
+    s += '<text x="50" y="84" fill="#ff5b4a" font-size="5" font-weight="700" text-anchor="middle" font-family="Roboto Mono,monospace">manca ' + small(r.frac) + ' di mattoncino</text>';
+    s += '<text x="50" y="91" fill="#8ba0a0" font-size="3.4" text-anchor="middle" font-family="Roboto Mono,monospace">con uno in più (in grigio): sporge di ' + small(1 - r.frac) + '</text>';
+  }
+  s += '<text x="' + (V.x + 3).toFixed(2) + '" y="' + (V.y - 3).toFixed(2) + '" fill="#fff" font-size="3.6" font-family="Roboto Mono,monospace">' + (MODE === 'q' ? 'vertice' : 'partenza') + '</text>';
   el('lens').innerHTML = s;
+  if (!end) ZOOM.raf = requestAnimationFrame(zoomFrame); else ZOOM.raf = null;
 }
+function startZoom(){ if (ZOOM && ZOOM.raf) cancelAnimationFrame(ZOOM.raf); ZOOM = { t0:performance.now() + 500 }; ZOOM.raf = requestAnimationFrame(zoomFrame); }
+function drawLens(){ startZoom(); }
 
 function update(addHist){
   var r = drawMain(); drawLens(r);
   var nome = MODE === 'q' ? 'la diagonale' : 'la circonferenza', k = MODE === 'q' ? '√2 = 1,41421356…' : '2π = 6,28318530…';
-  el('verdict').innerHTML = (MODE === 'q' ? 'Lato' : 'Raggio') + ' di <b>' + it(N, 0) + '</b> bastoncin' + (N === 1 ? 'o' : 'i') + ', quindi ' + nome + ' è lunga ' + it(N, 0) + ' × ' + k + ' = <b>' + it(r.D, 6) + '</b> bastoncini.<br>'
-    + 'Ne entrano <span class="m">' + it(r.whole, 0) + '</span>, poi resta un buco di <span class="r">' + it(r.frac, 6) + '</span> bastoncini: '
+  el('verdict').innerHTML = (MODE === 'q' ? 'Lato' : 'Raggio') + ' di <b>' + it(N, 0) + '</b> mattoncin' + (N === 1 ? 'o' : 'i') + ', quindi ' + nome + ' è lunga ' + it(N, 0) + ' × ' + k + ' = <b>' + it(r.D, 6) + '</b> mattoncini.<br>'
+    + 'Ne entrano <span class="m">' + it(r.whole, 0) + '</span>, poi resta un buco di <span class="r">' + it(r.frac, 6) + '</span> mattoncini: '
     + (r.frac < 0.01 ? 'piccolissimo, ma non zero!' : 'il ' + (MODE === 'q' ? 'vertice' : 'punto di partenza') + ' non si raggiunge.');
   if (addHist !== false){
     HIST = HIST.filter(function(h){ return h.n !== N; }); HIST.unshift({ n:N, D:r.D, w:r.whole, f:r.frac }); HIST = HIST.slice(0, 6);
@@ -224,6 +266,7 @@ function update(addHist){
   el('inN').value = N;
 }
 function setN(v){ v = Math.round(+v); if (!(v >= 1)) v = 1; if (v > 1e7) v = 1e7; N = v; update(); }
+el('rezoom').addEventListener('click', startZoom);
 el('inN').addEventListener('change', function(){ setN(this.value); });
 el('minus').addEventListener('click', function(){ setN(N - 1); });
 el('plus').addEventListener('click', function(){ setN(N + 1); });
@@ -232,11 +275,11 @@ el('tabs').addEventListener('click', function(ev){
   var b = ev.target.closest('[data-t]'); if (!b) return; MODE = b.dataset.t;
   [].forEach.call(el('tabs').children, function(x){ x.classList.toggle('on', x === b); });
   el('cap1').textContent = MODE === 'q' ? 'Il quadrato' : 'Il cerchio';
-  el('lblN').textContent = MODE === 'q' ? 'Bastoncini sul lato:' : 'Bastoncini sul raggio:';
+  el('lblN').textContent = MODE === 'q' ? 'Mattoncini sul lato:' : 'Mattoncini sul raggio:';
   el('thN').textContent = el('thN2').textContent = MODE === 'q' ? 'Lato' : 'Raggio';
-  el('thD').textContent = MODE === 'q' ? 'Diagonale (bastoncini)' : 'Circonferenza (bastoncini)';
+  el('thD').textContent = MODE === 'q' ? 'Diagonale (mattoncini)' : 'Circonferenza (mattoncini)';
   el('theoryQ').hidden = MODE !== 'q'; el('theoryC').hidden = MODE === 'q';
-  el('chTxt').textContent = MODE === 'q' ? 'Riesci a trovare un numero di bastoncini sul lato per cui la diagonale arriva esattamente al vertice? Prova! Oppure lascia cercare il computer.' : 'Riesci a trovare un numero di bastoncini sul raggio per cui la circonferenza si chiude esattamente? Prova! Oppure lascia cercare il computer.';
+  el('chTxt').textContent = MODE === 'q' ? 'Riesci a trovare un numero di mattoncini sul lato per cui la diagonale arriva esattamente al vertice? Prova! Oppure lascia cercare il computer.' : 'Riesci a trovare un numero di mattoncini sul raggio per cui la circonferenza si chiude esattamente? Prova! Oppure lascia cercare il computer.';
   el('recBox').hidden = true; HIST = []; update();
 });
 // ricerca: tutti i valori da 1 a 1 milione, tenendo i «record» di vicinanza (sia per difetto sia per eccesso)
@@ -248,7 +291,7 @@ el('search').addEventListener('click', function(){
   }
   el('rec').innerHTML = recs.slice(-8).map(function(x){ return '<tr><td>' + it(x.n, 0) + '</td><td>' + it(x.r, 0) + (x.D > x.r ? ' + un pezzetto' : ' − un pezzetto') + '</td><td><span class="r">' + small(x.d) + '</span></td></tr>'; }).join('');
   el('recBox').hidden = false;
-  el('chTxt').innerHTML = 'Il computer ha provato tutti i valori da 1 a 1 000 000: il più vicino è <b>' + it(recs[recs.length - 1].n, 0) + '</b>, ma sbaglia comunque di <b>' + small(recs[recs.length - 1].d) + '</b> bastoncini. Vicino, mai esatto: con un milione, un miliardo o qualsiasi numero.';
+  el('chTxt').innerHTML = 'Il computer ha provato tutti i valori da 1 a 1 000 000: il più vicino è <b>' + it(recs[recs.length - 1].n, 0) + '</b>, ma sbaglia comunque di <b>' + small(recs[recs.length - 1].d) + '</b> mattoncini. Vicino, mai esatto: con un milione, un miliardo o qualsiasi numero.';
 });
 update();
 </script>
