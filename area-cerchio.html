@@ -46,6 +46,13 @@
   .seg{display:inline-flex;border:1.4px solid var(--line);border-radius:8px;overflow:hidden}
   .seg button{font-family:inherit;font-size:12px;font-weight:700;background:transparent;color:var(--muted);border:0;padding:8px 10px;cursor:pointer}
   .seg button.on{background:var(--mint);color:#08110c}
+  .formula{display:grid;gap:4px;justify-items:center;min-height:150px;margin-top:6px}
+  .fl{font-size:clamp(18px,3.4vw,24px);font-weight:700;color:#fff;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+  .fl.on{opacity:1;transform:none}
+  .fl .m{color:var(--mint)} .fl .o{color:var(--orange)}
+  .fl.big{font-size:clamp(26px,5vw,36px);color:var(--orange)}
+  .lbl{color:var(--muted);font-size:12.5px;align-self:center}
+  .brick.sel{background:var(--c,#00e49a);color:#08110c}
   .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
   .cell{background:#0d1420;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
   .cell .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
@@ -78,24 +85,27 @@
       <b>STEM in <span>brick</span></b>
     </div>
     <h1>Perché l'area del cerchio è πr²<span class="dot">.</span></h1>
-    <p>Inscrivi nel cerchio un poligono regolare e taglialo in tanti triangoli. Aumenta i lati, poi srotolalo: con moltissimi lati il poligono diventa il cerchio, e i triangoli in fila diventano un rettangolo.</p>
+    <p>Inscrivi nel cerchio un poligono regolare e taglialo in tanti triangoli. Scegli quanti lati, poi premi «Srotola»: i triangoli si mettono in fila, gli arancioni si capovolgono e si incastrano tra i verdi come un morso, e il cerchio diventa un rettangolo.</p>
   </header>
 
   <div class="panel">
     <svg id="fig" viewBox="0 0 8 5.2" role="img" aria-label="Il poligono inscritto nel cerchio e i suoi triangoli srotolati"></svg>
-    <div class="ctrl">
-      <label for="rn">Numero di lati</label><input type="range" id="rn" min="0" max="1000" value="250"><output id="on"></output>
-      <label for="ru">Srotola</label><input type="range" id="ru" min="0" max="1000" value="0"><output id="ou"></output>
+    <div class="formula" id="formula" aria-live="polite">
+      <div class="fl" data-k="0">A = <span class="m">C : 2</span> · <span class="o">r</span></div>
+      <div class="fl" data-k="1">A = <span class="m">2πr : 2</span> · <span class="o">r</span></div>
+      <div class="fl" data-k="2">A = <span class="m">πr</span> · <span class="o">r</span></div>
+      <div class="fl big" data-k="3">A = πr²</div>
     </div>
     <div class="bar">
-      <button type="button" class="brick" id="play">▶ Srotola</button>
-      <button type="button" class="brick ghost" data-n="6">6 lati</button>
-      <button type="button" class="brick ghost" data-n="12">12 lati</button>
-      <button type="button" class="brick ghost" data-n="48">48 lati</button>
-      <button type="button" class="brick ghost" data-n="500">500 lati</button>
+      <button type="button" class="brick" style="--c:#e8862a" id="play">▶ Srotola</button>
     </div>
-    <div class="bar">
-      <div class="seg" id="seg"><button type="button" data-m="alt" class="on">A denti: il rettangolo</button><button type="button" data-m="fila">Tutti in fila</button></div>
+    <div class="bar" id="lati">
+      <span class="lbl">Lati del poligono:</span>
+      <button type="button" class="brick ghost" data-n="6">6</button>
+      <button type="button" class="brick ghost" data-n="12">12</button>
+      <button type="button" class="brick ghost" data-n="24">24</button>
+      <button type="button" class="brick ghost" data-n="48">48</button>
+      <button type="button" class="brick ghost" data-n="96">96</button>
     </div>
     <div class="nums" id="nums"></div>
   </div>
@@ -105,8 +115,8 @@
       <span class="f">A<sub>poligono</sub> = n · <span class="m">(ℓ · a) : 2</span></span></div>
     <div class="step"><h3>2. Srotolati, i triangoli si incastrano <b>a denti</b></h3>Srotolando il poligono, i triangoli si dispongono uno con la punta in su e uno con la punta in giù, come i denti di una cerniera. Metà delle basi sta sotto e metà sopra: insieme formano un <b>rettangolo</b> (per squadrarlo, il primo triangolo si taglia a metà e una metà va in fondo; con tanti lati i bordi diventano quasi diritti). La base è metà del perimetro, <i>P : 2</i>, l'altezza è l'apotema <i>a</i>:
       <span class="f">A<sub>poligono</sub> = <span class="o">(P : 2) · a</span></span>
-      Con «Tutti in fila» vedi invece i triangoli tutti con la punta in su: occupano metà del rettangolo tratteggiato di base <i>P</i> e altezza <i>a</i>. Il risultato è lo stesso: <i>(P · a) : 2</i>.</div>
-    <div class="step"><h3>3. Aumentiamo i lati: il poligono <b>diventa il cerchio</b></h3>Più lati ha il poligono, più i lati sono corti e il poligono si appoggia al cerchio. Il perimetro <i>P</i> si avvicina alla circonferenza <i>2πr</i>, e l'apotema <i>a</i> si avvicina al raggio <i>r</i> (guarda i numeri qui sopra con 500 lati!).
+</div>
+    <div class="step"><h3>3. Aumentiamo i lati: il poligono <b>diventa il cerchio</b></h3>Più lati ha il poligono, più i lati sono corti e il poligono si appoggia al cerchio. Il perimetro <i>P</i> si avvicina alla circonferenza <i>2πr</i>, e l'apotema <i>a</i> si avvicina al raggio <i>r</i> (guarda i numeri qui sopra con 96 lati!).
       <span class="f">P → <span class="m">2πr</span> &nbsp;&nbsp; a → <span class="m">r</span></span></div>
     <div class="step final"><h3>4. La formula</h3>Sostituendo nella formula del poligono:
       <span class="f">A = (2πr : 2) · r = πr · r = πr²</span>
@@ -120,86 +130,97 @@
 </div>
 
 <script>
-var R = 1, CX = 4, CY = 1.35, BASE = 4.7, n = 6, u = 0, mode = 'alt', playing = null;
+var R = 1, CX = 4, CY = 1.35, BASE = 4.75, n = 24, T = 0, playing = null;
 function el(id){ return document.getElementById(id); }
 function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
-// cursore dei lati: scala esponenziale da 3 a 1000
-function nFromSlider(v){ return Math.max(3, Math.round(3 * Math.pow(1000 / 3, v / 1000))); }
-function sliderFromN(k){ return Math.round(1000 * Math.log(k / 3) / Math.log(1000 / 3)); }
 function lerp(a, b, t){ return a + (b - a) * t; }
-function ease(t){ return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-function angLerp(a, b, t){ var d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * t; }
+function clamp(x){ return Math.max(0, Math.min(1, x)); }
+function ease(t){ t = clamp(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function angLerp(a, b, t, dir){ var d = b - a; if (dir){ d = dir * Math.abs(d); } else { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; } return a + d * t; }
+/* la storia dell'animazione, in secondi */
+var PH = { roll:[0, 2.6], lift:[2.9, 4.2], bite:[4.3, 5.6], cut:[5.8, 6.6], base:7.0, alt:7.8, rag:8.8, f0:9.8, f1:10.8, f2:11.8, f3:12.8, end:13.4 };
+function ph(name){ var p = PH[name]; return clamp((T - p[0]) / (p[1] - p[0])); }
 
 function draw(){
-  var half = Math.PI / n, s = 2 * R * Math.sin(half), a = R * Math.cos(half), P = n * s;
-  // fila: base lunga P, centrata; alternati: base P/2
-  var rowW = mode === 'fila' ? P : P / 2 + s / 2, x0 = CX - rowW / 2, out = '';
-  var done = u > 0.999;
-  // a denti con un numero pari di lati: il primo triangolo si taglia a metà e la metà sinistra va in fondo, così il parallelogramma diventa un rettangolo
-  var split = mode === 'alt' && n % 2 === 0, rx = split ? x0 + s / 2 : x0, cut = split ? ease(Math.max(0, Math.min(1, (u - 0.85) / 0.15))) : 0, um = split ? Math.min(1, u / 0.85) : u;
-  if (u > 0){
-    // rettangolo di riferimento
-    var gw = mode === 'fila' ? P : P / 2;
-    out += '<rect class="ghost" x="' + rx + '" y="' + (BASE - a) + '" width="' + gw + '" height="' + a + '" style="opacity:' + Math.min(1, u * 2) + '"/>';
-  }
-  out += '<circle class="circ" cx="' + CX + '" cy="' + CY + '" r="' + R + '"/>';
+  var half = Math.PI / n, s = 2 * R * Math.sin(half), a = R * Math.cos(half), P = n * s, lift = a * 1.35;
+  var x0f = CX - P / 2, rowW = P / 2 + s / 2, x0a = CX - rowW / 2, out = '';
+  var DOWN = Math.PI / 2, UP = -Math.PI / 2;
+  // posa = baricentro (cx, cy) e direzione apice → base
+  function fromApex(ax, ay, phi){ return { x:ax + Math.cos(phi) * a * 2 / 3, y:ay + Math.sin(phi) * a * 2 / 3, p:phi }; }
+  var eR = ph('roll'), eL = ease(ph('lift')), eB = ease(ph('bite')), cut = ease(ph('cut'));
+  out += '<circle class="circ" cx="' + CX + '" cy="' + CY + '" r="' + R + '" style="opacity:' + (1 - .65 * clamp(eR * 2)) + '"/>';
+  if (T >= PH.cut[1]) out += '<rect class="ghost" x="' + (x0a + s / 2) + '" y="' + (BASE - a) + '" width="' + (P / 2) + '" height="' + a + '"/>';
   for (var i = 0; i < n; i++){
-    // posizione nel cerchio: apice nel centro, direzione verso il punto medio del lato
-    var th = -Math.PI / 2 + (2 * i + 1) * half, ax0 = CX, ay0 = CY, phi0 = th;
-    // posizione srotolata
-    var ax1, ay1, phi1;
-    if (mode === 'fila'){ ax1 = x0 + (i + 0.5) * s; ay1 = BASE - a; phi1 = Math.PI / 2; }
-    else {
-      var j = Math.floor(i / 2);
-      if (i % 2 === 0){ ax1 = x0 + (j + 0.5) * s; ay1 = BASE - a; phi1 = Math.PI / 2; }
-      else { ax1 = x0 + (j + 1) * s; ay1 = BASE; phi1 = -Math.PI / 2; }
-    }
-    // ogni triangolo parte un po' dopo il precedente: il poligono «si srotola»
-    var k = 0.6, ti = Math.max(0, Math.min(1, (um * (1 + k) - k * i / n))), e = ease(ti);
-    var ax = lerp(ax0, ax1, e), ay = lerp(ay0, ay1, e), ph = angLerp(phi0, phi1, e);
-    var mx = ax + Math.cos(ph) * a, my = ay + Math.sin(ph) * a, px = -Math.sin(ph) * s / 2, py = Math.cos(ph) * s / 2;
-    if (i === 0 && split && u > 0.85){
+    var th = -Math.PI / 2 + (2 * i + 1) * half;
+    var p0 = fromApex(CX, CY, th);                                    // nel cerchio
+    var p1 = fromApex(x0f + (i + .5) * s, BASE - a, DOWN);             // srotolato: tutti con la punta in su
+    var odd = i % 2 === 1, j = Math.floor(i / 2), p3, pose;
+    p3 = odd ? fromApex(x0a + (j + 1) * s, BASE, UP) : fromApex(x0a + (j + .5) * s, BASE - a, DOWN);   // a denti
+    // 1. srotolamento: ogni triangolo parte un po' dopo il precedente
+    var k = 0.6, er = ease(eR * (1 + k) - k * i / n);
+    pose = { x:lerp(p0.x, p1.x, er), y:lerp(p0.y, p1.y, er), p:angLerp(p0.p, p1.p, er) };
+    if (odd){
+      // 2. gli arancioni si sollevano e si capovolgono
+      var p2 = { x:p1.x, y:p1.y - lift - a / 3, p:UP };
+      if (eL > 0) pose = { x:p1.x, y:lerp(p1.y, p2.y, eL), p:angLerp(DOWN, UP, eL, -1) };
+      // 3. scendono tra i verdi, mentre i verdi si stringono: il morso
+      if (eB > 0) pose = { x:lerp(p2.x, p3.x, eB), y:lerp(p2.y, p3.y, Math.pow(eB, 2.2)), p:UP };
+    } else if (eB > 0) pose = { x:lerp(p1.x, p3.x, eB), y:p1.y, p:DOWN };
+    var dx = Math.cos(pose.p), dy = Math.sin(pose.p), ax = pose.x - dx * a * 2 / 3, ay = pose.y - dy * a * 2 / 3, mx = pose.x + dx * a / 3, my = pose.y + dy * a / 3, px = -dy * s / 2, py = dx * s / 2;
+    var col = odd ? '#e8862a' : '#00e49a';
+    // 4. il primo verde si taglia a metà e una metà va in fondo: rettangolo
+    if (i === 0 && T >= PH.cut[0]){
       var dsh = cut * P / 2, yb = BASE, yt = BASE - a;
-      out += '<path class="tri" fill="#00e49a" d="M' + (x0 + s / 2) + ' ' + yt + 'L' + (x0 + s) + ' ' + yb + 'L' + (x0 + s / 2) + ' ' + yb + 'z"/>';
-      out += '<path class="tri" fill="#00e49a" d="M' + (x0 + dsh) + ' ' + yb + 'L' + (x0 + s / 2 + dsh) + ' ' + yb + 'L' + (x0 + s / 2 + dsh) + ' ' + yt + 'z"/>';
+      out += '<path class="tri" fill="' + col + '" d="M' + (x0a + s / 2) + ' ' + yt + 'L' + (x0a + s) + ' ' + yb + 'L' + (x0a + s / 2) + ' ' + yb + 'z"/>';
+      out += '<path class="tri" fill="' + col + '" d="M' + (x0a + dsh) + ' ' + yb + 'L' + (x0a + s / 2 + dsh) + ' ' + yb + 'L' + (x0a + s / 2 + dsh) + ' ' + yt + 'z"/>';
       continue;
     }
-    out += '<path class="tri" fill="' + (i % 2 ? '#e8862a' : '#00e49a') + '" d="M' + ax.toFixed(4) + ' ' + ay.toFixed(4) + 'L' + (mx + px).toFixed(4) + ' ' + (my + py).toFixed(4) + 'L' + (mx - px).toFixed(4) + ' ' + (my - py).toFixed(4) + 'z"/>';
+    out += '<path class="tri" fill="' + col + '" d="M' + ax.toFixed(4) + ' ' + ay.toFixed(4) + 'L' + (mx + px).toFixed(4) + ' ' + (my + py).toFixed(4) + 'L' + (mx - px).toFixed(4) + ' ' + (my - py).toFixed(4) + 'z"/>';
   }
-  // misure: raggio nel cerchio, base e altezza in basso
-  out += '<line class="dim" x1="' + CX + '" y1="' + CY + '" x2="' + (CX + R) + '" y2="' + CY + '" style="opacity:' + (1 - u) + '"/><text class="lbl" x="' + (CX + R / 2) + '" y="' + (CY - 0.05) + '" text-anchor="middle" style="opacity:' + (1 - u) + '">r</text>';
-  if (done){
-    var bw = mode === 'fila' ? P : P / 2;
-    out += '<line class="dim" x1="' + rx + '" y1="' + (BASE + 0.12) + '" x2="' + (rx + bw) + '" y2="' + (BASE + 0.12) + '"/>';
-    out += '<text class="lbl m" x="' + CX + '" y="' + (BASE + 0.32) + '" text-anchor="middle">base = ' + (mode === 'fila' ? 'P' : 'P : 2') + ' ≈ ' + (mode === 'fila' ? '2πr' : 'πr') + '</text>';
-    out += '<line class="dim" x1="' + (rx + bw + 0.12) + '" y1="' + (BASE - a) + '" x2="' + (rx + bw + 0.12) + '" y2="' + BASE + '"/>';
-    out += '<text class="lbl o" x="' + (rx + bw + 0.2) + '" y="' + (BASE - a / 2 + 0.05) + '">a ≈ r</text>';
+  // misure
+  var rx = x0a + s / 2, bw = P / 2;
+  if (T >= PH.base){
+    out += '<line class="dim" x1="' + rx + '" y1="' + (BASE + 0.13) + '" x2="' + (rx + bw) + '" y2="' + (BASE + 0.13) + '"/><line class="dim" x1="' + rx + '" y1="' + (BASE + 0.05) + '" x2="' + rx + '" y2="' + (BASE + 0.21) + '"/><line class="dim" x1="' + (rx + bw) + '" y1="' + (BASE + 0.05) + '" x2="' + (rx + bw) + '" y2="' + (BASE + 0.21) + '"/>';
+    out += '<text class="lbl m" x="' + CX + '" y="' + (BASE + 0.38) + '" text-anchor="middle">base = mezza circonferenza = C : 2</text>';
+    // la mezza circonferenza evidenziata sul cerchio
+    out += '<path d="M' + (CX - R) + ' ' + CY + ' A' + R + ' ' + R + ' 0 0 0 ' + (CX + R) + ' ' + CY + '" fill="none" stroke="#00e49a" stroke-width=".05"/>';
+  }
+  if (T >= PH.alt){
+    var hx = rx + bw + 0.14;
+    out += '<line class="dim" x1="' + hx + '" y1="' + (BASE - a) + '" x2="' + hx + '" y2="' + BASE + '"/>';
+    out += '<text class="lbl o" x="' + (hx + 0.08) + '" y="' + (BASE - a / 2 - 0.05) + '">' + (T >= PH.rag ? 'a ≈ r' : 'altezza') + '</text>';
+    out += '<text class="lbl o" x="' + (hx + 0.08) + '" y="' + (BASE - a / 2 + 0.17) + '">' + (T >= PH.rag ? '' : '= apotema a') + '</text>';
+    // apotema in un triangolo, poi raggio nel cerchio
+    out += '<line x1="' + CX + '" y1="' + CY + '" x2="' + CX + '" y2="' + (CY + a) + '" stroke="#e8862a" stroke-width=".04" stroke-dasharray=".06 .04"/>';
+  }
+  if (T >= PH.rag){
+    out += '<line x1="' + CX + '" y1="' + CY + '" x2="' + (CX + R) + '" y2="' + CY + '" stroke="#e8862a" stroke-width=".04"/><text class="lbl o" x="' + (CX + R / 2) + '" y="' + (CY - 0.07) + '" text-anchor="middle">r</text>';
+    out += '<text class="lbl" x="' + CX + '" y="' + (CY + R + 0.3) + '" text-anchor="middle">con ' + n + ' triangoli: apotema ' + fmt(a, 3) + ' · raggio 1</text>';
   }
   el('fig').innerHTML = out;
-  el('on').textContent = n + ' lati';
-  el('ou').textContent = Math.round(u * 100) + '%';
+  ['f0', 'f1', 'f2', 'f3'].forEach(function(f, k){ document.querySelector('.fl[data-k="' + k + '"]').classList.toggle('on', T >= PH[f]); });
   var Ap = P * a / 2;
   el('nums').innerHTML =
-    '<div class="cell"><div class="k">Perimetro P (r = 1)</div><div class="v">' + fmt(P, 5) + '</div><div class="c">circonferenza 2π = <b>' + fmt(2 * Math.PI, 5) + '</b></div></div>' +
+    '<div class="cell"><div class="k">Mezzo perimetro P : 2 (r = 1)</div><div class="v">' + fmt(P / 2, 5) + '</div><div class="c">mezza circonferenza π = <b>' + fmt(Math.PI, 5) + '</b></div></div>' +
     '<div class="cell"><div class="k">Apotema a</div><div class="v">' + fmt(a, 5) + '</div><div class="c">raggio r = <b>1,00000</b></div></div>' +
-    '<div class="cell"><div class="k">Area (P · a) : 2</div><div class="v">' + fmt(Ap, 5) + '</div><div class="c">cerchio π = <b>' + fmt(Math.PI, 5) + '</b> · manca il ' + fmt((1 - Ap / Math.PI) * 100, 3) + '%</div></div>';
+    '<div class="cell"><div class="k">Area (P : 2) · a</div><div class="v">' + fmt(Ap, 5) + '</div><div class="c">cerchio π = <b>' + fmt(Math.PI, 5) + '</b> · manca il ' + fmt((1 - Ap / Math.PI) * 100, 3) + '%</div></div>';
 }
-function setN(k){ n = k; el('rn').value = sliderFromN(k); draw(); }
-el('rn').addEventListener('input', function(){ n = nFromSlider(+this.value); draw(); });
-el('ru').addEventListener('input', function(){ stop(); u = +this.value / 1000; draw(); });
+function stop(){ if (playing){ cancelAnimationFrame(playing); playing = null; } }
+function setN(k){ stop(); n = k; T = 0; el('play').textContent = '▶ Srotola';
+  document.querySelectorAll('[data-n]').forEach(function(b){ b.classList.toggle('sel', +b.dataset.n === n); }); draw(); }
 document.querySelectorAll('[data-n]').forEach(function(b){ b.addEventListener('click', function(){ setN(+b.dataset.n); }); });
-el('seg').addEventListener('click', function(ev){ var b = ev.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; [].forEach.call(el('seg').children, function(x){ x.classList.toggle('on', x === b); }); draw(); });
-function stop(){ if (playing){ cancelAnimationFrame(playing); playing = null; } el('play').textContent = u > 0.5 ? '◀ Riavvolgi' : '▶ Srotola'; }
 el('play').addEventListener('click', function(){
-  if (playing){ stop(); return; }
-  var from = u, to = u > 0.5 ? 0 : 1, t0 = performance.now(), dur = 2600;
-  el('play').textContent = '⏸ Pausa';
+  if (playing) return;
+  if (T >= PH.end){ setN(n); return; }   // ricomincia
+  var t0 = performance.now() - T * 1000;
+  el('play').textContent = '⏳ Guarda…';
   (function step(now){
-    var t = Math.min(1, (now - t0) / dur); u = from + (to - from) * t; el('ru').value = Math.round(u * 1000); draw();
-    if (t < 1) playing = requestAnimationFrame(step); else { playing = null; stop(); }
+    T = Math.min(PH.end, (now - t0) / 1000); draw();
+    if (T < PH.end) playing = requestAnimationFrame(step);
+    else { playing = null; el('play').textContent = '⟲ Ricomincia'; }
   })(t0);
 });
-setN(12);
+setN(24);
 </script>
 </body>
 </html>
