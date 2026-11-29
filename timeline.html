@@ -39,7 +39,9 @@
 
   /* striscia scorrevole */
   .stripwrap{position:relative}
-  .strip{display:flex;gap:14px;overflow-x:auto;touch-action:pan-y;cursor:grab;scroll-snap-type:x mandatory;padding:6px 4px 16px;scrollbar-color:#2c3b4f transparent;-webkit-overflow-scrolling:touch}
+  .strip{overflow:hidden;touch-action:pan-y;cursor:grab;padding:6px 0 16px}
+  .track{display:flex;gap:14px;will-change:transform;transition:transform .5s cubic-bezier(.25,.8,.3,1)}
+  .track.drag{transition:none}
   .card{flex:0 0 min(300px,78vw);scroll-snap-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
   .card.on{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
   .card svg{display:block;width:100%;height:auto;background:#05070d}
@@ -415,10 +417,10 @@ function agoText(e){
 /* ===================== COSTRUZIONE ===================== */
 var T0 = EV[0].a, cur = 0;
 function el(id){ return document.getElementById(id); }
-el('strip').innerHTML = EV.map(function(e, i){
+el('strip').innerHTML = '<div class="track" id="track">' + EV.map(function(e, i){
   return '<article class="card" id="c' + i + '" data-i="' + i + '"><svg viewBox="0 0 200 120" role="img" aria-label="' + e.t + '">' + (DAY.indexOf(e.id) >= 0 ? dayNight(SCENES[e.id]().replace(/<circle cx="170" cy="22" r="1[12]" fill="#ffe27a"\/>/, ''), i) : SCENES[e.id]()) + '</svg>'
     + '<div class="body"><span class="when">' + agoText(e) + (e.stima ? ' · stima' : '') + '<span class="n">' + (i + 1) + '/' + EV.length + '</span></span><h3>' + e.t + '</h3>' + (e.l ? '<span class="where">📍 ' + e.l + '</span>' : '') + '<p>' + e.d + '</p><div class="src"><b>Fonte:</b> ' + e.f + '</div></div></article>';
-}).join('');
+}).join('') + '</div>';
 // barra in scala
 var sc = '<div class="track"></div>';
 EV.forEach(function(e, i){ sc += '<button type="button" class="dotm" data-i="' + i + '" title="' + e.t + '" aria-label="' + e.t + '" style="left:' + ((1 - e.a / T0) * 100).toFixed(3) + '%"></button>'; });
@@ -427,62 +429,48 @@ el('scale').innerHTML = sc;
 el('pctAnim').textContent = itNum(575e6 / T0 * 100, 1) + '%';
 el('refs').innerHTML = EV.map(function(e){ return '<li><b>' + e.t + '</b> – ' + agoText(e) + '. ' + e.f + '</li>'; }).join('');
 
-// spostamento animato «a mano»: lo scorrimento nativo con lo scatto (scroll-snap) in alcuni browser, soprattutto Safari su iPad,
-// si ferma a metà o torna indietro. Durante l'animazione lo scatto è spento e l'evento di scorrimento viene ignorato.
-var NAV = null;
+// le schede stanno su un binario che si sposta con transform: è fluido anche su iPad e non «trema»
+var OFF = 0;
+function offsetFor(i){
+  var c = el('c' + i), s = el('strip'), t = el('track'), max = t.scrollWidth - s.clientWidth;
+  return Math.max(0, Math.min(max, c.offsetLeft - t.offsetLeft - (s.clientWidth - c.clientWidth) / 2));
+}
+function setOff(x, anim){ var t = el('track'); OFF = x; t.classList.toggle('drag', anim === false); t.style.transform = 'translate3d(' + (-x).toFixed(1) + 'px,0,0)'; }
 function goTo(i, smooth){
   cur = Math.max(0, Math.min(EV.length - 1, i));
-  var c = el('c' + cur), s = el('strip'), target = Math.max(0, Math.min(s.scrollWidth - s.clientWidth, c.offsetLeft - s.offsetLeft - (s.clientWidth - c.clientWidth) / 2));
-  mark();
-  if (NAV) cancelAnimationFrame(NAV.raf);
-  if (smooth === false){ s.scrollLeft = target; return; }
-  var from = s.scrollLeft, t0 = performance.now(), dur = Math.min(650, 250 + Math.abs(target - from) * .25);
-  s.style.scrollSnapType = 'none';
-  NAV = {};
-  (function step(now){
-    var t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    s.scrollLeft = from + (target - from) * e;
-    if (t < 1) NAV.raf = requestAnimationFrame(step);
-    else { NAV = null; setTimeout(function(){ s.style.scrollSnapType = ''; }, 60); }
-  })(t0);
+  setOff(offsetFor(cur), smooth !== false); mark();
 }
+window.addEventListener('resize', function(){ setOff(offsetFor(cur), false); });
 function mark(){
   document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('on', +c.dataset.i === cur); });
   document.querySelectorAll('.dotm').forEach(function(d){ d.classList.toggle('on', +d.dataset.i === cur); });
 }
 var scT = null;
-el('strip').addEventListener('scroll', function(){
-  if (NAV) return;   // stiamo animando noi
-  clearTimeout(scT);
-  scT = setTimeout(function(){
-    var s = el('strip'), mid = s.scrollLeft + s.clientWidth / 2 + s.offsetLeft, best = 0, bd = 1e9;
-    document.querySelectorAll('.card').forEach(function(c){ var d = Math.abs(c.offsetLeft + c.clientWidth / 2 - mid); if (d < bd){ bd = d; best = +c.dataset.i; } });
-    if (best !== cur){ cur = best; mark(); }
-  }, 90);
-});
 el('prev').addEventListener('click', function(){ goTo(cur - 1); });
 el('next').addEventListener('click', function(){ goTo(cur + 1); });
 el('first').addEventListener('click', function(){ goTo(0); });
-// trascinamento col dito (swipe) o col mouse: la scheda segue il dito, poi si passa alla tappa vicina
+// trascinamento col dito (swipe) o col mouse: il binario segue il dito, poi si passa alla tappa vicina
 (function(){
-  var s = el('strip'), x0 = null, y0 = 0, sl0 = 0, moved = false, horiz = null;
-  s.addEventListener('pointerdown', function(e){ x0 = e.clientX; y0 = e.clientY; sl0 = s.scrollLeft; moved = false; horiz = null; s.style.scrollSnapType = 'none'; });
+  var s = el('strip'), x0 = null, y0 = 0, off0 = 0, moved = false, horiz = null;
+  s.addEventListener('pointerdown', function(e){ x0 = e.clientX; y0 = e.clientY; off0 = OFF; moved = false; horiz = null; });
   s.addEventListener('pointermove', function(e){
     if (x0 === null) return;
     var dx = e.clientX - x0, dy = e.clientY - y0;
     if (horiz === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) horiz = Math.abs(dx) > Math.abs(dy);
-    if (horiz){ moved = true; s.scrollLeft = sl0 - dx; try { s.setPointerCapture(e.pointerId); } catch (er) {} }
+    if (horiz){ moved = true; setOff(off0 - dx, false); try { s.setPointerCapture(e.pointerId); } catch (er) {} }
   });
   function end(e){
     if (x0 === null) return;
-    var dx = e.clientX - x0; x0 = null; s.style.scrollSnapType = '';
-    if (!moved) return;
+    var dx = e.clientX - x0; x0 = null;
+    if (!moved){ return; }
     var w = s.querySelector('.card').offsetWidth + 14, jump = Math.round(-dx / w);
     if (jump === 0 && Math.abs(dx) > 30) jump = dx < 0 ? 1 : -1;
     goTo(cur + jump);
   }
   s.addEventListener('pointerup', end); s.addEventListener('pointercancel', end);
   s.addEventListener('click', function(e){ if (moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  // rotellina o trackpad orizzontale: una tappa per «colpo»
+  var wl = 0; s.addEventListener('wheel', function(e){ if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); var now = Date.now(); if (now - wl < 350) return; wl = now; goTo(cur + (e.deltaX > 0 ? 1 : -1)); }, { passive:false });
 })();
 el('scale').addEventListener('click', function(ev){
   var d = ev.target.closest('.dotm');
