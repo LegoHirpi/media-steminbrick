@@ -90,6 +90,8 @@
   .tw{animation:tw 2.6s ease-in-out infinite}
   @keyframes met{0%{transform:translate(0,0);opacity:0}10%{opacity:1}70%{transform:translate(-40px,32px);opacity:1}80%,100%{transform:translate(-44px,35px);opacity:0}}
   .met{animation:met 3.3s ease-in infinite}
+  @keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:.9}100%{transform:translate(-30px,-38px) scale(2.2);opacity:0}}
+  .puff{transform-box:fill-box;transform-origin:center;animation:puff 2.2s ease-out infinite}
   @keyframes earth{to{transform:translateX(-30px)}}
   .earth{animation:earth 6s linear infinite}
   /* giorno e notte: un giro completo in 16 s; la notte arriva quando il Sole è sotto l'orizzonte */
@@ -101,7 +103,7 @@
   .spin.r{animation-direction:reverse;animation-duration:22s}.spin.s{animation-duration:10s}
   .bob{animation:bob 3s ease-in-out infinite}
   .wave{animation:wave 5s linear infinite}
-  @media (prefers-reduced-motion:reduce){.tw,.pulse,.spin,.bob,.wave,.rain line,.met,.earth,.arm,.night{animation:none}}
+  @media (prefers-reduced-motion:reduce){.tw,.pulse,.spin,.bob,.wave,.rain line,.met,.earth,.arm,.night,.puff{animation:none}}
 </style>
 </head>
 <body>
@@ -117,7 +119,7 @@
       <b>STEM in <span>brick</span></b>
     </div>
     <h1>Timeline dell'Universo<span class="dot">.</span></h1>
-    <p>Dal Big Bang a oggi in 34 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
+    <p>Dal Big Bang a oggi in 39 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
   </header>
 
   <div class="scale" id="scale" aria-label="Barra del tempo in scala"></div>
@@ -253,15 +255,30 @@ var EV = [
  { id:'sapiens', a:300e3, t:'Homo sapiens', c:'la comparsa di Homo sapiens', g:'f',
    d:'In Africa compare la nostra specie. Da lì, in decine di migliaia di anni, popolerà tutti i continenti.',
    f:'Hublin et al., «New fossils from Jebel Irhoud, Morocco and the pan-African origin of Homo sapiens», Nature 546 (2017): circa 300 000 anni.' },
+ { id:'cognitiva', a:70000, t:'La rivoluzione cognitiva', c:'la rivoluzione cognitiva', g:'f',
+   d:'Homo sapiens inizia a pensare e comunicare in modo nuovo: linguaggio complesso, simboli, arte, racconti condivisi. Compaiono incisioni, conchiglie forate come ornamenti e, più tardi, le prime pitture nelle grotte.',
+   f:'Harari, «Sapiens. Da animali a dèi» (2011, trad. it. 2014): la «rivoluzione cognitiva» tra 70 000 e 30 000 anni fa. Henshilwood et al., «An abstract drawing from the 73,000-year-old levels at Blombos Cave, South Africa», Nature 562 (2018).' },
  { id:'agricoltura', a:11500, t:'L\'agricoltura', c:'la nascita dell\'agricoltura', g:'f',
    d:'Nella Mezzaluna fertile gli esseri umani iniziano a coltivare cereali e allevare animali: nascono i primi villaggi stabili.',
    f:'Zeder, «The origins of agriculture in the Near East», Current Anthropology 52, S4 (2011): circa 11 500 anni fa.' },
  { id:'scrittura', a:5200, t:'La scrittura', c:'l\'invenzione della scrittura', g:'f',
    d:'In Mesopotamia, i Sumeri incidono segni su tavolette d\'argilla: inizia la Storia.',
    f:'Schmandt-Besserat, «How Writing Came About», University of Texas Press (1996): tavolette di Uruk, circa 3200 a.C.' },
+ { id:'vapore', y:1769, a:NOW - 1769, t:'1ª rivoluzione industriale: la macchina a vapore', c:'la macchina a vapore', g:'f',
+   d:'James Watt brevetta una macchina a vapore molto più efficiente: il carbone muove fabbriche, treni e navi. Nasce l\'industria moderna.',
+   f:'Brevetto inglese n. 913 di James Watt, 5 gennaio 1769, «A New Invented Method of Lessening the Consumption of Steam and Fuel in Fire Engines».' },
+ { id:'elettricita', y:1882, a:NOW - 1882, t:'2ª rivoluzione industriale: l\'elettricità', c:'la diffusione dell\'elettricità', g:'f',
+   d:'A New York entra in funzione la centrale elettrica di Pearl Street di Thomas Edison: l\'elettricità arriva nelle case e nelle fabbriche, con la lampadina, il motore elettrico e la catena di montaggio.',
+   f:'IEEE Milestone «Pearl Street Station, 1882»: la prima centrale elettrica commerciale, attiva dal 4 settembre 1882.' },
  { id:'luna69', a:NOW - 1969, t:'Il primo passo sulla Luna', c:'lo sbarco sulla Luna', g:'m',
    d:'Il 20 luglio 1969 Neil Armstrong scende dal modulo dell\'Apollo 11: per la prima volta un essere umano cammina su un altro corpo celeste.',
-   f:'NASA, «Apollo 11 Mission Overview»: 20 luglio 1969.' }
+   f:'NASA, «Apollo 11 Mission Overview»: 20 luglio 1969.' },
+ { id:'internet', y:1969, a:NOW - 1969, t:'3ª rivoluzione industriale: Internet', c:'la nascita di Internet', g:'f',
+   d:'Il 29 ottobre 1969 due computer di ARPANET, a Los Angeles e a Stanford, si scambiano il primo messaggio: è l\'antenata di Internet. Con il World Wide Web (1991) l\'informazione diventa digitale e globale.',
+   f:'Leiner et al., «A Brief History of the Internet», Internet Society (1997): primo collegamento ARPANET, 29 ottobre 1969. CERN, «The birth of the Web»: World Wide Web, 1991.' },
+ { id:'ia', y:2022, a:NOW - 2022, t:'4ª rivoluzione industriale: l\'intelligenza artificiale', c:'l\'intelligenza artificiale generativa', g:'f',
+   d:'Le intelligenze artificiali generative, capaci di scrivere testi, creare immagini e programmare, diventano strumenti usati ogni giorno da milioni di persone.',
+   f:'Vaswani et al., «Attention Is All You Need» (2017), l\'architettura alla base dei modelli linguistici; OpenAI, lancio pubblico di ChatGPT, 30 novembre 2022.' }
 ];
 
 /* ===================== LE SCENE ===================== */
@@ -316,6 +333,33 @@ var SCENES = {
  sapiens: function(){ return sky('sa', '#9ad0f0', '#e0f2ff') + ground(100, '#c0a060') + '<g fill="#7a5a4a"><circle cx="86" cy="52" r="6.5"/><rect x="81" y="59" width="11" height="24" rx="4"/><path d="M83 83 l-2 17 M90 83 l2 17" stroke="#7a5a4a" stroke-width="3.6" stroke-linecap="round"/><path d="M82 64 l-8 14 M91 64 l14 -10" stroke="#7a5a4a" stroke-width="3" stroke-linecap="round"/></g><path d="M104 54 l18 -24" stroke="#6b4a2b" stroke-width="1.6"/><polygon points="121,31 126,24 124,33" fill="#8a8a8a"/><g fill="#a05a3a" opacity=".85"><path d="M150 60 q8 -6 16 0 q-2 6 -8 6 q-6 0 -8 -6z"/><path d="M152 70 h12 M156 72 l-2 6 M162 72 l2 6" stroke="#a05a3a" stroke-width="1.4"/></g>'; },
  agricoltura: function(){ var s = sky('ag', '#9ad0f0', '#e0f2ff') + '<circle cx="170" cy="22" r="11" fill="#ffe27a"/>' + ground(80, '#8ab05a'); for (var r = 0; r < 4; r++) s += '<path d="M0 ' + (88 + r * 8) + ' H200" stroke="#c9a85a" stroke-width="4"/>'; for (var i = 0; i < 10; i++){ var x = 10 + i * 19; s += '<path d="M' + x + ' 84 V68" stroke="#c9a85a" stroke-width="1.4"/><ellipse cx="' + x + '" cy="66" rx="2" ry="5" fill="#e8c05a"/>'; } return s + '<g><rect x="140" y="56" width="26" height="20" fill="#c9a07a"/><polygon points="136,58 153,44 170,58" fill="#8a5a3a"/><rect x="150" y="64" width="6" height="12" fill="#5a3a2a"/></g>'; },
  scrittura: function(){ var s = sky('sc', '#f0d8a0', '#e0c080') + '<rect x="50" y="18" width="100" height="86" rx="10" fill="#c9a06a" stroke="#8a6a3a" stroke-width="1.5"/>', r = rng(61); for (var row = 0; row < 6; row++) for (var k = 0; k < 7; k++){ var x = 60 + k * 12 + r() * 3, y = 30 + row * 12; s += '<path d="M' + x.toFixed(0) + ' ' + y + ' l4 2 l-4 2 z M' + (x + 5).toFixed(0) + ' ' + (y + 2) + ' h' + (2 + r() * 4).toFixed(0) + '" fill="#7a5a2a" stroke="#7a5a2a" stroke-width=".8"/>'; } return s; },
+ cognitiva: function(){ var s = sky('cg', '#3a2418', '#1e120c') + '<path d="M0 0 H200 V120 H0z M10 110 Q20 30 100 18 Q180 30 190 110z" fill="#2a1a12"/>';
+   s += '<g fill="#b0502a" opacity=".9"><path d="M60 50 q12 -10 26 -2 l6 -6 2 8 q4 6 -2 10 l2 10 h-3 l-2 -8 q-10 4 -20 0 l-2 8 h-3 l1 -10 q-8 -4 -5 -10z"/></g>';
+   s += '<g fill="#e8c07a" opacity=".85"><path d="M120 40 l3 -12 2 12 3 -13 2 13 3 -11 1 14 q6 4 2 10 q-6 6 -14 2 q-6 -6 -2 -15z"/></g>';
+   s += '<g stroke="#e8c07a" stroke-width="1.2" opacity=".8" fill="none"><path d="M140 70 l6 6 l6 -6 l6 6 l6 -6 M140 78 l6 6 l6 -6 l6 6 l6 -6"/></g>';
+   s += '<g class="pulse"><circle cx="40" cy="104" r="30" fill="#ff9a2a" opacity=".12"/></g><path class="pulse" d="M40 108 q-8 -8 0 -20 q2 8 6 9 q2 7 -6 11z" fill="#ff9a2a"/>';
+   s += '<g fill="#6a4a3a"><circle cx="78" cy="88" r="5"/><rect x="74" y="93" width="9" height="16" rx="3"/><path d="M82 96 l10 -14" stroke="#6a4a3a" stroke-width="2.6" stroke-linecap="round"/></g>';
+   return s + '<text x="100" y="116" fill="#e8c07a" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace" class="tw">linguaggio · arte · simboli</text>'; },
+ vapore: function(){ var s = sky('vp', '#b8b0a0', '#e0d6c0') + ground(100, '#6a5a4a') + '<path d="M0 104 H200" stroke="#3a3030" stroke-width="2"/>';
+   s += '<g class="bob" style="animation-duration:.6s"><rect x="60" y="72" width="70" height="22" rx="4" fill="#2a2a30"/><rect x="118" y="58" width="22" height="36" rx="3" fill="#3a3a44"/><rect x="72" y="56" width="10" height="18" fill="#2a2a30"/><rect x="69" y="52" width="16" height="6" rx="2" fill="#3a3a44"/><path d="M60 94 l-10 6 h14z" fill="#c0392b"/>';
+   s += '<g class="spin s" style="animation-duration:1.4s"><circle cx="80" cy="98" r="8" fill="#5a5a66" stroke="#222" stroke-width="2"/><path d="M72 98 h16 M80 90 v16" stroke="#222" stroke-width="1.5"/></g><g class="spin s" style="animation-duration:1.4s"><circle cx="110" cy="98" r="8" fill="#5a5a66" stroke="#222" stroke-width="2"/><path d="M102 98 h16 M110 90 v16" stroke="#222" stroke-width="1.5"/></g><circle cx="132" cy="100" r="5" fill="#5a5a66" stroke="#222" stroke-width="1.5"/></g>';
+   for (var k = 0; k < 4; k++) s += '<circle class="puff" style="animation-delay:' + (k * .55) + 's" cx="77" cy="48" r="7" fill="#f4f0ea"/>';
+   return s + '<g fill="#8a7a6a"><rect x="160" y="60" width="12" height="40"/><rect x="176" y="70" width="14" height="30"/><rect x="163" y="50" width="6" height="12"/></g>'; },
+ elettricita: function(){ var s = '<rect width="200" height="120" fill="#10142a"/>' + stars(18, 81, 50) + ground(104, '#22283a');
+   s += '<g stroke="#5a5a66" stroke-width="2" fill="none"><path d="M20 104 V40 M14 46 H26 M170 104 V40 M164 46 H176"/><path d="M14 46 Q95 70 164 46 M26 46 Q95 74 176 46" stroke-width="1"/></g>';
+   s += '<circle class="pulse" cx="100" cy="58" r="30" fill="#ffe27a" opacity=".25"/><path d="M90 60 a14 14 0 1 1 20 0 q-4 5 -4 10 h-12 q0 -5 -4 -10z" fill="#fff4b0" stroke="#c9a020" stroke-width="1.2"/><rect x="94" y="70" width="12" height="8" rx="2" fill="#9aa0a8"/><path d="M96 58 l3 -6 l2 6 l2 -6 l3 6" stroke="#e8862a" stroke-width="1.2" fill="none" class="tw"/>';
+   return s + '<g class="tw"><path d="M140 26 l-6 12 h6 l-4 12" stroke="#ffe27a" stroke-width="2" fill="none"/></g>'; },
+ internet: function(){ var s = '<rect width="200" height="120" fill="#06101e"/>' + stars(20, 91);
+   s += '<circle cx="100" cy="60" r="44" fill="#123a6a" stroke="#4fd8ff" stroke-width="1.2"/><g class="spin" style="animation-duration:30s"><ellipse cx="100" cy="60" rx="22" ry="44" fill="none" stroke="#4fd8ff" stroke-width=".7" opacity=".6"/><ellipse cx="100" cy="60" rx="44" ry="14" fill="none" stroke="#4fd8ff" stroke-width=".7" opacity=".6"/></g>';
+   var N = [[72, 38], [128, 34], [140, 70], [96, 88], [66, 72], [108, 56]], E = [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [0, 4], [1, 2], [2, 3], [3, 4]];
+   E.forEach(function(e, k){ var a = N[e[0]], b = N[e[1]]; s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#00e49a" stroke-width=".9" opacity=".7"/><circle r="1.8" fill="#fff"><animateMotion dur="' + (1.4 + k % 3 * .5) + 's" repeatCount="indefinite" path="M' + a[0] + ',' + a[1] + ' L' + b[0] + ',' + b[1] + '"/></circle>'; });
+   N.forEach(function(n){ s += '<circle cx="' + n[0] + '" cy="' + n[1] + '" r="3.4" fill="#00e49a"/>'; });
+   return s + '<text x="100" y="116" fill="#4fd8ff" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">LO → (il primo messaggio)</text>'; },
+ ia: function(){ var s = '<rect width="200" height="120" fill="#0a0f1c"/>';
+   var L = [[40, [30, 60, 90]], [80, [20, 45, 70, 95]], [120, [20, 45, 70, 95]], [160, [45, 75]]];
+   for (var i = 0; i < 3; i++) L[i][1].forEach(function(y1, a){ L[i + 1][1].forEach(function(y2, b){ s += '<line x1="' + L[i][0] + '" y1="' + y1 + '" x2="' + L[i + 1][0] + '" y2="' + y2 + '" stroke="#b38cff" stroke-width=".7" class="tw" style="animation-delay:' + ((a + b + i) * .23).toFixed(2) + 's;animation-duration:2.2s"/>'; }); });
+   L.forEach(function(l, i){ l[1].forEach(function(y, k){ s += '<circle class="pulse" style="animation-delay:' + ((i + k) * .3).toFixed(1) + 's" cx="' + l[0] + '" cy="' + y + '" r="5" fill="' + (i === 3 ? '#00e49a' : '#e8862a') + '"/>'; }); });
+   return s + '<text x="100" y="114" fill="#b38cff" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">rete neurale artificiale</text>'; },
  luna69: function(){ return '<rect width="200" height="120" fill="#05050a"/>' + stars(30, 71, 70) + '<defs><clipPath id="earthclip"><circle cx="160" cy="26" r="12"/></clipPath></defs><circle cx="160" cy="26" r="12" fill="#2f7fd0"/><g clip-path="url(#earthclip)"><g class="earth">' + [0, 30, 60].map(function(d){ return '<path d="M' + (142 + d) + ' 20 q6 -6 10 0 q4 8 9 3 l2 8 q-8 4 -14 -2 z M' + (157 + d) + ' 30 q5 -2 7 4 q-3 6 -8 2 z" fill="#3fae5a"/>'; }).join('') + '</g></g><circle cx="156" cy="22" r="12" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/><path d="M148 26 a12 12 0 0 0 24 0" fill="rgba(0,0,0,.35)"/>' + '<path d="M0 92 Q60 86 120 92 T200 90 V120 H0z" fill="#9a9a9a"/><g fill="#7a7a7a"><ellipse cx="40" cy="104" rx="10" ry="3"/><ellipse cx="150" cy="108" rx="14" ry="3.5"/></g><g><rect x="80" y="70" width="10" height="16" rx="3" fill="#f0f0f0"/><circle cx="85" cy="64" r="6" fill="#f0f0f0"/><rect x="81.5" y="61" width="7" height="4" rx="2" fill="#d0a020"/><path d="M82 86 l-2 8 M88 86 l2 8" stroke="#f0f0f0" stroke-width="3" stroke-linecap="round"/></g><path d="M104 90 V60" stroke="#ccc" stroke-width="1"/><rect x="104" y="60" width="16" height="10" fill="#fff"/><g fill="#c0392b"><rect x="104" y="60" width="16" height="1.4"/><rect x="104" y="63" width="16" height="1.4"/><rect x="104" y="66" width="16" height="1.4"/></g><rect x="104" y="60" width="7" height="5" fill="#2a3a8a"/>'; }
 };
 
@@ -323,7 +367,7 @@ var SCENES = {
 function itNum(x, dec){ return x.toLocaleString('it-IT', { minimumFractionDigits:dec || 0, maximumFractionDigits:dec || 0 }); }
 function agoText(e){
   var a = e.a;
-  if (e.id === 'luna69') return 'nel 1969 (' + itNum(a) + ' anni fa)';
+  if (e.id === 'luna69' || e.y) return 'nel ' + (e.y || 1969) + ' (' + (a === 1 ? 'un anno' : itNum(a) + ' anni') + ' fa)';
   if (e.id === 'atomi') return '13,8 miliardi di anni fa (380 000 anni dopo il Big Bang)';
   if (a >= 1e9) return itNum(a / 1e9, a === 13.787e9 ? 3 : (a % 1e7 ? 3 : 2)).replace(/0+$/, '').replace(/,$/, '') + ' miliardi di anni fa';
   if (a >= 1e6) return itNum(a / 1e6, a % 1e6 ? 2 : 0).replace(/(,\d*?)0+$/, '$1').replace(/,$/, '') + (a === 1e6 ? ' milione di anni fa' : ' milioni di anni fa');
