@@ -95,7 +95,7 @@
       <button type="button" class="brick ghost" data-n="500">500 lati</button>
     </div>
     <div class="bar">
-      <div class="seg" id="seg"><button type="button" data-m="fila" class="on">Triangoli in fila</button><button type="button" data-m="alt">Triangoli alternati</button></div>
+      <div class="seg" id="seg"><button type="button" data-m="alt" class="on">A denti: il rettangolo</button><button type="button" data-m="fila">Tutti in fila</button></div>
     </div>
     <div class="nums" id="nums"></div>
   </div>
@@ -103,14 +103,14 @@
   <div class="steps">
     <div class="step"><h3>1. Il poligono è fatto di <b>triangoli</b></h3>Collegando il centro con i vertici, il poligono regolare di <i>n</i> lati si divide in <i>n</i> triangoli uguali. Ognuno ha per base un lato <i>ℓ</i> e per altezza l'apotema <i>a</i>:
       <span class="f">A<sub>poligono</sub> = n · <span class="m">(ℓ · a) : 2</span></span></div>
-    <div class="step"><h3>2. Srotolati, i triangoli stanno <b>in fila</b></h3>Mettendo i triangoli uno accanto all'altro, le basi formano un segmento lungo <i>n · ℓ</i>, cioè il perimetro <i>P</i>. Tutti i triangoli hanno l'altezza <i>a</i>, e occupano esattamente metà del rettangolo tratteggiato di base <i>P</i> e altezza <i>a</i> (l'altra metà sono gli spazi vuoti tra i triangoli):
-      <span class="f">A<sub>poligono</sub> = <span class="o">(P · a) : 2</span></span>
-      Con «Triangoli alternati» li incastri uno dritto e uno capovolto: diventano un parallelogramma di base <i>P : 2</i> e altezza <i>a</i>, che con tanti lati è quasi un rettangolo.</div>
+    <div class="step"><h3>2. Srotolati, i triangoli si incastrano <b>a denti</b></h3>Srotolando il poligono, i triangoli si dispongono uno con la punta in su e uno con la punta in giù, come i denti di una cerniera. Metà delle basi sta sotto e metà sopra: insieme formano un <b>rettangolo</b> (per squadrarlo, il primo triangolo si taglia a metà e una metà va in fondo; con tanti lati i bordi diventano quasi diritti). La base è metà del perimetro, <i>P : 2</i>, l'altezza è l'apotema <i>a</i>:
+      <span class="f">A<sub>poligono</sub> = <span class="o">(P : 2) · a</span></span>
+      Con «Tutti in fila» vedi invece i triangoli tutti con la punta in su: occupano metà del rettangolo tratteggiato di base <i>P</i> e altezza <i>a</i>. Il risultato è lo stesso: <i>(P · a) : 2</i>.</div>
     <div class="step"><h3>3. Aumentiamo i lati: il poligono <b>diventa il cerchio</b></h3>Più lati ha il poligono, più i lati sono corti e il poligono si appoggia al cerchio. Il perimetro <i>P</i> si avvicina alla circonferenza <i>2πr</i>, e l'apotema <i>a</i> si avvicina al raggio <i>r</i> (guarda i numeri qui sopra con 500 lati!).
       <span class="f">P → <span class="m">2πr</span> &nbsp;&nbsp; a → <span class="m">r</span></span></div>
     <div class="step final"><h3>4. La formula</h3>Sostituendo nella formula del poligono:
-      <span class="f">A = (2πr · r) : 2 = πr²</span>
-      Il cerchio è come un poligono regolare con infiniti lati: la sua area è la circonferenza per il raggio, diviso 2. Il rettangolo dei triangoli alternati ha base πr (metà circonferenza) e altezza r: di nuovo πr².</div>
+      <span class="f">A = (2πr : 2) · r = πr · r = πr²</span>
+      Il cerchio è come un poligono regolare con infiniti lati: srotolato a denti diventa un rettangolo con base πr (metà della circonferenza) e altezza r.</div>
   </div>
 
   <footer>
@@ -120,7 +120,7 @@
 </div>
 
 <script>
-var R = 1, CX = 4, CY = 1.35, BASE = 4.7, n = 6, u = 0, mode = 'fila', playing = null;
+var R = 1, CX = 4, CY = 1.35, BASE = 4.7, n = 6, u = 0, mode = 'alt', playing = null;
 function el(id){ return document.getElementById(id); }
 function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
 // cursore dei lati: scala esponenziale da 3 a 1000
@@ -135,10 +135,12 @@ function draw(){
   // fila: base lunga P, centrata; alternati: base P/2
   var rowW = mode === 'fila' ? P : P / 2 + s / 2, x0 = CX - rowW / 2, out = '';
   var done = u > 0.999;
+  // a denti con un numero pari di lati: il primo triangolo si taglia a metà e la metà sinistra va in fondo, così il parallelogramma diventa un rettangolo
+  var split = mode === 'alt' && n % 2 === 0, rx = split ? x0 + s / 2 : x0, cut = split ? ease(Math.max(0, Math.min(1, (u - 0.85) / 0.15))) : 0, um = split ? Math.min(1, u / 0.85) : u;
   if (u > 0){
     // rettangolo di riferimento
     var gw = mode === 'fila' ? P : P / 2;
-    out += '<rect class="ghost" x="' + x0 + '" y="' + (BASE - a) + '" width="' + gw + '" height="' + a + '" style="opacity:' + Math.min(1, u * 2) + '"/>';
+    out += '<rect class="ghost" x="' + rx + '" y="' + (BASE - a) + '" width="' + gw + '" height="' + a + '" style="opacity:' + Math.min(1, u * 2) + '"/>';
   }
   out += '<circle class="circ" cx="' + CX + '" cy="' + CY + '" r="' + R + '"/>';
   for (var i = 0; i < n; i++){
@@ -153,19 +155,25 @@ function draw(){
       else { ax1 = x0 + (j + 1) * s; ay1 = BASE; phi1 = -Math.PI / 2; }
     }
     // ogni triangolo parte un po' dopo il precedente: il poligono «si srotola»
-    var k = 0.6, ti = Math.max(0, Math.min(1, (u * (1 + k) - k * i / n))), e = ease(ti);
+    var k = 0.6, ti = Math.max(0, Math.min(1, (um * (1 + k) - k * i / n))), e = ease(ti);
     var ax = lerp(ax0, ax1, e), ay = lerp(ay0, ay1, e), ph = angLerp(phi0, phi1, e);
     var mx = ax + Math.cos(ph) * a, my = ay + Math.sin(ph) * a, px = -Math.sin(ph) * s / 2, py = Math.cos(ph) * s / 2;
+    if (i === 0 && split && u > 0.85){
+      var dsh = cut * P / 2, yb = BASE, yt = BASE - a;
+      out += '<path class="tri" fill="#00e49a" d="M' + (x0 + s / 2) + ' ' + yt + 'L' + (x0 + s) + ' ' + yb + 'L' + (x0 + s / 2) + ' ' + yb + 'z"/>';
+      out += '<path class="tri" fill="#00e49a" d="M' + (x0 + dsh) + ' ' + yb + 'L' + (x0 + s / 2 + dsh) + ' ' + yb + 'L' + (x0 + s / 2 + dsh) + ' ' + yt + 'z"/>';
+      continue;
+    }
     out += '<path class="tri" fill="' + (i % 2 ? '#e8862a' : '#00e49a') + '" d="M' + ax.toFixed(4) + ' ' + ay.toFixed(4) + 'L' + (mx + px).toFixed(4) + ' ' + (my + py).toFixed(4) + 'L' + (mx - px).toFixed(4) + ' ' + (my - py).toFixed(4) + 'z"/>';
   }
   // misure: raggio nel cerchio, base e altezza in basso
   out += '<line class="dim" x1="' + CX + '" y1="' + CY + '" x2="' + (CX + R) + '" y2="' + CY + '" style="opacity:' + (1 - u) + '"/><text class="lbl" x="' + (CX + R / 2) + '" y="' + (CY - 0.05) + '" text-anchor="middle" style="opacity:' + (1 - u) + '">r</text>';
   if (done){
     var bw = mode === 'fila' ? P : P / 2;
-    out += '<line class="dim" x1="' + x0 + '" y1="' + (BASE + 0.12) + '" x2="' + (x0 + bw) + '" y2="' + (BASE + 0.12) + '"/>';
+    out += '<line class="dim" x1="' + rx + '" y1="' + (BASE + 0.12) + '" x2="' + (rx + bw) + '" y2="' + (BASE + 0.12) + '"/>';
     out += '<text class="lbl m" x="' + CX + '" y="' + (BASE + 0.32) + '" text-anchor="middle">base = ' + (mode === 'fila' ? 'P' : 'P : 2') + ' ≈ ' + (mode === 'fila' ? '2πr' : 'πr') + '</text>';
-    out += '<line class="dim" x1="' + (x0 + bw + 0.12) + '" y1="' + (BASE - a) + '" x2="' + (x0 + bw + 0.12) + '" y2="' + BASE + '"/>';
-    out += '<text class="lbl o" x="' + (x0 + bw + 0.2) + '" y="' + (BASE - a / 2 + 0.05) + '">a ≈ r</text>';
+    out += '<line class="dim" x1="' + (rx + bw + 0.12) + '" y1="' + (BASE - a) + '" x2="' + (rx + bw + 0.12) + '" y2="' + BASE + '"/>';
+    out += '<text class="lbl o" x="' + (rx + bw + 0.2) + '" y="' + (BASE - a / 2 + 0.05) + '">a ≈ r</text>';
   }
   el('fig').innerHTML = out;
   el('on').textContent = n + ' lati';
