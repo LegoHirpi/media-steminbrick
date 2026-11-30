@@ -66,27 +66,29 @@
     { k:'MAPPA', l:'Mappe', c:'#ff9ad5' }
   ];
   var TC = {}; TYPES.forEach(function(t){ TC[t.k] = t.c; });
-  var state = { s:'all', t:'all', q:'' }, POSTS = [];
-  try { var h = new URLSearchParams(location.search); if (h.get('materia')) state.s = h.get('materia'); if (h.get('tipo')) state.t = h.get('tipo').toUpperCase(); } catch (e) {}
+  var state = { s:[], t:[], q:'' }, POSTS = [];   // vuoto = tutte le materie / tutti i tipi
+  try { var h = new URLSearchParams(location.search); if (h.get('materia')) state.s = h.get('materia').split(','); if (h.get('tipo')) state.t = h.get('tipo').toUpperCase().split(','); } catch (e) {}
   function el(id){ return document.getElementById(id); }
   function dec(s){ var d = document.createElement('textarea'); d.innerHTML = s; return d.value; }
   function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function subjOf(p){ return SUBJ.filter(function(s){ return s.ids && s.ids.some(function(id){ return p.cats.indexOf(id) >= 0; }); }); }
+  // s e t sono elenchi: dentro una riga basta una voce (oppure), tra le due righe valgono entrambe (e)
   function match(p, s, t){
-    var S = SUBJ.find(function(x){ return x.k === s; });
-    var okS = s === 'all' || (S && S.ids.some(function(id){ return p.cats.indexOf(id) >= 0; }));
-    var okT = t === 'all' || p.type === t;
+    var okS = !s.length || s.some(function(k){ var S = SUBJ.find(function(x){ return x.k === k; }); return S && S.ids && S.ids.some(function(id){ return p.cats.indexOf(id) >= 0; }); });
+    var okT = !t.length || t.indexOf(p.type) >= 0;
     var okQ = !state.q || norm(p.title).indexOf(norm(state.q)) >= 0;
     return okS && okT && okQ;
   }
   function chips(){
     el('rSub').innerHTML = '<span class="k">Materia</span>' + SUBJ.map(function(s){
-      var n = POSTS.filter(function(p){ return match(p, s.k, state.t); }).length;
-      return '<button type="button" class="brick' + (state.s === s.k ? ' on' : '') + '" style="--c:' + s.c + '" data-s="' + s.k + '"' + (n || state.s === s.k ? '' : ' disabled') + '>' + s.l + '<span class="n">' + n + '</span></button>';
+      var on = s.k === 'all' ? !state.s.length : state.s.indexOf(s.k) >= 0;
+      var n = POSTS.filter(function(p){ return match(p, s.k === 'all' ? [] : [s.k], state.t); }).length;
+      return '<button type="button" class="brick' + (on ? ' on' : '') + '" aria-pressed="' + on + '" style="--c:' + s.c + '" data-s="' + s.k + '"' + (n || on ? '' : ' disabled') + '>' + s.l + '<span class="n">' + n + '</span></button>';
     }).join('');
     el('rType').innerHTML = '<span class="k">Tipo</span>' + TYPES.map(function(t){
-      var n = POSTS.filter(function(p){ return match(p, state.s, t.k); }).length;
-      return '<button type="button" class="brick' + (state.t === t.k ? ' on' : '') + '" style="--c:' + t.c + '" data-t="' + t.k + '"' + (n || state.t === t.k ? '' : ' disabled') + '>' + t.l + '<span class="n">' + n + '</span></button>';
+      var on = t.k === 'all' ? !state.t.length : state.t.indexOf(t.k) >= 0;
+      var n = POSTS.filter(function(p){ return match(p, state.s, t.k === 'all' ? [] : [t.k]); }).length;
+      return '<button type="button" class="brick' + (on ? ' on' : '') + '" aria-pressed="' + on + '" style="--c:' + t.c + '" data-t="' + t.k + '"' + (n || on ? '' : ' disabled') + '>' + t.l + '<span class="n">' + n + '</span></button>';
     }).join('');
   }
   function list(){
@@ -104,7 +106,9 @@
   window.addEventListener('resize', function(){ requestAnimationFrame(fit); });
   document.addEventListener('click', function(e){
     var b = e.target.closest('button[data-s],button[data-t]'); if (!b || b.disabled) return;
-    if (b.dataset.s) state.s = b.dataset.s; else state.t = b.dataset.t;
+    var key = b.dataset.s ? 's' : 't', v = b.dataset.s || b.dataset.t, arr = state[key];
+    if (v === 'all') state[key] = [];
+    else { var i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
     render();
   });
   el('q').addEventListener('input', function(){ state.q = this.value.trim(); render(); });
