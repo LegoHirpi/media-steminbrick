@@ -166,6 +166,8 @@
   .pulse{animation:pulse 2.4s ease-in-out infinite}
   @media (prefers-reduced-motion: reduce){ .spin,.bob,.pulse{animation:none} }
 
+  .tight p,.tight li{font-size:19px;line-height:1.45}
+  .tight p.small{font-size:16px}
   /* ---------- evoluzione ---------- */
   .gen-bar{display:flex;align-items:flex-end;gap:10px;height:150px}
   .gen-bar .col{width:46px;display:flex;flex-direction:column-reverse;border-radius:6px;overflow:hidden;border:2px solid #2a3c4f}
@@ -280,7 +282,7 @@
   <!-- =================== 8. DARWIN + MENDEL =================== -->
   <section class="slide" data-steps="4" data-lesson="2">
     <h2 class="abs in-l" style="left:50px;top:40px">Da dove viene la variabilità?<span class="bar"></span></h2>
-    <div class="abs" style="left:50px;top:130px;width:650px">
+    <div class="abs tight" style="left:50px;top:118px;width:660px">
       <p class="f" data-f="1">Darwin osservò che gli individui sono diversi, ma non sapeva <b>perché</b>: non conosceva né i geni né il DNA. La risposta arrivò nel Novecento con la <b class="mint">genetica</b>.</p>
       <ul class="dots f" data-f="2" style="margin-top:12px">
         <li><b>mutazioni</b>: errori nella copia del DNA che avvengono <b>per caso</b>, non «per uno scopo»;</li>
@@ -308,8 +310,8 @@
   <section class="slide" data-steps="3" data-lesson="3">
     <h2 class="abs in-l" style="left:50px;top:40px">Le prove: gli stessi ossi<span class="bar"></span></h2>
     <p class="abs f" data-f="1" style="left:50px;top:130px;width:1180px">Il braccio dell’uomo, la zampa del cavallo, la pinna della balena e l’ala del pipistrello fanno cose diverse, ma hanno <b class="orange">le stesse ossa</b> nello stesso ordine (e in gran parte gli stessi muscoli): sono <b class="mint">organi omologhi</b>. Vuol dire che queste specie sono <b>parenti</b>: discendono da un <b>antenato comune</b>, un mammifero primitivo. Le sue popolazioni, separate e in ambienti diversi, hanno accumulato mutazioni diverse, generazione dopo generazione.</p>
-    <svg class="abs f" data-f="2" style="left:120px;top:300px" width="980" height="255" viewBox="0 0 1200 320" id="homol" role="img" aria-label="Quattro arti a confronto con le stesse ossa colorate allo stesso modo: omero, radio e ulna, ossa della mano"></svg>
-    <div class="abs f" data-f="3" style="left:50px;top:560px;width:1180px;display:flex;gap:20px">
+    <svg class="abs f" data-f="2" style="left:200px;top:290px" width="840" height="220" viewBox="0 0 1200 320" id="homol" role="img" aria-label="Quattro arti a confronto con le stesse ossa colorate allo stesso modo: omero, radio e ulna, ossa della mano"></svg>
+    <div class="abs f tight" data-f="3" style="left:50px;top:520px;width:1180px;display:flex;gap:20px">
       <div class="card" style="--cc:#b48cff;flex:1;padding:12px 18px"><p><b>Organi vestigiali</b>: resti che non servono più, come il coccige (una coda ridotta) o l’appendice.</p></div>
       <div class="card" style="--cc:#2fb5e8;flex:1;padding:12px 18px"><p><b>DNA</b>: più due specie sono parenti, più il loro DNA è simile. Il nostro e quello dello scimpanzé sono uguali per circa il 98%.</p></div>
     </div>
@@ -340,9 +342,9 @@
   <!-- =================== 13. UNA GRANDE FAMIGLIA =================== -->
   <section class="slide" data-steps="4" data-lesson="4">
     <h2 class="abs in-l" style="left:50px;top:30px">Una grande famiglia<span class="bar"></span></h2>
-    <p class="abs in-l small" style="left:50px;top:118px;width:1180px">Con chiunque e qualsiasi essere vivente abbiamo un <b class="orange">antenato comune</b>: più andiamo indietro nel tempo, più la parentela è lontana. È lo stesso ordine della classificazione di Linneo.</p>
-    <div class="abs" style="left:50px;top:172px;width:1180px" id="family"></div>
-    <div class="abs f say" data-f="4" style="left:860px;top:560px;width:380px;--tail:300px">Andando indietro fino in fondo, abbiamo <b>un antenato comune con tutti i viventi</b>: si chiama LUCA!</div>
+    <p class="abs in-l small" style="left:50px;top:110px;width:660px">Con chiunque, e con qualsiasi essere vivente, abbiamo un <b class="orange">antenato comune</b>: più è lontano nel tempo, più la parentela è larga. Segue l’ordine della classificazione di Linneo.</p>
+    <div class="abs" style="left:50px;top:228px;width:1180px" id="family"></div>
+    <div class="abs f say" data-f="4" style="left:730px;top:105px;width:500px;font-size:17px;--tail:420px">Andando indietro fino in fondo, abbiamo <b>un antenato comune con tutti i viventi</b>: si chiama LUCA!</div>
   </section>
 
   <!-- =================== 14. LUCA =================== -->
@@ -359,7 +361,7 @@
   <!-- =================== 15. MILLER E UREY =================== -->
   <section class="slide" data-steps="4" data-lesson="4">
     <h2 class="abs in-l" style="left:50px;top:40px">E la vita, come è iniziata?<span class="bar"></span></h2>
-    <div class="abs" style="left:50px;top:130px;width:560px">
+    <div class="abs tight" style="left:50px;top:118px;width:570px">
       <p class="f" data-f="1">Le cellule sono fatte di <b>proteine</b>, ma sono le cellule a fabbricarle. Come si sono formate le prime, quando di cellule non ce n’erano?</p>
       <p class="f" data-f="2" style="margin-top:12px">Nel <b class="orange">1953</b> Stanley <b>Miller</b> e Harold <b>Urey</b> ricrearono in laboratorio la Terra primitiva: acqua che bolle (l’«oceano») e i gas della possibile atmosfera di allora: metano, ammoniaca, idrogeno, vapore. Poi <b>scariche elettriche</b>, come fulmini.</p>
       <p class="f" data-f="3" style="margin-top:12px">Dopo pochi giorni nell’acqua c’erano <b class="mint">amminoacidi</b>, i «mattoncini» delle proteine: si possono formare <b>da soli</b>, senza esseri viventi.</p>

@@ -166,6 +166,7 @@
   .pulse{animation:pulse 2.4s ease-in-out infinite}
   @media (prefers-reduced-motion: reduce){ .spin,.bob,.pulse{animation:none} }
 
+  .tight p,.tight li{font-size:18px;line-height:1.45}
   /* ---------- sistema solare ---------- */
   .pcard{background:rgba(255,255,255,.04);border:2px solid var(--cc);border-radius:14px;padding:10px 12px;display:flex;gap:12px;align-items:center}
   .pcard svg{flex:none}
@@ -224,7 +225,7 @@
   <!-- =================== 3. IL SOLE =================== -->
   <section class="slide" data-steps="3" data-lesson="1">
     <h2 class="abs in-l" style="left:50px;top:40px">Il Sole, la nostra stella<span class="bar"></span></h2>
-    <svg class="abs in-l" style="left:30px;top:150px" width="520" height="520" viewBox="-260 -260 520 520" id="sunArt" role="img" aria-label="Il Sole in sezione: nucleo, zona radiativa, zona convettiva e superficie con le protuberanze"></svg>
+    <svg class="abs in-l" style="left:50px;top:140px" width="490" height="490" viewBox="-260 -260 520 520" id="sunArt" role="img" aria-label="Il Sole in sezione: nucleo, zona radiativa, zona convettiva e superficie con le protuberanze"></svg>
     <div class="abs" style="left:590px;top:150px;width:640px">
       <p class="f" data-f="1">Il Sole è una <b class="yel">stella</b>: una enorme sfera di gas caldissimo, soprattutto <b>idrogeno</b> ed <b>elio</b>. Contiene il <b class="mint">99,86%</b> di tutta la massa del Sistema Solare.</p>
       <p class="f" data-f="2" style="margin-top:14px">Nel nucleo, a circa <b class="red">15 milioni di °C</b>, i nuclei di idrogeno si fondono e formano elio: è la <b class="orange">fusione nucleare</b>, che libera l’energia che ci arriva come luce e calore. La superficie è “solo” a 5500 °C.</p>
@@ -289,12 +290,23 @@
   <!-- =================== 9. LE STAGIONI =================== -->
   <section class="slide" data-steps="4" data-lesson="4">
     <h2 class="abs in-l" style="left:50px;top:40px">Perché ci sono le stagioni?<span class="bar"></span></h2>
-    <svg class="abs in-up" style="left:20px;top:115px" width="780" height="540" viewBox="0 0 760 525" id="seasonArt" role="img" aria-label="In alto la Terra in quattro punti dell'orbita, con l'asse sempre inclinato nella stessa direzione. In basso, ingrandita: a giugno il polo nord è rivolto verso il Sole e resta sempre illuminato; a dicembre è rivolto dall'altra parte e resta al buio. Un segnaposto indica noi, nell'emisfero nord."></svg>
+    <svg class="abs in-up" style="left:28px;top:112px" width="764" height="526" viewBox="0 0 760 525" id="seasonArt" role="img" aria-label="In alto la Terra in quattro punti dell'orbita, con l'asse sempre inclinato nella stessa direzione. In basso, ingrandita: a giugno il polo nord è rivolto verso il Sole e resta sempre illuminato; a dicembre è rivolto dall'altra parte e resta al buio. Un segnaposto indica noi, nell'emisfero nord."></svg>
     <div class="abs" style="left:815px;top:125px;width:425px;font-size:20px">
       <p class="f" data-f="1" style="font-size:20px">L’asse terrestre è <b class="orange">inclinato di 23,5°</b> e punta <b>sempre nella stessa direzione</b>, verso la Stella Polare.</p>
       <p class="f" data-f="2" style="margin-top:10px;font-size:20px">A <b class="yel">giugno</b> il nostro emisfero (nord) è rivolto <b>verso</b> il Sole: raggi più dritti, giornate lunghe → <b>estate</b>. A <b class="blue">dicembre</b> è rivolto <b>all’indietro</b>: raggi obliqui, giornate corte → <b>inverno</b>.</p>
       <p class="f" data-f="3" style="margin-top:10px;font-size:20px">Ai <b>poli</b>: 6 mesi rivolti al Sole, <b>sempre luce</b>; 6 mesi rivolti all’indietro, <b>sempre buio</b>.</p>
       <div class="f say" data-f="4" style="position:relative;margin-top:14px;font-size:17px">Non dipende dalla distanza: la Terra è più vicina al Sole a <b>gennaio</b>, in pieno inverno!</div>
+    </div>
+  </section>
+
+  <!-- =================== 9b. DÌ E NOTTE DURANTE L'ANNO =================== -->
+  <section class="slide" data-steps="3" data-lesson="4">
+    <h2 class="abs in-l" style="left:50px;top:40px">Giornate lunghe, giornate corte<span class="bar"></span></h2>
+    <svg class="abs in-l" style="left:20px;top:112px" width="700" height="530" viewBox="0 0 700 530" id="dayLen" role="img" aria-label="La Terra illuminata dal Sole durante l'anno. Il confine tra dì e notte taglia sempre a metà l'equatore, mentre i paralleli più a nord o più a sud restano per più o per meno di metà al Sole. Per ogni parallelo è indicata la durata del dì."></svg>
+    <div class="abs tight" style="left:740px;top:115px;width:495px">
+      <p class="f" data-f="1">Il confine tra dì e notte è un cerchio che passa per il <b>centro</b> della Terra. Anche l’<b class="mint">equatore</b> passa per il centro: per questo è <b>sempre tagliato a metà</b>.</p>
+      <p class="f" data-f="2" style="margin-top:10px">Gli altri paralleli, con l’asse inclinato, stanno <b>più dalla parte della luce</b> (estate) o <b>dell’ombra</b> (inverno), e più sono vicini al polo più lo spostamento pesa: da noi (41° N) il dì dura circa <b>15 ore</b> a giugno e <b>9</b> a dicembre; oltre il <b>circolo polare</b> si arriva a <b>24 ore</b> di luce o di buio.</p>
+      <p class="f" data-f="3" style="margin-top:10px">All’<b>equatore</b> il Sole è alto tutto l’anno: non ci sono estate e inverno come da noi (semmai stagioni delle piogge e stagioni secche). Dì e notte durano sempre <b>12 ore</b>, a parte pochi minuti di luce in più dovuti alla <b>rifrazione</b> dell’atmosfera e al <b>crepuscolo</b>.</p>
     </div>
   </section>
 
@@ -306,7 +318,7 @@
       <p class="f" data-f="2" style="margin-top:14px">Gira intorno alla Terra e su sé stessa nello stesso tempo (27 giorni): per questo ci mostra <b class="orange">sempre la stessa faccia</b>.</p>
       <p class="f" data-f="3" style="margin-top:14px">Mentre gira, vediamo illuminata una parte diversa: sono le <b class="yel">fasi lunari</b>. Da una luna nuova alla successiva passano circa <b>29 giorni e mezzo</b>.</p>
     </div>
-    <svg class="abs in-r" style="left:600px;top:110px" width="640" height="560" viewBox="0 0 640 560" id="moonArt" role="img" aria-label="La Luna che gira intorno alla Terra e, in basso, come la vediamo dalla Terra: nuova, crescente, piena, calante"></svg>
+    <svg class="abs in-r" style="left:620px;top:105px" width="610" height="534" viewBox="0 0 640 560" id="moonArt" role="img" aria-label="La Luna che gira intorno alla Terra e, in basso, come la vediamo dalla Terra: nuova, crescente, piena, calante"></svg>
   </section>
 
   <!-- =================== 11. LE ECLISSI =================== -->
@@ -787,6 +799,47 @@ function plate(x, y, w){
   g += sun(cx, Y, 44, true) + earth(cx - 235, 1, false) + earth(cx + 235, -1, true);
   g += `<line x1="20" y1="${cy + B + 42}" x2="740" y2="${cy + B + 42}" stroke="rgba(255,255,255,.15)" stroke-dasharray="4 6"/><text x="740" y="${cy + B + 38}" text-anchor="end" fill="#6f8a80" font-size="11">sotto: ingrandimento, non in scala</text></g>`;
   $id('seasonArt').innerHTML = g;
+})();
+
+
+/* 9b. durata del dì: il terminatore taglia a metà solo l'equatore */
+(function(){
+  const sv = $id('dayLen'), cx = 330, cy = 285, R = 175;
+  const LAT = [[66.5, 'circolo polare'], [41, 'noi · 41° N'], [0, 'equatore'], [-41, '41° S']];
+  const MESI = ['giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre', 'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio'];
+  let base = `<defs><clipPath id="dlC"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>`;
+  for (let k = -3; k <= 3; k++) base += `<line x1="20" y1="${cy + k * 48}" x2="${cx - R - 30}" y2="${cy + k * 48}" stroke="#ffd27a" stroke-width="2" opacity=".45"/><path d="M${cx - R - 30},${cy + k * 48} l-9,-5 v10 z" fill="#ffd27a" opacity=".6"/>`;
+  base += `<text x="20" y="${cy - 170}" fill="#ffd27a" font-size="15">luce del Sole →</text>`;
+  sv.innerHTML = base + '<g id="dlG"></g>';
+  const G = $id('dlG');
+  const hours = (lat, d) => { const x = -Math.tan(RAD(lat)) * Math.tan(RAD(d)); return x <= -1 ? 24 : x >= 1 ? 0 : 2 * Math.acos(x) * 180 / Math.PI / 15; };
+  function draw(ph){
+    const tau = 23.44 * Math.cos(ph * 2 * Math.PI), t = RAD(tau), sT = Math.sin(t), cT = Math.cos(t);
+    const P = (lat, s) => { const a = RAD(lat); return [cx + R * (Math.sin(a) * -sT + s * Math.cos(a) * cT), cy + R * (Math.sin(a) * -cT + s * Math.cos(a) * -sT)]; };
+    let g = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#3f8fe8"/>`;
+    [66.5, -66.5].forEach(lat => { const [x1, y1] = P(lat, -1), [x2, y2] = P(lat, 1); g += `<path d="M${R2(x1)},${R2(y1)} A${R},${R} 0 0,${lat > 0 ? 1 : 0} ${R2(x2)},${R2(y2)} Z" fill="#fff"/>`; });
+    g += `<rect x="${cx}" y="${cy - R}" width="${R}" height="${2 * R}" fill="#000" opacity=".62" clip-path="url(#dlC)"/>`;
+    g += `<line x1="${cx}" y1="${cy - R - 14}" x2="${cx}" y2="${cy + R + 14}" stroke="#ffd27a" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>`;
+    LAT.forEach(([lat, lab], k) => {
+      const [x1, y1] = P(lat, -1), [x2, y2] = P(lat, 1), tt = (cx - x1) / (x2 - x1), ym = y1 + tt * (y2 - y1);
+      const day = tt >= 1 ? [x2, y2] : tt <= 0 ? [x1, y1] : [cx, ym];
+      const vis = lat === 66.5 || lat === -41 ? (step >= 2 ? 1 : 0) : 1, w = lat === 0 ? 5 : 4;
+      if (!vis) return;
+      g += `<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(day[0])}" y2="${R2(day[1])}" stroke="#ffd27a" stroke-width="${w}"/><line x1="${R2(day[0])}" y1="${R2(day[1])}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="#16224a" stroke-width="${w}"/>`;
+      const tm = Math.round(hours(lat, tau) * 60), hh = Math.floor(tm / 60), mm = tm % 60;
+      const ly = cy + [-150, -72, 10, 105][k], lx = 548;
+      g += `<line x1="${R2(x2) + 4}" y1="${R2(y2)}" x2="${lx - 6}" y2="${ly - 5}" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`;
+      const col = lat === 0 ? '#00e49a' : lat === 41 ? '#ff8a80' : '#cfe';
+      g += `<text x="${lx}" y="${ly}" fill="${col}" font-size="15" font-weight="700">${lab}</text><text x="${lx}" y="${ly + 18}" fill="#fff" font-size="14">dì: ${hh} h${mm ? ' ' + mm + ' min' : ''}</text>`;
+    });
+    const [px, py] = P(41, -1);
+    g += `<path d="M${R2(px)},${R2(py)} l-8,-18 a10,10 0 1,1 16,0 Z" fill="#ff5a4e" stroke="#fff" stroke-width="1.5"/>`;
+    g += `<line x1="${R2(cx + (R + 24) * sT)}" y1="${R2(cy + (R + 24) * cT)}" x2="${R2(cx - (R + 24) * sT)}" y2="${R2(cy - (R + 24) * cT)}" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${R2(cx - (R + 24) * sT)}" cy="${R2(cy - (R + 24) * cT)}" r="5" fill="#f2c230"/>`;
+    const m = MESI[Math.round(ph * 12) % 12];
+    g += `<text x="${cx}" y="${cy + R + 48}" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">${m}</text>`;
+    G.innerHTML = g;
+  }
+  (function tick(t){ if (sv.closest('.slide').classList.contains('active')) draw(((t / 1000) / 16) % 1); requestAnimationFrame(tick); })(0);
 })();
 
 /* 10. la Luna e le fasi: in alto la vista dallo spazio, in basso dalla Terra */
