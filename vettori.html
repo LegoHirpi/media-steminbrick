@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio con i vettori – STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --mint:#00e49a; --orange:#e8862a; --blue:#3d8bff; --red:#ff4d5e; --txt:#dfe8e6; --muted:#8ba0a0; --card:#111926; --line:rgba(0,228,154,.18); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:transparent;color:var(--txt);font-family:'Roboto Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1050px;margin:0 auto;padding:22px 14px 40px}
+  header.top{text-align:center;margin-bottom:16px}
+  .logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px}
+  .logo .mk{width:40px;height:26px}
+  .logo b{font-size:18px;letter-spacing:1px;color:#fff;font-weight:700}
+  .logo b span{color:var(--mint)}
+  header.top h1{margin:4px 0 6px;font-size:clamp(21px,3.6vw,30px);font-weight:700;color:#fff}
+  header.top h1 .dot{color:var(--orange)}
+  header.top p{margin:0 auto;max-width:700px;color:var(--muted);font-size:13px;line-height:1.55}
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+  .stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#0b111b;border:1px solid rgba(255,255,255,.06)}
+  @media (min-width:720px){ .stage{aspect-ratio:16/9} }
+  #plane{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+  #plane.pan{cursor:grab}
+  #plane.pan.dragging{cursor:grabbing}
+  .readout{position:absolute;left:8px;bottom:8px;font-size:12px;color:var(--muted);background:rgba(11,17,27,.8);padding:3px 7px;border-radius:6px;pointer-events:none}
+  .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+  .zoom button{width:34px;height:34px;border-radius:8px;border:1.4px solid var(--line);background:rgba(11,17,27,.85);color:#fff;font:700 17px 'Roboto Mono',monospace;cursor:pointer}
+  .zoom button:focus-visible{outline:2px solid #fff}
+  .hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:12px;color:#fff;background:rgba(0,228,154,.16);border:1px solid var(--line);padding:4px 10px;border-radius:20px;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+  .bar{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;align-items:center;margin-top:12px}
+  .brick{position:relative;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;margin-top:5px;padding:8px 13px;border-radius:6px;
+    border:1.4px solid var(--c,#00e49a);background:var(--c,#00e49a);color:#08110c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .brick::before{content:"";position:absolute;top:-5px;left:4px;right:4px;height:5px;
+    background-image:linear-gradient(90deg,transparent 7px,var(--c,#00e49a) 7px 23px,transparent 23px);background-size:30px 5px;background-repeat:round no-repeat;
+    border-radius:2px 2px 0 0}
+  .brick.ghost{background:transparent;color:var(--c,#00e49a)}
+  .brick:disabled{opacity:.35;cursor:not-allowed}
+  .brick:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .seg{display:inline-flex;border:1.4px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{font-family:inherit;font-size:12.5px;font-weight:700;background:transparent;color:var(--muted);border:0;padding:8px 11px;cursor:pointer}
+  .seg button.on{background:var(--mint);color:#08110c}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:14px}
+  .vc{background:#0d1420;border:1.5px solid var(--vc);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.6;position:relative;min-width:0}
+  .vc .nm{font-weight:700;color:var(--vc);font-size:14px}
+  .vc .x{color:var(--blue);font-weight:700} .vc .y{color:var(--red);font-weight:700}
+  .vc .mod{color:#fff;font-weight:700;overflow-wrap:anywhere}
+  .vc .del{position:absolute;right:6px;top:5px;background:transparent;border:0;color:var(--muted);font:700 16px 'Roboto Mono',monospace;cursor:pointer;padding:2px 6px}
+  .vc .del:hover{color:#fff}
+  .res{margin-top:12px;background:#0d1420;border:2px solid #fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.8;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+  .res.on{opacity:1;transform:none}
+  .res .t{font-weight:700;color:#fff;font-size:16px}
+  .res .x{color:var(--blue);font-weight:700} .res .y{color:var(--red);font-weight:700}
+  .res .big{font-size:clamp(17px,3.4vw,22px);font-weight:700;color:#fff;overflow-wrap:anywhere}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:8px}
+  .steps{margin-top:22px;display:grid;gap:10px}
+  .step{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.65}
+  .step h3{margin:0 0 4px;font-size:14px;color:#fff}
+  .step h3 b{color:var(--orange)}
+  .f{display:block;text-align:center;font-size:16px;font-weight:700;color:#fff;margin:6px 0;letter-spacing:.5px}
+  .f .x{color:var(--blue)} .f .y{color:var(--red)}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+  footer .made{color:#fff}
+  footer .made b{color:var(--mint)}
+  @media (prefers-reduced-motion: reduce){ .res{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <svg class="mk" viewBox="0 0 40 26" aria-hidden="true">
+        <rect x="7" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="22" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#0a1f19" opacity=".22"/>
+      </svg>
+      <b>STEM in <span>brick</span></b>
+    </div>
+    <h1>Laboratorio con i vettori<span class="dot">.</span></h1>
+    <p>Disegna i vettori sul piano cartesiano trascinando da un nodo all'altro (oppure tocca due nodi). Per ogni vettore compaiono la componente <b style="color:var(--blue)">x</b> e la componente <b style="color:var(--red)">y</b>, e sotto il modulo calcolato con il teorema di Pitagora. Poi prova «Somma» e «Differenza».</p>
+  </header>
+
+  <div class="panel">
+    <div class="stage" id="stage">
+      <svg id="plane" role="img" aria-label="Piano cartesiano con i vettori"></svg>
+      <div class="zoom">
+        <button type="button" id="zin" aria-label="Ingrandisci">+</button>
+        <button type="button" id="zout" aria-label="Rimpicciolisci">−</button>
+        <button type="button" id="zfit" aria-label="Inquadra tutti i vettori">⌂</button>
+      </div>
+      <div class="readout" id="readout">(0, 0)</div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Strumento">
+        <button type="button" id="mDraw" class="on">✏️ Disegna</button>
+        <button type="button" id="mPan">✋ Sposta</button>
+      </div>
+      <button type="button" class="brick" style="--c:#00e49a" id="bSum">＋ Somma</button>
+      <button type="button" class="brick" style="--c:#e8862a" id="bDiff">− Differenza</button>
+      <button type="button" class="brick ghost" style="--c:#dfe8e6" id="bSep" hidden>↺ Separa</button>
+      <button type="button" class="brick ghost" style="--c:#ff4d5e" id="bClear">Cancella tutto</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="res" id="res" aria-live="polite"></div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><h3>1. Un vettore ha <b>componenti</b></h3>Ogni vettore si può pensare come un passo in orizzontale seguito da un passo in verticale. Il passo orizzontale è la componente <b style="color:var(--blue)">x</b>, quello verticale la componente <b style="color:var(--red)">y</b>: sono positive verso destra e verso l'alto, negative verso sinistra e verso il basso.
+      <span class="f">v = (<span class="x">vₓ</span> ; <span class="y">v<sub>y</sub></span>)</span></div>
+    <div class="step"><h3>2. Il modulo con <b>Pitagora</b></h3>Il vettore e le sue due componenti formano un triangolo rettangolo: le componenti sono i cateti, il vettore è l'ipotenusa. La lunghezza del vettore, cioè il suo modulo, si trova con il teorema di Pitagora.
+      <span class="f">|v| = √(<span class="x">vₓ</span>² + <span class="y">v<sub>y</sub></span>²)</span></div>
+    <div class="step"><h3>3. La somma: <b>punta-coda</b></h3>Per sommare i vettori si mette la coda di ognuno sulla punta del precedente. Il vettore somma va dalla coda del primo alla punta dell'ultimo. Le componenti si sommano come numeri relativi: tutti i passi orizzontali in fila, tutti i passi verticali in fila.
+      <span class="f">R = (<span class="x">aₓ + bₓ</span> ; <span class="y">a<sub>y</sub> + b<sub>y</sub></span>)</span></div>
+    <div class="step"><h3>4. La differenza: <b>sommare l'opposto</b></h3>Sottrarre un vettore vuol dire sommare il suo opposto: stesso modulo, stessa direzione, verso contrario. Per questo nella differenza i vettori dal secondo in poi si capovolgono prima di mettersi in fila.
+      <span class="f">a − b = a + (−b)</span></div>
+  </div>
+
+  <footer>
+    <p class="made">Realizzato da <b>Andrea Gramazio</b> per STEM in Brick</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+var COLS = ['#00e49a', '#e8862a', '#f2c230', '#b48cff', '#ff7ac8', '#7fe0ff'];
+var SUB = '₀₁₂₃₄₅₆₇₈₉', MAXV = 6;
+var V = [];                                   // vettori: {x0, y0, dx, dy, col}
+var view = { cx:0, cy:0, k:36 }, W = 800, H = 450;
+var mode = 'draw', pending = null, drawing = null, hover = null;
+var op = null, T = 0, playing = null, dir = 1;
+var svg = document.getElementById('plane');
+function el(id){ return document.getElementById(id); }
+function sub(n){ return String(n).split('').map(function(c){ return SUB[+c]; }).join(''); }
+function nm(i){ return 'v' + sub(i + 1); }
+function sg(n){ return n < 0 ? '−' + (-n) : String(n); }
+function par(n){ return n < 0 ? '(−' + (-n) + ')' : String(n); }
+function fmt(x){ return (Math.round(x * 100) / 100).toString().replace('.', ','); }
+function clamp(x){ return Math.max(0, Math.min(1, x)); }
+function ease(t){ t = clamp(t); return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function sx(x){ return W / 2 + (x - view.cx) * view.k; }
+function sy(y){ return H / 2 - (y - view.cy) * view.k; }
+function wx(px){ return view.cx + (px - W / 2) / view.k; }
+function wy(py){ return view.cy - (py - H / 2) / view.k; }
+function modText(x, y){
+  var q = x * x + y * y, r = Math.sqrt(q), s = '√(' + par(x) + '² + ' + par(y) + '²) = √' + q;
+  return Number.isInteger(r) ? s + ' = ' + r : s + ' ≈ ' + fmt(r);
+}
+
+/* ---------- tempi dell'animazione (secondi) ---------- */
+function P(){ var o = op === 'diff' ? 1 : 0;
+  return { flip:[0, .9 * o], move:[.15 + o, 1.55 + o], cx:[1.8 + o, 2.7 + o], cy:[2.9 + o, 3.8 + o], res:[4 + o, 4.9 + o], end:5.2 + o }; }
+function ph(r){ return r[1] <= r[0] ? (T >= r[1] ? 1 : 0) : clamp((T - r[0]) / (r[1] - r[0])); }
+
+/* posizione di ogni vettore nel momento T */
+function layout(){
+  var p = P(), fl = op === 'diff' ? ease(ph(p.flip)) : 0, mv = op ? ease(ph(p.move)) : 0;
+  var bx = op ? ease(ph(p.cx)) : 0, by = op ? ease(ph(p.cy)) : 0, rs = op ? ease(ph(p.res)) : 0;
+  var S = [], fin = [];
+  if (V.length){ S.push({ x:V[0].x0, y:V[0].y0 }); }
+  V.forEach(function(v, i){
+    var sgn = (op === 'diff' && i > 0) ? -1 : 1;
+    fin.push({ x:sgn * v.dx, y:sgn * v.dy });
+    S.push({ x:S[i].x + fin[i].x, y:S[i].y + fin[i].y });
+  });
+  var L = V.map(function(v, i){
+    var th = (op === 'diff' && i > 0) ? Math.PI * fl : 0, c = Math.cos(th), s = Math.sin(th);
+    var hx = (v.dx * c - v.dy * s) / 2, hy = (v.dx * s + v.dy * c) / 2;   // mezzo vettore ruotato attorno al punto medio
+    var mx = v.x0 + v.dx / 2, my = v.y0 + v.dy / 2;
+    var tx = lerp(mx - hx, S[i].x, mv), ty = lerp(my - hy, S[i].y, mv);
+    return { tx:tx, ty:ty, vx:2 * hx, vy:2 * hy, fin:fin[i], flipped:op === 'diff' && i > 0 && fl > .5 };
+  });
+  return { L:L, S:S, bx:bx, by:by, rs:rs };
+}
+
+/* ---------- disegno ---------- */
+function arrow(x1, y1, x2, y2, col, w){
+  var X1 = sx(x1), Y1 = sy(y1), X2 = sx(x2), Y2 = sy(y2), dx = X2 - X1, dy = Y2 - Y1, len = Math.hypot(dx, dy);
+  if (len < 1) return '';
+  var ux = dx / len, uy = dy / len, hl = Math.min(16, Math.max(9, len * .3)), hw = hl * .55;
+  var bx = X2 - ux * hl, by = Y2 - uy * hl;
+  return '<line x1="' + X1 + '" y1="' + Y1 + '" x2="' + bx + '" y2="' + by + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>' +
+    '<path d="M' + X2 + ' ' + Y2 + 'L' + (bx - uy * hw) + ' ' + (by + ux * hw) + 'L' + (bx + uy * hw) + ' ' + (by - ux * hw) + 'z" fill="' + col + '"/>';
+}
+// fila di quadratini lungo una componente: n quadratini tra (x1,y1) e (x2,y2)
+function strip(x1, y1, x2, y2, n, col, val, side, horiz){
+  if (!n) return '';
+  var X1 = sx(x1), Y1 = sy(y1), X2 = sx(x2), Y2 = sy(y2), out = '';
+  var len = Math.hypot(X2 - X1, Y2 - Y1), step = len / n, th = Math.min(16, Math.max(7, view.k * .42)), g = Math.min(2.5, step * .12);
+  for (var j = 0; j < n; j++){
+    var a = j / n, b = (j + 1) / n;
+    var ax = lerp(X1, X2, a), ay = lerp(Y1, Y2, a), bx2 = lerp(X1, X2, b), by2 = lerp(Y1, Y2, b);
+    var x = Math.min(ax, bx2), y = Math.min(ay, by2);
+    if (horiz) out += '<rect x="' + (x + g) + '" y="' + (Y1 - th / 2) + '" width="' + Math.max(0, Math.abs(bx2 - ax) - 2 * g) + '" height="' + th + '" rx="2" fill="' + col + '" fill-opacity=".32" stroke="' + col + '" stroke-opacity=".7" stroke-width="1"/>';
+    else out += '<rect x="' + (X1 - th / 2) + '" y="' + (y + g) + '" width="' + th + '" height="' + Math.max(0, Math.abs(by2 - ay) - 2 * g) + '" rx="2" fill="' + col + '" fill-opacity=".32" stroke="' + col + '" stroke-opacity=".7" stroke-width="1"/>';
+  }
+  // tacche alle estremità
+  var t = th / 2 + 5;
+  out += horiz ? '<line x1="' + X1 + '" y1="' + (Y1 - t) + '" x2="' + X1 + '" y2="' + (Y1 + t) + '" stroke="' + col + '" stroke-width="2"/><line x1="' + X2 + '" y1="' + (Y2 - t) + '" x2="' + X2 + '" y2="' + (Y2 + t) + '" stroke="' + col + '" stroke-width="2"/>'
+               : '<line x1="' + (X1 - t) + '" y1="' + Y1 + '" x2="' + (X1 + t) + '" y2="' + Y1 + '" stroke="' + col + '" stroke-width="2"/><line x1="' + (X2 - t) + '" y1="' + Y2 + '" x2="' + (X2 + t) + '" y2="' + Y2 + '" stroke="' + col + '" stroke-width="2"/>';
+  var mx = (X1 + X2) / 2, my = (Y1 + Y2) / 2, off = th / 2 + 13 * side;
+  out += horiz ? '<text x="' + mx + '" y="' + (my + (side > 0 ? off + 4 : off + 4)) + '" text-anchor="middle" class="cl" fill="' + col + '">' + val + '</text>'
+               : '<text x="' + (mx + off) + '" y="' + (my + 4) + '" text-anchor="' + (side > 0 ? 'start' : 'end') + '" class="cl" fill="' + col + '">' + val + '</text>';
+  return out;
+}
+
+function grid(){
+  var x0 = wx(0), x1 = wx(W), y0 = wy(H), y1 = wy(0), k = view.k, out = '';
+  var minor = k >= 14 ? 1 : 5, lab = [1, 2, 5, 10, 20, 50].find(function(s){ return s * k >= 34; }) || 100;
+  var gx = Math.ceil(x0 / minor) * minor, gy = Math.ceil(y0 / minor) * minor;
+  out += '<g stroke="#1d2a38" stroke-width="1">';
+  for (var x = gx; x <= x1; x += minor) out += '<line x1="' + sx(x) + '" y1="0" x2="' + sx(x) + '" y2="' + H + '"' + (x % (minor * 5) === 0 ? ' stroke="#2a3c4f"' : '') + '/>';
+  for (var y = gy; y <= y1; y += minor) out += '<line x1="0" y1="' + sy(y) + '" x2="' + W + '" y2="' + sy(y) + '"' + (y % (minor * 5) === 0 ? ' stroke="#2a3c4f"' : '') + '/>';
+  out += '</g>';
+  var ax = Math.max(8, Math.min(H - 8, sy(0))), ay = Math.max(8, Math.min(W - 8, sx(0)));
+  out += '<line x1="0" y1="' + sy(0) + '" x2="' + W + '" y2="' + sy(0) + '" stroke="#8ba0a0" stroke-width="1.6"/>';
+  out += '<line x1="' + sx(0) + '" y1="0" x2="' + sx(0) + '" y2="' + H + '" stroke="#8ba0a0" stroke-width="1.6"/>';
+  out += '<g class="ax">';
+  for (var x2 = Math.ceil(x0 / lab) * lab; x2 <= x1; x2 += lab) if (x2) out += '<text x="' + sx(x2) + '" y="' + (ax > H - 22 ? ax - 6 : ax + 15) + '" text-anchor="middle">' + sg(x2) + '</text>';
+  for (var y2 = Math.ceil(y0 / lab) * lab; y2 <= y1; y2 += lab) if (y2) out += '<text x="' + (ay < 30 ? ay + 6 : ay - 6) + '" y="' + (sy(y2) + 4) + '" text-anchor="' + (ay < 30 ? 'start' : 'end') + '">' + sg(y2) + '</text>';
+  out += '<text x="' + (W - 10) + '" y="' + (ax > H - 22 ? ax - 8 : ax - 8) + '" text-anchor="end" class="axn">x</text><text x="' + (ay + 8) + '" y="16" class="axn">y</text>';
+  out += '</g>';
+  return out;
+}
+
+function draw(){
+  var G = layout(), out = '<style>.ax text{font:500 11px "Roboto Mono",monospace;fill:#6f8584}.axn{font:700 13px "Roboto Mono",monospace;fill:#8ba0a0}.cl{font:700 13px "Roboto Mono",monospace;paint-order:stroke;stroke:#0b111b;stroke-width:3px}.vn{font:700 14px "Roboto Mono",monospace;paint-order:stroke;stroke:#0b111b;stroke-width:3.5px}</style>';
+  out += grid();
+  var BLUE = '#3d8bff', RED = '#ff4d5e', n = V.length, S = G.S, last = S[n];
+  // componenti
+  G.L.forEach(function(l, i){
+    var hx = l.tx + l.vx, nX = Math.abs(l.fin.x), nY = Math.abs(l.fin.y);
+    var yX = lerp(l.ty, S[0] ? S[0].y : 0, G.bx), xY = lerp(hx, last ? last.x : 0, G.by);
+    var alt = op && G.bx > .5 ? (i % 2 ? 2 : 1) : 1;
+    out += strip(l.tx, yX, hx, yX, nX, BLUE, sg(l.fin.x), (l.vy >= 0 ? 1 : -1) * alt, true);
+    var alt2 = op && G.by > .5 ? (i % 2 ? 2.6 : 1) : 1;
+    out += strip(xY, l.ty, xY, l.ty + l.vy, nY, RED, sg(l.fin.y), (l.vx >= 0 ? 1 : -1) * alt2, false);
+  });
+  // vettori
+  G.L.forEach(function(l, i){
+    var col = V[i].col;
+    out += arrow(l.tx, l.ty, l.tx + l.vx, l.ty + l.vy, col, 3.2);
+    var mx = sx(l.tx + l.vx / 2), my = sy(l.ty + l.vy / 2), len = Math.hypot(l.vx, l.vy) || 1;
+    var ox = -l.vy / len * 16, oy = -l.vx / len * 16;
+    out += '<text class="vn" x="' + (mx + ox) + '" y="' + (my + oy + 5) + '" text-anchor="middle" fill="' + col + '">' + (l.flipped ? '−' : '') + nm(i) + '</text>';
+  });
+  // risultante
+  if (op && G.rs > 0 && n){
+    var ex = lerp(S[0].x, last.x, G.rs), ey = lerp(S[0].y, last.y, G.rs);
+    out += '<g style="filter:drop-shadow(0 0 4px rgba(255,255,255,.6))">' + arrow(S[0].x, S[0].y, ex, ey, '#ffffff', 4.2) + '</g>';
+    if (G.rs >= 1){
+      var mx2 = sx((S[0].x + last.x) / 2), my2 = sy((S[0].y + last.y) / 2), dl = Math.hypot(last.x - S[0].x, last.y - S[0].y) || 1;
+      out += '<text class="vn" x="' + (mx2 + (last.y - S[0].y) / dl * 18) + '" y="' + (my2 + (last.x - S[0].x) / dl * 18 + 5) + '" text-anchor="middle" fill="#fff">' + (op === 'diff' ? 'D' : 'R') + '</text>';
+    }
+  }
+  // anteprima del disegno
+  var a = drawing ? drawing.a : pending, b = drawing ? drawing.b : null;
+  if (a){
+    out += '<circle cx="' + sx(a.x) + '" cy="' + sy(a.y) + '" r="6" fill="none" stroke="#fff" stroke-width="2"/>';
+    if (b && (b.x !== a.x || b.y !== a.y)) out += '<g opacity=".75">' + arrow(a.x, a.y, b.x, b.y, COLS[V.length % COLS.length], 3) + '</g>';
+  }
+  if (hover && mode === 'draw') out += '<circle cx="' + sx(hover.x) + '" cy="' + sy(hover.y) + '" r="4" fill="#fff" opacity=".8"/>';
+  svg.innerHTML = out;
+  el('res').classList.toggle('on', !!op && G.rs >= 1);
+}
+
+/* ---------- schede sotto il piano ---------- */
+function cards(){
+  el('cards').innerHTML = V.length ? V.map(function(v, i){
+    return '<div class="vc" style="--vc:' + v.col + '"><button type="button" class="del" data-i="' + i + '" aria-label="Elimina ' + nm(i) + '">×</button>' +
+      '<div class="nm">' + nm(i) + ' = (<span class="x">' + sg(v.dx) + '</span> ; <span class="y">' + sg(v.dy) + '</span>)</div>' +
+      '<div>componente x: <span class="x">' + sg(v.dx) + '</span> · componente y: <span class="y">' + sg(v.dy) + '</span></div>' +
+      '<div class="mod">|' + nm(i) + '| = ' + modText(v.dx, v.dy) + '</div></div>';
+  }).join('') : '<div class="empty">Nessun vettore: trascina da un nodo all\'altro sul piano per disegnarne uno.</div>';
+  var two = V.length >= 2;
+  el('bSum').disabled = el('bDiff').disabled = !two;
+  el('bSep').hidden = !op;
+  el('bClear').disabled = !V.length;
+}
+function result(){
+  if (!op){ el('res').innerHTML = ''; return; }
+  var d = op === 'diff', L = d ? 'D' : 'R', joiner = d ? ' − ' : ' + ';
+  var rx = 0, ry = 0;
+  V.forEach(function(v, i){ var s = d && i > 0 ? -1 : 1; rx += s * v.dx; ry += s * v.dy; });
+  var ex = V.map(function(v, i){ return i ? par(v.dx) : sg(v.dx); }).join(joiner);
+  var ey = V.map(function(v, i){ return i ? par(v.dy) : sg(v.dy); }).join(joiner);
+  el('res').innerHTML = '<div class="t">' + (d ? 'Differenza' : 'Somma') + ': ' + L + ' = ' + V.map(function(v, i){ return nm(i); }).join(joiner) + '</div>' +
+    '<div class="x">' + L + 'ₓ = ' + ex + ' = ' + sg(rx) + '</div><div class="y">' + L + '<sub>y</sub> = ' + ey + ' = ' + sg(ry) + '</div>' +
+    '<div class="big">|' + L + '| = ' + modText(rx, ry) + '</div>';
+}
+function refresh(){ cards(); result(); draw(); }
+
+/* ---------- somma e differenza ---------- */
+function stop(){ if (playing){ cancelAnimationFrame(playing); playing = null; } }
+function run(o){
+  stop(); op = o; T = 0; dir = 1; fit(); refresh();
+  var t0 = performance.now(), end = P().end;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ T = end; draw(); return; }
+  (function step(now){ T = Math.min(end, (now - t0) / 1000); draw(); if (T < end) playing = requestAnimationFrame(step); else playing = null; })(t0);
+}
+function separate(instant){
+  stop();
+  if (!op) return;
+  if (instant){ op = null; T = 0; refresh(); return; }
+  var t0 = performance.now(), T0 = T;
+  (function step(now){ T = Math.max(0, T0 - (now - t0) / 1000 * 2.2); draw();
+    if (T > 0) playing = requestAnimationFrame(step); else { playing = null; op = null; refresh(); } })(t0);
+}
+
+/* ---------- interazione ---------- */
+var ptrs = new Map(), pinch = null, panning = null;
+function local(e){ var r = svg.getBoundingClientRect(); return { x:(e.clientX - r.left) * W / r.width, y:(e.clientY - r.top) * H / r.height }; }
+function node(p){ return { x:Math.round(wx(p.x)), y:Math.round(wy(p.y)) }; }
+function addVec(a, b){
+  if (a.x === b.x && a.y === b.y) return;
+  if (op) separate(true);
+  if (V.length >= MAXV){ hint('Al massimo ' + MAXV + ' vettori: cancellane uno per disegnarne un altro'); return; }
+  V.push({ x0:a.x, y0:a.y, dx:b.x - a.x, dy:b.y - a.y, col:COLS[V.length % COLS.length] });
+  refresh();
+}
+svg.addEventListener('pointerdown', function(e){
+  svg.setPointerCapture(e.pointerId);
+  var p = local(e); ptrs.set(e.pointerId, p);
+  if (ptrs.size === 2){                                // due dita: zoom e spostamento
+    drawing = null; panning = null;
+    var q = Array.from(ptrs.values());
+    pinch = { d:Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y), k:view.k, wx:wx((q[0].x + q[1].x) / 2), wy:wy((q[0].y + q[1].y) / 2) };
+    draw(); return;
+  }
+  if (mode === 'pan' || e.button === 1 || e.button === 2){ panning = { x:p.x, y:p.y, cx:view.cx, cy:view.cy }; svg.classList.add('dragging'); return; }
+  var n0 = node(p);
+  drawing = { a:pending || n0, b:n0, s:n0, fromPending:!!pending };
+  draw();
+});
+svg.addEventListener('pointermove', function(e){
+  var p = local(e);
+  hover = node(p); el('readout').textContent = '(' + sg(hover.x) + ', ' + sg(hover.y) + ')';
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, p);
+  if (pinch && ptrs.size === 2){
+    var q = Array.from(ptrs.values()), d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y), m = { x:(q[0].x + q[1].x) / 2, y:(q[0].y + q[1].y) / 2 };
+    view.k = Math.max(8, Math.min(140, pinch.k * d / pinch.d));
+    view.cx = pinch.wx - (m.x - W / 2) / view.k; view.cy = pinch.wy + (m.y - H / 2) / view.k;
+    draw(); return;
+  }
+  if (panning){ view.cx = panning.cx - (p.x - panning.x) / view.k; view.cy = panning.cy + (p.y - panning.y) / view.k; draw(); return; }
+  if (drawing){ drawing.b = hover; }
+  draw();
+});
+function up(e){
+  var had = ptrs.delete(e.pointerId);
+  if (pinch){ if (ptrs.size < 2) pinch = null; return; }
+  if (panning){ panning = null; svg.classList.remove('dragging'); return; }
+  if (!drawing || !had) return;
+  var p = local(e), b = node(p), a = drawing.a;
+  if (drawing.fromPending){ pending = null; addVec(a, b); }
+  else if (b.x === a.x && b.y === a.y){ pending = a; hint('Ora tocca il nodo dove finisce il vettore'); }
+  else { pending = null; addVec(a, b); }
+  drawing = null; draw();
+}
+svg.addEventListener('pointerup', up);
+svg.addEventListener('pointercancel', function(e){ ptrs.delete(e.pointerId); drawing = null; pinch = null; panning = null; draw(); });
+svg.addEventListener('pointerleave', function(){ hover = null; if (!drawing) draw(); });
+svg.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+svg.addEventListener('wheel', function(e){
+  e.preventDefault();
+  var p = local(e), X = wx(p.x), Y = wy(p.y);
+  view.k = Math.max(8, Math.min(140, view.k * Math.exp(-e.deltaY * .0015)));
+  view.cx = X - (p.x - W / 2) / view.k; view.cy = Y + (p.y - H / 2) / view.k; draw();
+}, { passive:false });
+function zoomBy(f){ view.k = Math.max(8, Math.min(140, view.k * f)); draw(); }
+el('zin').onclick = function(){ zoomBy(1.3); };
+el('zout').onclick = function(){ zoomBy(1 / 1.3); };
+el('zfit').onclick = fit;
+function fit(){
+  var xs = [0], ys = [0], G = layout();
+  V.forEach(function(v){ xs.push(v.x0, v.x0 + v.dx); ys.push(v.y0, v.y0 + v.dy); });
+  if (op) G.S.forEach(function(s){ xs.push(s.x); ys.push(s.y); });
+  var a = Math.min.apply(0, xs), b = Math.max.apply(0, xs), c = Math.min.apply(0, ys), d = Math.max.apply(0, ys);
+  view.cx = (a + b) / 2; view.cy = (c + d) / 2;
+  view.k = Math.max(8, Math.min(70, Math.min(W / (b - a + 4), H / (d - c + 4))));
+  draw();
+}
+function setMode(m){ mode = m; pending = null; el('mDraw').classList.toggle('on', m === 'draw'); el('mPan').classList.toggle('on', m === 'pan'); svg.classList.toggle('pan', m === 'pan'); draw(); }
+el('mDraw').onclick = function(){ setMode('draw'); };
+el('mPan').onclick = function(){ setMode('pan'); };
+el('bSum').onclick = function(){ run('sum'); };
+el('bDiff').onclick = function(){ run('diff'); };
+el('bSep').onclick = function(){ separate(false); };
+el('bClear').onclick = function(){ separate(true); V = []; pending = null; refresh(); };
+el('cards').addEventListener('click', function(e){
+  var b = e.target.closest('.del'); if (!b) return;
+  separate(true); V.splice(+b.dataset.i, 1); V.forEach(function(v, i){ v.col = COLS[i % COLS.length]; }); refresh();
+});
+var hT = null;
+function hint(t){ var h = el('hint'); h.textContent = t; h.style.opacity = 1; clearTimeout(hT); hT = setTimeout(function(){ h.style.opacity = 0; }, 2600); }
+function size(){ var r = svg.getBoundingClientRect(); W = Math.max(200, r.width); H = Math.max(150, r.height); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); draw(); }
+window.addEventListener('resize', size);
+
+// si parte con tre vettori d'esempio
+V.push({ x0:-6, y0:-3, dx:4, dy:3, col:COLS[0] }, { x0:1, y0:-2, dx:3, dy:-1, col:COLS[1] }, { x0:2, y0:2, dx:-2, dy:4, col:COLS[2] });
+size(); refresh(); hint('Trascina da un nodo all\'altro per disegnare un vettore');
+})();
+</script>
+</body>
+</html>
