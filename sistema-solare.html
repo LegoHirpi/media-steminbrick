@@ -287,13 +287,14 @@
   </section>
 
   <!-- =================== 9. LE STAGIONI =================== -->
-  <section class="slide" data-steps="3" data-lesson="4">
+  <section class="slide" data-steps="4" data-lesson="4">
     <h2 class="abs in-l" style="left:50px;top:40px">Perché ci sono le stagioni?<span class="bar"></span></h2>
-    <svg class="abs in-up" style="left:20px;top:120px" width="760" height="520" viewBox="0 0 760 520" id="seasonArt" role="img" aria-label="La Terra in quattro punti dell'orbita con l'asse sempre inclinato nella stessa direzione"></svg>
-    <div class="abs" style="left:800px;top:130px;width:440px">
-      <p class="f" data-f="1">L’asse della Terra è <b class="orange">inclinato di 23,5°</b> e punta sempre nella stessa direzione, verso la Stella Polare.</p>
-      <p class="f" data-f="2" style="margin-top:14px">A giugno l’emisfero nord è rivolto verso il Sole: i raggi arrivano <b>più dritti</b> e le giornate sono <b>più lunghe</b>. È estate. A dicembre succede il contrario.</p>
-      <div class="f say" data-f="3" style="position:relative;margin-top:24px">Non dipende dalla distanza: la Terra è più vicina al Sole a <b>gennaio</b>, in pieno inverno!</div>
+    <svg class="abs in-up" style="left:20px;top:115px" width="780" height="540" viewBox="0 0 760 525" id="seasonArt" role="img" aria-label="In alto la Terra in quattro punti dell'orbita, con l'asse sempre inclinato nella stessa direzione. In basso, ingrandita: a giugno il polo nord è rivolto verso il Sole e resta sempre illuminato; a dicembre è rivolto dall'altra parte e resta al buio. Un segnaposto indica noi, nell'emisfero nord."></svg>
+    <div class="abs" style="left:815px;top:125px;width:425px;font-size:20px">
+      <p class="f" data-f="1" style="font-size:20px">L’asse terrestre è <b class="orange">inclinato di 23,5°</b> e punta <b>sempre nella stessa direzione</b>, verso la Stella Polare.</p>
+      <p class="f" data-f="2" style="margin-top:10px;font-size:20px">A <b class="yel">giugno</b> il nostro emisfero (nord) è rivolto <b>verso</b> il Sole: raggi più dritti, giornate lunghe → <b>estate</b>. A <b class="blue">dicembre</b> è rivolto <b>all’indietro</b>: raggi obliqui, giornate corte → <b>inverno</b>.</p>
+      <p class="f" data-f="3" style="margin-top:10px;font-size:20px">Ai <b>poli</b>: 6 mesi rivolti al Sole, <b>sempre luce</b>; 6 mesi rivolti all’indietro, <b>sempre buio</b>.</p>
+      <div class="f say" data-f="4" style="position:relative;margin-top:14px;font-size:17px">Non dipende dalla distanza: la Terra è più vicina al Sole a <b>gennaio</b>, in pieno inverno!</div>
     </div>
   </section>
 
@@ -730,19 +731,61 @@ function plate(x, y, w){
   })(0);
 })();
 
-/* 9. le stagioni: asse sempre parallelo */
+/* 9. le stagioni: asse sempre parallelo + ingrandimento di giugno e dicembre */
 (function(){
-  const cx = 380, cy = 260, A = 300, B = 150;
-  let g = `<ellipse cx="${cx}" cy="${cy}" rx="${A}" ry="${B}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>` + sun(cx, cy, 50, true);
-  const pos = [[cx + A, cy, '21 giugno', 'estate al nord'], [cx, cy + B, '23 settembre', 'autunno'], [cx - A, cy, '21 dicembre', 'inverno al nord'], [cx, cy - B, '21 marzo', 'primavera']];
-  pos.forEach(([x, y, d, s], k) => {
+  const T = RAD(23.5), sT = Math.sin(T), cT = Math.cos(T);
+  // in alto: l'orbita vista di sbieco
+  const cx = 380, cy = 100, A = 290, B = 52;
+  let g = `<ellipse cx="${cx}" cy="${cy}" rx="${A}" ry="${B}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>` + sun(cx, cy, 26, false);
+  [[cx + A, cy, '21 giugno'], [cx, cy + B, '23 settembre'], [cx - A, cy, '21 dicembre'], [cx, cy - B, '21 marzo']].forEach(([x, y, d]) => {
     const toSun = Math.atan2(cy - y, cx - x) * 180 / Math.PI;
-    g += `<g class="f" data-f="${k === 0 || k === 2 ? 2 : 1}"><circle cx="${x}" cy="${y}" r="34" fill="#3f8fe8"/><path d="M${x},${y - 34} A34,34 0 0,0 ${x},${y + 34} Z" fill="#000" opacity=".55" transform="rotate(${R2(toSun)} ${x} ${y})"/>
-      <line x1="${R2(x + 50 * Math.sin(RAD(23.5)))}" y1="${R2(y + 50 * Math.cos(RAD(23.5)))}" x2="${R2(x - 50 * Math.sin(RAD(23.5)))}" y2="${R2(y - 50 * Math.cos(RAD(23.5)))}" stroke="#fff" stroke-width="3"/>
-      <circle cx="${R2(x - 50 * Math.sin(RAD(23.5)))}" cy="${R2(y - 50 * Math.cos(RAD(23.5)))}" r="5" fill="#f2c230"/>
-      <text x="${x}" y="${y + (y > cy ? 62 : y < cy ? -52 : 60)}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">${d}</text>
-      <text x="${x}" y="${y + (y > cy ? 80 : y < cy ? -70 : 78)}" text-anchor="middle" fill="#9fb9ae" font-size="13">${s}</text></g>`;
+    g += `<g class="f" data-f="1"><circle cx="${x}" cy="${y}" r="15" fill="#3f8fe8"/><path d="M${x},${y - 15} A15,15 0 0,0 ${x},${y + 15} Z" fill="#000" opacity=".55" transform="rotate(${R2(toSun)} ${x} ${y})"/>
+      <line x1="${R2(x + 24 * sT)}" y1="${R2(y + 24 * cT)}" x2="${R2(x - 24 * sT)}" y2="${R2(y - 24 * cT)}" stroke="#fff" stroke-width="2"/><circle cx="${R2(x - 24 * sT)}" cy="${R2(y - 24 * cT)}" r="3" fill="#f2c230"/>
+      <text x="${x + (x > cx ? 0 : x < cx ? 0 : 0)}" y="${y + (y > cy ? 36 : -28)}" text-anchor="middle" fill="#9fb9ae" font-size="13">${y === cy ? '' : d}</text>
+      ${y === cy ? `<text x="${x}" y="${y + 34}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">${d}</text>` : ''}</g>`;
   });
+  // in basso: ingrandimento. Sole al centro, dicembre a sinistra, giugno a destra (come nell'orbita)
+  const Y = 365, R = 86;
+  const P = (x, lat, side) => {           // punto sul bordo alla latitudine lat, dal lato side (-1 sinistra, +1 destra)
+    const u = [-sT, -cT], v = [cT, -sT], a = RAD(lat);
+    return [x + R * (Math.sin(a) * u[0] + side * Math.cos(a) * v[0]), Y + R * (Math.sin(a) * u[1] + side * Math.cos(a) * v[1])];
+  };
+  const earth = (x, sunDir, june) => {
+    const id = june ? 'cJ' : 'cD';
+    let e = `<clipPath id="${id}"><circle cx="${x}" cy="${Y}" r="${R}"/></clipPath><circle cx="${x}" cy="${Y}" r="${R}" fill="#3f8fe8"/>`;
+    // calotte polari (oltre i circoli polari)
+    [[66.5, 1], [-66.5, -1]].forEach(([lat]) => {
+      const [x1, y1] = P(x, lat, -1), [x2, y2] = P(x, lat, 1);
+      e += `<path d="M${R2(x1)},${R2(y1)} A${R},${R} 0 0,${lat > 0 ? 1 : 0} ${R2(x2)},${R2(y2)} Z" fill="#ffffff"/>`;
+    });
+    // lato della notte
+    e += `<rect x="${sunDir < 0 ? x : x - R}" y="${Y - R}" width="${R}" height="${2 * R}" fill="#000" opacity=".62" clip-path="url(#${id})"/>`;
+    // equatore e parallelo di casa nostra: tratto giallo = giorno, blu scuro = notte
+    [[0, .35], [45, 1]].forEach(([lat, op]) => {
+      const [x1, y1] = P(x, lat, -1), [x2, y2] = P(x, lat, 1), t = (x - x1) / (x2 - x1), xm = x, ym = y1 + t * (y2 - y1);
+      const dayL = sunDir < 0 ? [x1, y1] : [x2, y2], nightE = sunDir < 0 ? [x2, y2] : [x1, y1];
+      e += `<line x1="${R2(dayL[0])}" y1="${R2(dayL[1])}" x2="${xm}" y2="${R2(ym)}" stroke="#ffd27a" stroke-width="${lat ? 4 : 2}" opacity="${op}"/><line x1="${xm}" y1="${R2(ym)}" x2="${R2(nightE[0])}" y2="${R2(nightE[1])}" stroke="#2a3d66" stroke-width="${lat ? 4 : 2}" opacity="${op}"/>`;
+    });
+    // asse
+    e += `<line x1="${R2(x + (R + 26) * sT)}" y1="${R2(Y + (R + 26) * cT)}" x2="${R2(x - (R + 26) * sT)}" y2="${R2(Y - (R + 26) * cT)}" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/>
+      <circle cx="${R2(x - (R + 26) * sT)}" cy="${R2(Y - (R + 26) * cT)}" r="5" fill="#f2c230"/><text x="${R2(x - (R + 26) * sT) + 9}" y="${R2(Y - (R + 26) * cT) - 4}" fill="#f2c230" font-size="12">N</text>`;
+    // pin «noi» a mezzogiorno sul 45° parallelo
+    const [px, py] = P(x, 45, sunDir);
+    e += `<g class="bob"><path d="M${R2(px)},${R2(py)} l-9,-20 a11,11 0 1,1 18,0 Z" fill="#ff5a4e" stroke="#fff" stroke-width="1.5"/><circle cx="${R2(px)}" cy="${R2(py - 23)}" r="4" fill="#fff"/>
+      <text x="${R2(px + sunDir * 2)}" y="${R2(py - 40)}" text-anchor="middle" fill="#ff8a80" font-size="15" font-weight="700">noi</text></g>`;
+    // etichette
+    const [nx, ny] = P(x, 80, -sunDir);
+    e += `<text x="${x}" y="${Y + R + 50}" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">${june ? '21 giugno: estate al nord' : '21 dicembre: inverno al nord'}</text>
+      <text x="${x}" y="${Y + R + 70}" text-anchor="middle" fill="#9fb9ae" font-size="12">${june ? 'polo nord verso il Sole · giorni lunghi' : 'polo nord all’indietro · giorni corti'}</text>`;
+    e += `<g class="f" data-f="3"><text x="${june ? x - 20 : x + 20}" y="${Y - R - 60}" text-anchor="middle" fill="${june ? '#ffd27a' : '#8fb4ff'}" font-size="14" font-weight="700">${june ? '☀ polo nord: sempre luce' : '☾ polo nord: sempre buio'}</text>
+      <text x="${june ? x + 30 : x - 30}" y="${Y + R + 24}" text-anchor="middle" fill="${june ? '#8fb4ff' : '#ffd27a'}" font-size="12">${june ? 'polo sud: sempre buio' : 'polo sud: sempre luce'}</text></g>`;
+    return e;
+  };
+  g += `<g class="f" data-f="2">`;
+  for (let k = -2; k <= 2; k++) g += `<line x1="${cx - 60}" y1="${Y + k * 26}" x2="${cx - 140}" y2="${Y + k * 26}" stroke="#ffd27a" stroke-width="2" opacity=".5" marker-end="url(#arrS)"/><line x1="${cx + 60}" y1="${Y + k * 26}" x2="${cx + 140}" y2="${Y + k * 26}" stroke="#ffd27a" stroke-width="2" opacity=".5" marker-end="url(#arrS)"/>`;
+  g += `<defs><marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#ffd27a"/></marker></defs>`;
+  g += sun(cx, Y, 44, true) + earth(cx - 235, 1, false) + earth(cx + 235, -1, true);
+  g += `<line x1="20" y1="${cy + B + 42}" x2="740" y2="${cy + B + 42}" stroke="rgba(255,255,255,.15)" stroke-dasharray="4 6"/><text x="740" y="${cy + B + 38}" text-anchor="end" fill="#6f8a80" font-size="11">sotto: ingrandimento, non in scala</text></g>`;
   $id('seasonArt').innerHTML = g;
 })();
 
