@@ -233,13 +233,12 @@
   <g stroke="#1b1f3b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
     <line x1="86" y1="40" x2="86" y2="146" stroke="#8a5a2b" stroke-width="4"/>
     <circle cx="86" cy="36" r="6" fill="#4cc9f0"/>
-    <polygon points="26,112 74,112 82,146 18,146" fill="#1f4fd8"/>
-    <polygon points="30,76 70,76 76,114 24,114" fill="#1f4fd8"/>
+    <rect x="31" y="108" width="17" height="38" rx="7" fill="#1f4fd8"/><rect x="52" y="108" width="17" height="38" rx="7" fill="#1f4fd8"/>
+    <rect x="29" y="74" width="42" height="42" rx="11" fill="#1f4fd8"/>
     <path d="M30 80 q-12 14 -10 30" fill="none" stroke="#1f4fd8" stroke-width="9"/>
     <path d="M70 80 q10 6 14 -2" fill="none" stroke="#1f4fd8" stroke-width="9"/>
     <circle cx="20" cy="112" r="5" fill="#f5cd2f"/><circle cx="84" cy="76" r="5" fill="#f5cd2f"/>
-    <rect x="44" y="70" width="12" height="7" fill="#f5cd2f"/>
-    <rect x="33" y="42" width="34" height="30" rx="8" fill="#f5cd2f"/>
+    <rect x="33" y="42" width="34" height="34" rx="16" fill="#f5cd2f"/>
     <circle cx="43" cy="53" r="2.4" fill="#1b1f3b" stroke="none"/><circle cx="57" cy="53" r="2.4" fill="#1b1f3b" stroke="none"/>
     <path d="M39 48 q4 -3 8 0 M53 48 q4 -3 8 0" fill="none" stroke="#ffffff" stroke-width="2.5"/>
     <path d="M34 60 q16 6 32 0 q-2 22 -8 34 q-4 -6 -8 2 q-4 -8 -8 -2 q-6 -12 -8 -34z" fill="#ffffff"/>
@@ -334,13 +333,12 @@
   <g stroke="#1b1f3b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
     <line x1="86" y1="40" x2="86" y2="146" stroke="#8a5a2b" stroke-width="4"/>
     <circle cx="86" cy="36" r="6" fill="#4cc9f0"/>
-    <polygon points="26,112 74,112 82,146 18,146" fill="#1f4fd8"/>
-    <polygon points="30,76 70,76 76,114 24,114" fill="#1f4fd8"/>
+    <rect x="31" y="108" width="17" height="38" rx="7" fill="#1f4fd8"/><rect x="52" y="108" width="17" height="38" rx="7" fill="#1f4fd8"/>
+    <rect x="29" y="74" width="42" height="42" rx="11" fill="#1f4fd8"/>
     <path d="M30 80 q-12 14 -10 30" fill="none" stroke="#1f4fd8" stroke-width="9"/>
     <path d="M70 80 q10 6 14 -2" fill="none" stroke="#1f4fd8" stroke-width="9"/>
     <circle cx="20" cy="112" r="5" fill="#f5cd2f"/><circle cx="84" cy="76" r="5" fill="#f5cd2f"/>
-    <rect x="44" y="70" width="12" height="7" fill="#f5cd2f"/>
-    <rect x="33" y="42" width="34" height="30" rx="8" fill="#f5cd2f"/>
+    <rect x="33" y="42" width="34" height="34" rx="16" fill="#f5cd2f"/>
     <circle cx="43" cy="53" r="2.4" fill="#1b1f3b" stroke="none"/><circle cx="57" cy="53" r="2.4" fill="#1b1f3b" stroke="none"/>
     <path d="M39 48 q4 -3 8 0 M53 48 q4 -3 8 0" fill="none" stroke="#ffffff" stroke-width="2.5"/>
     <path d="M34 60 q16 6 32 0 q-2 22 -8 34 q-4 -6 -8 2 q-4 -8 -8 -2 q-6 -12 -8 -34z" fill="#ffffff"/>
@@ -1232,7 +1230,7 @@ setInterval(() => { const w = $('wizAv'); if (w) w.classList.toggle('talk', isSp
 let wiz3d = null, wizScale = 0;
 function wizSize(){ const desk = (typeof state.R === 'number' && state.R < 0.3) || (typeof state.s === 'number' && state.s < 0.2); return desk ? 0.13 : 0.42; }
 function buildWizard(){
-  // il Mago Algebrick come una minifig LEGO: misure in millimetri come quelle vere (circa 4 cm senza cappello), poi rimpicciolite
+  // il Mago Algebrick, omino stilizzato di STEM in brick (circa 4 cm senza cappello), poi rimpicciolito
   const g = new THREE.Group(), fig = new THREE.Group(); g.add(fig);
   fig.scale.setScalar(1 / 40);
   const P = (c, sh) => new THREE.MeshPhongMaterial({ color:c, shininess:sh || 70, specular:0x333333 });   // plastica lucida
@@ -1241,36 +1239,37 @@ function buildWizard(){
   const add = (geo, mat, x, y, z, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); (parent || fig).add(m); return m; };
   const lathe = (pts, seg) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg || 40);
 
-  // gambe con i piedi e le anche
-  [-3.95, 3.95].forEach(x => {
-    add(new THREE.BoxGeometry(7.5, 11.2, 7.2), bluScuro, x, 5.6, -0.6);
-    add(new THREE.BoxGeometry(7.5, 3, 8.6), bluScuro, x, 1.5, 0.1);
+  // gambe arrotondate, con il piede tondo
+  [-3.7, 3.7].forEach(x => {
+    add(new THREE.CylinderGeometry(3.3, 3.3, 12.5, 22), bluScuro, x, 8.6, -0.5);
+    add(new THREE.SphereGeometry(3.3, 22, 14), bluScuro, x, 2.4, -0.1).scale.set(1, 0.75, 1.3);
   });
-  add(new THREE.BoxGeometry(15.6, 3.2, 7.6), bluScuro, 0, 12.8, -0.5);
 
-  // busto a trapezio, più largo in basso, con la cintura dorata
-  const tg = new THREE.BoxGeometry(15.6, 12.8, 7.8), pa = tg.attributes.position;
-  for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0) pa.setX(i, pa.getX(i) * 12 / 15.6);
-  tg.computeVertexNormals();
-  add(tg, blu, 0, 20.8, -0.3);
-  add(new THREE.BoxGeometry(15.4, 1.4, 8.2), oro, 0, 16.4, -0.3);
+  // busto dritto con gli angoli morbidi e la cintura dorata
+  const rr = (w, h, r) => { const sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
+    sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r);
+    sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h); sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r);
+    sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y); return sh; };
+  const tg = new THREE.ExtrudeGeometry(rr(12.6, 12.6, 3.4), { depth:5, bevelEnabled:true, bevelThickness:1.4, bevelSize:1.4, bevelSegments:4, curveSegments:10 });
+  tg.translate(0, 0, -2.5);
+  add(tg, blu, 0, 21, -0.3);
+  add(new THREE.BoxGeometry(15.6, 1.4, 8.1), oro, 0, 16.6, -0.3);
 
-  // collo e testa cilindrica con i bordi arrotondati
-  add(new THREE.CylinderGeometry(3.3, 3.3, 1.8, 24), giallo, 0, 28.1, -0.3);
-  add(lathe([[0, 0], [3.9, 0], [4.6, 0.4], [4.9, 1.3], [4.9, 7.5], [4.6, 8.4], [3.9, 8.8], [0, 8.8]], 36), giallo, 0, 29, -0.3);
+  // testa tonda, senza collo e senza perno
+  add(lathe([[0, 0], [2.6, 0], [4.4, 0.9], [5.3, 2.8], [5.5, 4.5], [5.3, 6.3], [4.4, 8.1], [2.6, 9.1], [0, 9.3]], 36), giallo, 0, 28.2, -0.3);
   [-1.7, 1.7].forEach(x => {
-    add(new THREE.SphereGeometry(0.65, 12, 10), nero, x, 34.4, 4.45);                       // occhi
-    const s = add(new THREE.BoxGeometry(2.4, 0.55, 0.5), bianco, x, 35.7, 4.4);               // sopracciglia bianche
+    add(new THREE.SphereGeometry(0.65, 12, 10), nero, x, 34.4, 4.6);                        // occhi
+    const s = add(new THREE.BoxGeometry(2.4, 0.55, 0.5), bianco, x, 35.7, 4.25);              // sopracciglia bianche
     s.rotation.z = x < 0 ? 0.22 : -0.22;
   });
 
-  // barba lunga, come il pezzo della minifig
+  // barba lunga
   const bs = new THREE.Shape();
   bs.moveTo(-4.4, 32.6);
   bs.quadraticCurveTo(-5.6, 27, -3.6, 21.5); bs.quadraticCurveTo(-2, 17.5, 0, 15.8);
   bs.quadraticCurveTo(2, 17.5, 3.6, 21.5); bs.quadraticCurveTo(5.6, 27, 4.4, 32.6);
   bs.quadraticCurveTo(2.2, 31.2, 0, 32.4); bs.quadraticCurveTo(-2.2, 31.2, -4.4, 32.6);
-  add(new THREE.ExtrudeGeometry(bs, { depth:0.8, bevelEnabled:true, bevelThickness:0.5, bevelSize:0.5, bevelSegments:3, curveSegments:16 }), bianco, 0, 0, 4.3);
+  add(new THREE.ExtrudeGeometry(bs, { depth:0.8, bevelEnabled:true, bevelThickness:0.5, bevelSize:0.5, bevelSegments:3, curveSegments:16 }), bianco, 0, 0, 4.7);
 
   // cappello a punta con la tesa larga, la fascia d'oro e le stelle
   const hat = new THREE.Group(); hat.position.set(0, 37.4, -0.3); fig.add(hat);
@@ -1284,16 +1283,15 @@ function buildWizard(){
   const s1 = add(star(1.5), oro, 0, 5.2, 4.45, tip); s1.rotation.x = -0.3;
   const s2 = add(star(1.0), oro, 0.4, 10.4, 2.75, tip); s2.rotation.x = -0.35;
 
-  // braccia con le mani a pinza; la destra regge il bastone con la gemma
+  // braccia a tubo con le mani tonde; la destra regge il bastone con la gemma
   const arm = side => {
-    const a = new THREE.Group(); a.position.set(side * 6.4, 25.6, -0.3); fig.add(a);
+    const a = new THREE.Group(); a.position.set(side * 7.9, 25.6, -0.3); fig.add(a);
     add(new THREE.SphereGeometry(2.6, 20, 14), blu, 0, 0, 0, a);
     const up = add(new THREE.CylinderGeometry(2.3, 2.5, 8, 18), blu, side * 0.9, -4, 0, a); up.rotation.z = side * 0.18;
     const fore = new THREE.Group(); fore.position.set(side * 1.6, -7.6, 0); a.add(fore);
     const f = add(new THREE.CylinderGeometry(2.2, 2.3, 5, 18), blu, 0, -1, 2.25, fore); f.rotation.x = -1.16;
     add(new THREE.CylinderGeometry(1.4, 1.4, 1.6, 16), giallo, 0, -2.1, 5.0, fore).rotation.x = -1.16;
-    const h = add(new THREE.TorusGeometry(1.9, 1.05, 12, 24, Math.PI * 1.55), giallo, 0, -2.5, 6.6, fore);
-    h.rotation.set(Math.PI / 2, 0, side * 0.6);
+    add(new THREE.SphereGeometry(2.1, 18, 14), giallo, 0, -2.5, 6.6, fore);
     return { a, fore };
   };
   arm(-1);
