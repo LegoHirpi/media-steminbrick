@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le equazioni | STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Roboto+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint:#00e49a; --orange:#e8862a; --yellow:#f2c230; --red:#e2453c; --blue:#2fb5e8; --green:#53c24a;
+    --ink:#e9f2ee; --soft:#9fb9ae; --cyan:#4fd8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:transparent;font-family:"Roboto Mono",ui-monospace,monospace;color:var(--ink)}
+  /* ---------- palco 16:9 ---------- */
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;
+    background:#000;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #12271f, 0 20px 60px rgba(0,0,0,.6)}
+  #sky{position:absolute;inset:0}
+  .glow{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 20% 115%, rgba(0,228,154,.16), transparent 70%),
+               radial-gradient(ellipse 55% 50% at 90% 110%, rgba(120,70,200,.22), transparent 70%)}
+
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease, visibility 0s linear .9s}
+  .slide.active{opacity:1;visibility:visible;transition:opacity .9s ease, visibility 0s}
+  .slide .in-r{transform:translateX(120px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .25s, opacity 1s ease .25s}
+  .slide .in-l{transform:translateX(-120px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .25s, opacity 1s ease .25s}
+  .slide .in-up{transform:translateY(40px);opacity:0;transition:transform 1s cubic-bezier(.2,.8,.2,1) .15s, opacity .9s ease .15s}
+  .slide.active .in-r,.slide.active .in-l,.slide.active .in-up{transform:none;opacity:1}
+
+  .abs{position:absolute}
+  h1,h2{font-weight:700;letter-spacing:-.5px;line-height:1.12;color:#fff}
+  h1{font-size:58px}
+  h2{font-size:50px}
+  h2 .bar{display:block;width:90px;height:6px;background:var(--orange);border-radius:3px;margin-top:14px}
+  p{font-size:22px;line-height:1.5;color:var(--ink)}
+  .small{font-size:18px}
+  .center{text-align:center}
+  .mint{color:var(--mint)} .orange{color:var(--orange)} .yel{color:var(--yellow)}
+  .hl{background:#fff;color:#000;padding:0 8px;border-radius:4px;font-weight:700}
+
+  /* comparse a clic */
+  .f{opacity:0;transform:translateY(16px);transition:opacity .6s ease, transform .6s ease}
+  .f.on{opacity:1;transform:none}
+  svg .f{transform:none}
+  path.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease-in-out}
+  .on path.draw, path.draw.on, .slide.active path.draw.auto{stroke-dashoffset:0}
+  .dot{opacity:0;transition:opacity .15s}
+  .on .dot{opacity:1}
+
+  /* logo mattoncino */
+  .brick{position:absolute;right:22px;bottom:18px;width:46px;height:46px;z-index:5}
+  .author{position:absolute;right:80px;bottom:28px;font-weight:700;font-size:16px;color:#fff}
+  .red{color:var(--red)} .cyan{color:var(--cyan)} .blue{color:var(--blue)} .soft{color:var(--soft)} .grn{color:var(--green)}
+  sub,sup{font-size:.68em;line-height:0;position:relative;vertical-align:baseline}
+  sub{bottom:-.28em} sup{top:-.5em}
+  .nw{white-space:nowrap}
+
+  /* ---------- animazioni dei disegni ---------- */
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}
+  .spin.r{animation-direction:reverse;animation-duration:44s}
+  .spin.s{animation-duration:60s}
+  /* orbite degli elettroni: ruotano attorno al centro dell'atomo (impostato in linea) */
+  .orb{transform-box:view-box;animation:spin 14s linear infinite}
+  .orb.o2{animation-duration:22s}.orb.o3{animation-duration:32s}
+  @keyframes legA{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.62)}}
+  @keyframes legB{0%,100%{transform:scaleY(.62)}50%{transform:scaleY(1)}}
+  .legA{transform-box:fill-box;transform-origin:50% 0;animation:legA .5s ease-in-out infinite}
+  .legB{transform-box:fill-box;transform-origin:50% 0;animation:legB .5s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .bob{animation:bob .25s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.35) rotate(25deg)}}
+  .twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite}
+  @keyframes pulseGlow{0%,100%{opacity:.75}50%{opacity:1}}
+  .pglow{animation:pulseGlow 3s ease-in-out infinite}
+  @keyframes bubble{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+  .bubble{animation:bubble 2.2s ease-in infinite}
+  @keyframes flicker{0%,100%{transform:scale(1,1)}25%{transform:scale(.92,1.08)}50%{transform:scale(1.06,.94)}75%{transform:scale(.96,1.05)}}
+  .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .35s ease-in-out infinite}
+  @keyframes steam{0%{transform:translateY(0) scale(.7);opacity:0}30%{opacity:.75}100%{transform:translateY(-60px) scale(1.25);opacity:0}}
+  .steam{transform-box:fill-box;transform-origin:center;animation:steam 2.6s ease-out infinite}
+  @keyframes drift{0%,100%{transform:translate(0,0)}25%{transform:translate(38px,-22px)}50%{transform:translate(64px,10px)}75%{transform:translate(22px,34px)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0)}25%{transform:translate(-34px,28px)}50%{transform:translate(-62px,-8px)}75%{transform:translate(-24px,-36px)}}
+  .drift{animation:drift 6s ease-in-out infinite}.drift.b{animation-name:drift2;animation-duration:7.4s}
+  @keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+  .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite}
+  @keyframes rays{0%,100%{opacity:.35}50%{opacity:1}}
+  .rays{animation:rays 1.6s ease-in-out infinite}
+  @keyframes snap{0%,12%{transform:translateY(-70px)}40%,78%{transform:translateY(0)}100%{transform:translateY(-70px)}}
+  .snap{animation:snap 4s cubic-bezier(.5,0,.3,1) infinite}
+  @keyframes trackmove{from{transform:translateY(0)}to{transform:translateY(50px)}}
+  .trackmove{animation:trackmove .45s linear infinite}
+  @keyframes wobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  .wobble{transform-box:fill-box;transform-origin:50% 0;animation:wobble 3s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){
+    .spin,.orb,.legA,.legB,.bob,.twinkle,.pglow,.bubble,.flame,.steam,.drift,.ring,.rays,.snap,.wobble,.trackmove{animation:none}
+  }
+  /* ---------- comandi: barra a mattoncini ---------- */
+  .controls{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;width:min(1180px,96vw);
+    background:rgba(10,14,18,.9);border:2px solid #1f3b31;border-radius:16px;padding:9px 16px;backdrop-filter:blur(4px);transition:opacity .4s}
+  .controls.hide{opacity:0}
+  .controls:hover{opacity:1}
+  .stud{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;
+    background:var(--mint);color:#04140e;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),0 4px 0 #00a26d}
+  .stud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .stud.sec{background:#26343b;color:var(--mint);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 4px 0 #111b20}
+  .stud:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
+  .stud:disabled{opacity:.35;cursor:default;filter:none}
+  /* mattoncini rettangolari con due bottoncini sopra */
+  .bricks{flex:1 1 auto;min-width:0;height:36px;display:flex;align-items:flex-end;justify-content:center;gap:5px;padding-bottom:4px}
+  .pb{position:relative;flex:1 1 0;min-width:9px;max-width:38px;height:19px;margin-top:6px;padding:0;
+    border:2px solid var(--c,#00e49a);border-radius:3px;background:#fff;cursor:pointer;transition:transform .16s ease}
+  .pb::before,.pb::after{content:"";position:absolute;top:-5px;width:20%;height:5px;
+    border:2px solid var(--c,#00e49a);border-bottom:0;border-radius:2px 2px 0 0;background:#fff}
+  .pb::before{left:12%}
+  .pb::after{right:12%}
+  .pb.done{background:var(--c,#00e49a)}
+  .pb.done::before,.pb.done::after{background:var(--c,#00e49a)}
+  .pb.now{transform:translateY(-6px);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+  .count{flex:none;min-width:4.2em;text-align:center;font:700 15px/1 "Roboto Mono",ui-monospace,monospace;color:#cfe;font-variant-numeric:tabular-nums}
+  @media (max-width:640px){ .stud{width:38px;height:38px} .stud svg{width:19px;height:19px} .count{min-width:3.4em;font-size:12px} .pb{min-width:6px} .bricks{gap:3px} }
+  /* ---------- componenti ---------- */
+  .tag{display:inline-block;background:var(--orange);color:#111;font-weight:700;font-size:16px;padding:3px 12px;border-radius:6px}
+  .tag.fis{background:var(--cyan)}
+  .chip{font-weight:700;font-size:20px;color:#111;background:var(--mint);border-radius:8px;padding:8px 14px;margin-bottom:14px;text-align:center}
+  .tbl{border-collapse:collapse;font-size:20px;border-radius:10px;overflow:hidden}
+  .tbl th{background:#2f5fb8;color:#fff;padding:8px 20px}
+  .tbl td{padding:7px 20px;text-align:center;border-top:1px solid #1d3a5f;color:#fff}
+  .tbl tr:nth-child(odd) td{background:rgba(47,95,184,.18)}
+  .tbl tr:nth-child(even) td{background:rgba(47,95,184,.32)}
+  .tbl td:first-child{text-align:left;color:#cfe}
+  .formula-box{display:inline-flex;align-items:center;gap:14px;font-size:30px;font-weight:700;color:#fff;
+    padding:14px 30px;border:3px solid var(--mint);border-radius:14px;background:rgba(0,228,154,.08)}
+  .formula-box.eq{display:inline-block;line-height:1.3}
+  .key{border-left:6px solid var(--orange);padding:6px 0 6px 18px}
+  .stag > *{opacity:0;transition:opacity .45s ease}
+  .stag.on > *{opacity:1}
+  svg text{font-family:"Roboto Mono",ui-monospace,monospace}
+
+  /* schede (stesso disegno del riepilogo delle formule) */
+  .card{background:rgba(255,255,255,.04);border:2px solid var(--cc);border-radius:16px;padding:20px 24px;box-shadow:0 7px 0 rgba(0,0,0,.35)}
+  .card-h{font-size:24px;font-weight:700;color:var(--cc);line-height:1.15}
+  .card-sub{font-size:16px;color:var(--soft);margin-top:4px}
+  .card p{font-size:18px;line-height:1.45}
+
+
+  /* ---------- fumetto del Mago Algebrick ---------- */
+  .bubble{position:absolute;background:#fff;color:#111;border-radius:18px;padding:12px 18px;font-size:18px;font-weight:700;line-height:1.4;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  .bubble::after{content:"";position:absolute;left:var(--tail,36px);bottom:-16px;border:16px solid transparent;border-top-color:#fff;border-bottom:0}
+  .bubble.r::after{left:auto;right:var(--tail,36px)}
+  .bubble b{color:#c25a00}
+  .note{font-size:15px;color:var(--soft)}
+  .big{font-size:26px}
+  ul.dots{list-style:none;padding:0}
+  ul.dots li{position:relative;padding-left:26px;font-size:21px;line-height:1.45;margin-bottom:8px}
+  ul.dots li::before{content:"";position:absolute;left:4px;top:.55em;width:11px;height:11px;border-radius:2px;background:var(--orange)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinR{to{transform:rotate(-360deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .spin{transform-box:view-box;animation:spin var(--d,20s) linear infinite}
+  .bob{animation:bob 3s ease-in-out infinite}
+  .pulse{animation:pulse 2.4s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){ .spin,.bob,.pulse{animation:none} }
+
+  /* ---------- equazioni ---------- */
+  .eqn{font-size:40px;font-weight:700;color:#fff;letter-spacing:1px;text-align:center}
+  .eqn .x{color:var(--orange)}
+  .eqn .op{color:var(--mint);font-size:.7em;margin-left:16px}
+  .steps .eqn{font-size:30px;margin-bottom:8px;text-align:left}
+  .card .eqn{font-size:30px}
+  .anat{position:relative;font-size:76px;font-weight:700;color:#fff;letter-spacing:4px}
+  .anat .x{color:var(--orange)}
+  .lbl{position:absolute;font-size:17px;font-weight:700;white-space:nowrap}
+  .lbl::before{content:"";position:absolute;left:50%;width:2px;background:currentColor}
+  .lbl.up{bottom:100%}.lbl.up::before{top:100%;height:var(--h,30px)}
+  .lbl.dn{top:100%}.lbl.dn::before{bottom:100%;height:var(--h,30px)}
+  .rule{border:3px solid var(--mint);border-radius:14px;background:rgba(0,228,154,.08);padding:14px 20px;font-size:20px;line-height:1.45}
+  .rule b{color:var(--mint)}
+
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+  <canvas id="sky" width="1280" height="720"></canvas>
+  <div class="glow"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="blurMap" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+      <radialGradient id="ballShade" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+      <linearGradient id="fadeL" x1="0" x2="1"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
+    </defs>
+  </svg>
+
+
+  <!-- =================== 1. COPERTINA =================== -->
+  <section class="slide" data-steps="0" data-lesson="1">
+    <h1 class="abs in-l" style="left:60px;top:70px;font-size:50px;width:720px">Le equazioni<br><span class="mint" style="font-size:34px">La bilancia del Mago Algebrick</span></h1>
+    <div class="abs in-r" style="left:820px;top:62px;width:420px">
+      <p class="small"><b class="orange">Uguaglianze ed equazioni</b><br>Identità, incognita, soluzione</p>
+      <p class="small" style="margin-top:16px"><b class="orange">I principi di equivalenza</b><br>Che cosa si può fare su una bilancia</p>
+      <p class="small" style="margin-top:16px"><b class="orange">Risolvere e verificare</b><br>Passo dopo passo, anche con x da tutte e due le parti</p>
+      <p class="small" style="margin-top:16px"><b class="orange">Dal problema all’equazione</b><br>Il metodo in cinque passi</p>
+    </div>
+    <svg class="abs" style="left:20px;top:300px" width="780" height="420" viewBox="0 0 780 420" id="coverArt" role="img" aria-label="Una bilancia in equilibrio: tre sacchetti misteriosi e due mattoncini da una parte, quattordici mattoncini dall'altra, con il Mago Algebrick accanto"></svg>
+    <div class="author">Andrea Gramazio</div>
+  </section>
+
+  <!-- =================== 2. UGUAGLIANZE =================== -->
+  <section class="slide" data-steps="3" data-lesson="1">
+    <h2 class="abs in-l" style="left:50px;top:40px">Uguaglianze, identità, equazioni<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:140px;width:1180px;display:flex;gap:22px">
+      <div class="card f" data-f="1" style="--cc:#9fb9ae;flex:1"><div class="card-h">Uguaglianze</div>
+        <p style="margin-top:10px;font-size:24px"><b>3 + 5 = 8</b> <span class="grn">vera</span><br><b>2 · 4 = 9</b> <span class="red">falsa</span></p>
+        <p>Due espressioni unite dal segno <b>=</b>. Con soli numeri, sono vere o false.</p></div>
+      <div class="card f" data-f="2" style="--cc:#2fb5e8;flex:1"><div class="card-h">Identità</div>
+        <p style="margin-top:10px;font-size:24px"><b><span class="orange">x</span> + 2 = 2 + <span class="orange">x</span></b></p>
+        <p>Un’uguaglianza con una lettera che è vera <b>per qualsiasi valore</b> della lettera.</p></div>
+      <div class="card f" data-f="3" style="--cc:#e8862a;flex:1"><div class="card-h">Equazione</div>
+        <p style="margin-top:10px;font-size:24px"><b><span class="orange">x</span> + 3 = 7</b></p>
+        <p>Un’uguaglianza con una lettera, l’<b>incognita</b>, che è vera <b>solo per alcuni valori</b>. Qui solo per <b class="orange">x = 4</b>: è la <b>soluzione</b>.</p></div>
+    </div>
+    <div class="abs f bubble" data-f="3" style="left:560px;top:520px;width:460px;--tail:340px">Un’equazione è un’uguaglianza con un <b>mistero</b> dentro. Risolverla vuol dire scoprirlo!</div>
+    <svg class="abs f" data-f="3" style="left:1050px;top:470px" width="200" height="240" viewBox="0 0 200 240" id="magoA" aria-hidden="true"></svg>
+  </section>
+
+  <!-- =================== 3. LA BILANCIA =================== -->
+  <section class="slide" data-steps="2" data-lesson="1">
+    <h2 class="abs in-l" style="left:50px;top:40px">L’equazione è una bilancia<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:140px;width:520px">
+      <p class="f" data-f="1">Un’equazione è come una <b class="mint">bilancia in equilibrio</b>: quello che c’è a sinistra del segno = pesa quanto quello che c’è a destra.</p>
+      <p class="f" data-f="1" style="margin-top:14px">Il sacchetto è l’incognita <b class="orange">x</b>: non sappiamo quanti mattoncini contiene.</p>
+      <div class="f eqn" data-f="2" style="margin-top:30px;text-align:left"><span class="x">x</span> + 3 = 7 &nbsp;→&nbsp; <span class="x">x</span> = 4</div>
+      <p class="f small soft" data-f="2" style="margin-top:8px">Nel sacchetto ci sono 4 mattoncini: 4 + 3 = 7.</p>
+    </div>
+    <svg class="abs in-r bal" style="left:590px;top:130px" width="660" height="466" viewBox="0 0 680 480" data-states='[["x111","1111111"],["x111","1111111"],["o111","1111111"]]' role="img" aria-label="Bilancia: un sacchetto e tre mattoncini a sinistra, sette mattoncini a destra"></svg>
+  </section>
+
+  <!-- =================== 4. LE PAROLE =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Le parole delle equazioni<span class="bar"></span></h2>
+    <div class="abs" style="left:0;top:250px;width:1280px;display:flex;justify-content:center">
+      <div class="anat">
+        <span style="position:relative">2<span class="lbl up f mint" data-f="1" style="left:-40px;--h:34px">coefficiente</span></span><span class="x" style="position:relative">x<span class="lbl dn f orange" data-f="1" style="left:-30px;--h:34px">incognita</span></span> + <span style="position:relative">3<span class="lbl up f" data-f="1" style="left:-50px;color:#4fd8ff;--h:34px">termine noto</span></span>
+        = <span style="position:relative">11<span class="lbl dn f" data-f="1" style="left:-40px;color:#4fd8ff;--h:34px">termine noto</span></span>
+      </div>
+    </div>
+    <div class="abs f" data-f="2" style="left:290px;top:420px;width:300px;text-align:center;border-top:4px solid #b48cff;padding-top:8px;color:#b48cff;font-weight:700;font-size:20px">primo membro</div>
+    <div class="abs f" data-f="2" style="left:740px;top:420px;width:180px;text-align:center;border-top:4px solid #f2c230;padding-top:8px;color:#f2c230;font-weight:700;font-size:20px">secondo membro</div>
+    <div class="abs f" data-f="3" style="left:50px;top:520px;width:1180px;display:flex;gap:20px">
+      <div class="card" style="--cc:#00e49a;flex:1;padding:12px 18px"><p><b>Soluzione</b>: il valore dell’incognita che rende vera l’uguaglianza. Qui x = 4.</p></div>
+      <div class="card" style="--cc:#e8862a;flex:1;padding:12px 18px"><p><b>Verifica</b>: si sostituisce la soluzione e si controlla: 2 · 4 + 3 = 11 ✓</p></div>
+    </div>
+  </section>
+
+  <!-- =================== 5. PRIMO PRINCIPIO =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Primo principio: togliere o aggiungere<span class="bar"></span></h2>
+    <svg class="abs in-l bal" style="left:20px;top:120px" width="680" height="480" viewBox="0 0 680 480" data-states='[["x111","1111111"],["x111","1111111"],["x---","1111---"],["x","1111"]]' role="img" aria-label="Bilancia: si tolgono tre mattoncini da entrambi i piatti e resta un sacchetto contro quattro mattoncini"></svg>
+    <div class="abs steps" style="left:700px;top:150px;width:530px">
+      <div class="eqn f" data-f="1"><span class="x">x</span> + 3 = 7</div>
+      <div class="eqn f" data-f="2"><span class="x">x</span> + 3 <span class="red">− 3</span> = 7 <span class="red">− 3</span></div>
+      <div class="eqn f" data-f="3"><span class="x">x</span> = 4</div>
+      <div class="rule f" data-f="1" style="margin-top:20px"><b>Primo principio di equivalenza</b>: se aggiungo o tolgo <b>lo stesso numero</b> a entrambi i membri, la bilancia resta in equilibrio e la soluzione non cambia.</div>
+      <p class="f small" data-f="3" style="margin-top:14px">In pratica un termine può <b class="mint">passare dall’altra parte</b> dell’uguale <b class="mint">cambiando segno</b>: x + 3 = 7 diventa x = 7 − 3.</p>
+    </div>
+  </section>
+
+  <!-- =================== 6. SECONDO PRINCIPIO =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Secondo principio: dividere in parti<span class="bar"></span></h2>
+    <svg class="abs in-l bal" style="left:20px;top:120px" width="680" height="480" viewBox="0 0 680 480" data-states='[["xxx","111111111111"],["xxx","111111111111"],["x|x|x","1111|1111|1111"],["x","1111"]]' role="img" aria-label="Bilancia: tre sacchetti pesano come dodici mattoncini; divisi in tre gruppi uguali, un sacchetto pesa quattro mattoncini"></svg>
+    <div class="abs steps" style="left:700px;top:150px;width:530px">
+      <div class="eqn f" data-f="1">3<span class="x">x</span> = 12</div>
+      <div class="eqn f" data-f="2">3<span class="x">x</span> <span class="red">: 3</span> = 12 <span class="red">: 3</span></div>
+      <div class="eqn f" data-f="3"><span class="x">x</span> = 4</div>
+      <div class="rule f" data-f="1" style="margin-top:20px"><b>Secondo principio di equivalenza</b>: se moltiplico o divido entrambi i membri per <b>lo stesso numero diverso da zero</b>, la soluzione non cambia.</div>
+      <p class="f small" data-f="3" style="margin-top:14px">Tre sacchetti pesano 12: dividendo tutto in tre gruppi uguali, <b class="orange">un sacchetto pesa 4</b>.</p>
+    </div>
+  </section>
+
+  <!-- =================== 7. INSIEME =================== -->
+  <section class="slide" data-steps="4" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Usiamoli insieme<span class="bar"></span></h2>
+    <svg class="abs in-l bal" style="left:20px;top:120px" width="680" height="480" viewBox="0 0 680 480" data-states='[["xx111","11111111111"],["xx111","11111111111"],["xx---","11111111---"],["x|x","1111|1111"],["x","1111"]]' role="img" aria-label="Bilancia: due sacchetti e tre mattoncini contro undici mattoncini"></svg>
+    <div class="abs steps" style="left:700px;top:150px;width:530px">
+      <div class="eqn f" data-f="1">2<span class="x">x</span> + 3 = 11</div>
+      <div class="eqn f" data-f="2">2<span class="x">x</span> = 11 − 3 = 8 <span class="op">1° principio</span></div>
+      <div class="eqn f" data-f="3"><span class="x">x</span> = 8 : 2 <span class="op">2° principio</span></div>
+      <div class="eqn f" data-f="4"><span class="x">x</span> = 4</div>
+      <div class="rule f" data-f="4" style="margin-top:18px"><b>Verifica</b>: 2 · 4 + 3 = 8 + 3 = 11 ✓<br>Prima si «liberano» i sacchetti dai mattoncini sciolti, poi si divide.</div>
+    </div>
+  </section>
+
+  <!-- =================== 8. X DA TUTTE E DUE LE PARTI =================== -->
+  <section class="slide" data-steps="5" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Sacchetti su entrambi i piatti<span class="bar"></span></h2>
+    <svg class="abs in-l bal" style="left:20px;top:120px" width="680" height="480" viewBox="0 0 680 480" data-states='[["xxx11","x1111111111"],["xxx11","x1111111111"],["Xxx11","X1111111111"],["xx--","11111111--"],["x|x","1111|1111"],["x","1111"]]' role="img" aria-label="Bilancia: tre sacchetti e due mattoncini contro un sacchetto e dieci mattoncini"></svg>
+    <div class="abs steps" style="left:700px;top:150px;width:530px">
+      <div class="eqn f" data-f="1">3<span class="x">x</span> + 2 = <span class="x">x</span> + 10</div>
+      <div class="eqn f" data-f="2">2<span class="x">x</span> + 2 = 10 <span class="op">tolgo x</span></div>
+      <div class="eqn f" data-f="3">2<span class="x">x</span> = 8 <span class="op">tolgo 2</span></div>
+      <div class="eqn f" data-f="5"><span class="x">x</span> = 4 <span class="op">divido per 2</span></div>
+      <p class="f" data-f="2" style="margin-top:18px">Si possono togliere anche <b class="orange">sacchetti</b>, purché da tutte e due le parti! Regola pratica: le <b>x a sinistra</b>, i <b>numeri a destra</b>.</p>
+      <p class="f small soft" data-f="5" style="margin-top:10px">Verifica: 3 · 4 + 2 = 14 e 4 + 10 = 14 ✓</p>
+    </div>
+  </section>
+
+  <!-- =================== 9. OLTRE LA BILANCIA =================== -->
+  <section class="slide" data-steps="3" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Quando la bilancia non basta<span class="bar"></span></h2>
+    <p class="abs f" data-f="1" style="left:50px;top:130px;width:1180px">Con numeri negativi, frazioni e parentesi la bilancia è difficile da disegnare, ma <b class="mint">i principi restano gli stessi</b>.</p>
+    <div class="abs" style="left:50px;top:220px;width:1180px;display:flex;gap:22px">
+      <div class="card f" data-f="1" style="--cc:#e2453c;flex:1"><div class="card-h">Con il meno</div>
+        <p style="font-size:24px;margin-top:10px"><b><span class="orange">x</span> − 5 = 3</b><br><b><span class="orange">x</span> = 3 + 5</b><br><b><span class="orange">x</span> = 8</b></p><p class="soft">aggiungo 5 a entrambi i membri</p></div>
+      <div class="card f" data-f="2" style="--cc:#2fb5e8;flex:1"><div class="card-h">Con una frazione</div>
+        <p style="font-size:24px;margin-top:10px"><b><span class="orange">x</span> : 3 = 4</b><br><b><span class="orange">x</span> = 4 · 3</b><br><b><span class="orange">x</span> = 12</b></p><p class="soft">moltiplico per 3 entrambi i membri</p></div>
+      <div class="card f" data-f="3" style="--cc:#f2c230;flex:1"><div class="card-h">Con le parentesi</div>
+        <p style="font-size:24px;margin-top:10px"><b>2(<span class="orange">x</span> + 1) = 10</b><br><b>2<span class="orange">x</span> + 2 = 10</b><br><b>2<span class="orange">x</span> = 8 → <span class="orange">x</span> = 4</b></p><p class="soft">prima tolgo le parentesi (proprietà distributiva)</p></div>
+    </div>
+  </section>
+
+  <!-- =================== 10. TRE TIPI DI EQUAZIONI =================== -->
+  <section class="slide" data-steps="3" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Sempre una soluzione?<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:150px;width:1180px;display:flex;gap:22px">
+      <div class="card f" data-f="1" style="--cc:#00e49a;flex:1"><div class="card-h">Determinata</div>
+        <p style="font-size:26px;margin-top:10px"><b>2<span class="orange">x</span> = 6</b></p><p>Ha <b>una sola soluzione</b>: x = 3. È il caso più comune.</p></div>
+      <div class="card f" data-f="2" style="--cc:#e2453c;flex:1"><div class="card-h">Impossibile</div>
+        <p style="font-size:26px;margin-top:10px"><b>0 · <span class="orange">x</span> = 5</b></p><p><b>Nessuna soluzione</b>: qualsiasi numero per zero fa zero, mai 5.</p></div>
+      <div class="card f" data-f="3" style="--cc:#2fb5e8;flex:1"><div class="card-h">Indeterminata</div>
+        <p style="font-size:26px;margin-top:10px"><b>0 · <span class="orange">x</span> = 0</b></p><p><b>Infinite soluzioni</b>: va bene qualsiasi numero. In realtà è un’identità.</p></div>
+    </div>
+    <div class="abs f bubble" data-f="2" style="left:120px;top:500px;width:520px">Esempio: <b>x + 1 = x + 2</b>. Togliendo x resta 1 = 2… impossibile! Nessun sacchetto può farlo.</div>
+    <svg class="abs f" data-f="2" style="left:660px;top:430px" width="220" height="280" viewBox="0 0 220 280" id="magoB" aria-hidden="true"></svg>
+  </section>
+
+  <!-- =================== 11. DAL PROBLEMA ALL'EQUAZIONE =================== -->
+  <section class="slide" data-steps="5" data-lesson="4">
+    <h2 class="abs in-l" style="left:50px;top:40px">Dal problema all’equazione<span class="bar"></span></h2>
+    <div class="abs bubble in-l" style="left:50px;top:150px;width:680px">Il Mago Algebrick ha <b>5 volte</b> gli anni del suo apprendista. Tra <b>10 anni</b> ne avrà il <b>triplo</b>. Quanti anni hanno?</div>
+    <svg class="abs in-r" style="left:800px;top:100px" width="420" height="300" viewBox="0 0 420 300" id="magoC" aria-hidden="true"></svg>
+    <div class="abs steps" style="left:50px;top:300px;width:740px">
+      <p class="f" data-f="1">Anni dell’apprendista: <b class="orange">x</b> &nbsp;·&nbsp; anni del Mago: <b class="orange">5x</b></p>
+      <p class="f" data-f="2">Tra 10 anni: apprendista <b>x + 10</b>, Mago <b>5x + 10</b>, che deve essere il triplo:</p>
+      <div class="eqn f" data-f="3">5<span class="x">x</span> + 10 = 3(<span class="x">x</span> + 10)</div>
+      <div class="eqn f" data-f="4">5<span class="x">x</span> + 10 = 3<span class="x">x</span> + 30 → 2<span class="x">x</span> = 20 → <span class="x">x</span> = 10</div>
+      <p class="f" data-f="5">L’apprendista ha <b class="mint">10 anni</b>, il Mago <b class="mint">50</b>. Verifica: tra 10 anni 60 e 20, e 60 = 3 · 20 ✓</p>
+    </div>
+  </section>
+
+  <!-- =================== 12. IL METODO =================== -->
+  <section class="slide" data-steps="5" data-lesson="4">
+    <h2 class="abs in-l" style="left:50px;top:40px">Il metodo in cinque passi<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:140px;width:1180px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px">
+      <div class="card f" data-f="1" style="--cc:#2fb5e8"><div class="card-h">1 · Leggi</div><p style="margin-top:8px">Leggi bene il testo: che cosa sai? Che cosa devi trovare?</p></div>
+      <div class="card f" data-f="2" style="--cc:#b48cff"><div class="card-h">2 · Scegli x</div><p style="margin-top:8px">Chiama x la quantità sconosciuta e scrivi le altre usando x.</p></div>
+      <div class="card f" data-f="3" style="--cc:#f2c230"><div class="card-h">3 · Scrivi</div><p style="margin-top:8px">Traduci la frase del testo in un’uguaglianza: l’equazione.</p></div>
+      <div class="card f" data-f="4" style="--cc:#e8862a"><div class="card-h">4 · Risolvi</div><p style="margin-top:8px">Usa i due principi passo dopo passo.</p></div>
+      <div class="card f" data-f="5" style="--cc:#00e49a"><div class="card-h">5 · Verifica</div><p style="margin-top:8px">Controlla che la soluzione abbia senso e rispondi con una frase.</p></div>
+    </div>
+    <div class="abs f" data-f="5" style="left:50px;top:420px;width:1180px">
+      <div class="card" style="--cc:#9fb9ae"><p><b>Esempio</b>: la somma di tre numeri consecutivi è 48. Quali sono? → x + (x + 1) + (x + 2) = 48 → 3x + 3 = 48 → 3x = 45 → <b class="orange">x = 15</b>. I numeri sono <b>15, 16 e 17</b>: 15 + 16 + 17 = 48 ✓</p></div>
+    </div>
+  </section>
+
+  <!-- =================== 13. PROVA TU =================== -->
+  <section class="slide" data-steps="3" data-lesson="4">
+    <h2 class="abs in-l" style="left:50px;top:40px">Prova tu!<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:150px;width:1180px;display:flex;gap:22px">
+      <div class="card in-up" style="--cc:#2fb5e8;flex:1"><div class="eqn">4<span class="x">x</span> − 7 = 13</div><p class="f center big" data-f="1" style="margin-top:14px"><b class="mint">x = 5</b></p><p class="f center soft small" data-f="1">4x = 20</p></div>
+      <div class="card in-up" style="--cc:#f2c230;flex:1"><div class="eqn">5<span class="x">x</span> + 4 = 2<span class="x">x</span> + 19</div><p class="f center big" data-f="2" style="margin-top:14px"><b class="mint">x = 5</b></p><p class="f center soft small" data-f="2">3x = 15</p></div>
+      <div class="card in-up" style="--cc:#e8862a;flex:1"><div class="eqn">3(<span class="x">x</span> − 2) = <span class="x">x</span> + 8</div><p class="f center big" data-f="3" style="margin-top:14px"><b class="mint">x = 7</b></p><p class="f center soft small" data-f="3">3x − 6 = x + 8 → 2x = 14</p></div>
+    </div>
+    <p class="abs small soft" style="left:50px;top:470px;width:1180px">Risolvi sul quaderno, poi clicca per vedere la soluzione. E non dimenticare la verifica!</p>
+  </section>
+
+  <!-- =================== 14. CHIUSURA =================== -->
+  <section class="slide" data-steps="0" data-lesson="4">
+    <h1 class="abs in-l" style="left:60px;top:70px;font-size:52px;width:640px">Grazie<br><span class="mint">dell’attenzione!</span></h1>
+    <p class="abs in-l small soft" style="left:62px;top:250px;width:520px">Ricorda: quello che fai a un piatto della bilancia, fallo anche all’altro.<br><br>Realizzato da Andrea Gramazio<br>per STEM in Brick</p>
+    <svg class="abs in-r" style="left:780px;top:70px" width="440" height="580" viewBox="0 0 440 580" id="magoEnd" role="img" aria-label="Il Mago Algebrick saluta con il bastone e il grimorio"></svg>
+  </section>
+
+
+<svg class="brick" viewBox="0 0 46 46" aria-hidden="true">
+    <rect x="9" y="1" width="10" height="7" rx="2" fill="#c8453b"/><rect x="27" y="1" width="10" height="7" rx="2" fill="#c8453b"/>
+    <rect x="2" y="6" width="42" height="38" rx="6" fill="#e2534a"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" opacity=".9">
+      <ellipse cx="23" cy="25" rx="13" ry="5"/><ellipse cx="23" cy="25" rx="13" ry="5" transform="rotate(60 23 25)"/><ellipse cx="23" cy="25" rx="13" ry="5" transform="rotate(-60 23 25)"/>
+    </g><circle cx="23" cy="25" r="2.5" fill="#fff"/>
+  </svg>
+</div>
+</div>
+
+<div class="controls" id="controls">
+  <button class="stud sec" id="restart" title="Ricomincia" aria-label="Torna all'inizio"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2-5.3M4 4v4h4"/></svg></button>
+  <button class="stud" id="prev" title="Slide precedente" aria-label="Slide precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="bricks" id="bricks" aria-label="Avanzamento slide"></div>
+  <div class="count" id="counter"></div>
+  <button class="stud" id="next" title="Slide successiva" aria-label="Slide successiva"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="stud sec" id="fs" title="Schermo intero" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+
+<script>
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- omino LEGO (minifigure) ---------- */
+/* Omino in stile minifigure: testa cilindrica con perno, busto trapezoidale,
+   braccia inclinate con mani a "C", fianchi e gambe separate.
+   opts: run, seated, hair (colore), style ('short'|'long'|'cap'|'ponytail'|'helmet'), print ('jacket'|'tie'|'zip'|'number'|'stripe'), face ('smile'|'grin'|'glasses') */
+function fig(x, y, s, torso, legs, opts={}){
+  const run = opts.run, seated = opts.seated, H = opts.hair, style = opts.style || 'short';
+  const Y = '#f6c42c', Yd = '#d9a514', ink = '#1d1d1d';
+  const dark = 'rgba(0,0,0,.18)', light = 'rgba(255,255,255,.22)';
+  // capelli / copricapo
+  let hair = '';
+  if (H){
+    if (style==='short')    hair = `<path d="M-17,-2 L-17,-17 Q-17,-29 -5,-29 L5,-29 Q17,-29 17,-17 L17,-4 L14,-12 Q0,-17 -14,-12 L-14,-2 Z" fill="${H}"/>`;
+    if (style==='long')     hair = `<path d="M-18,-4 L-18,-17 Q-18,-30 -5,-30 L5,-30 Q18,-30 18,-17 L18,-4 L19,26 L12,24 L13,-10 C6,-16 -6,-16 -13,-10 L-12,24 L-19,26 Z" fill="${H}"/>`;
+    if (style==='ponytail') hair = `<path d="M-17,-2 L-17,-17 Q-17,-29 -5,-29 L5,-29 Q17,-29 17,-17 L17,-4 L14,-12 Q0,-17 -14,-12 L-14,-2 Z" fill="${H}"/><path d="M14,-20 C30,-18 30,6 22,20 C20,8 20,-6 12,-14 Z" fill="${H}"/>`;
+    if (style==='cap')      hair = `<path d="M-17,-8 L-17,-18 Q-17,-31 -5,-31 L5,-31 Q17,-31 17,-18 L17,-8 Z" fill="${H}"/><path d="M-19,-9 L26,-9 C26,-4 -19,-4 -19,-9 Z" fill="${H}"/><rect x="-17" y="-11" width="34" height="3" fill="${dark}"/>`;
+    if (style==='wizard')   hair = `<path d="M-17,-2 L-17,-16 L17,-16 L17,-2 L14,-10 L-14,-10 Z" fill="#e9e9e9"/>
+      <ellipse cx="0" cy="-17" rx="31" ry="7" fill="${H}"/><ellipse cx="0" cy="-18.5" rx="31" ry="5" fill="rgba(255,255,255,.12)"/>
+      <path d="M-17,-19 C-14,-40 -4,-60 6,-80 C9,-84 12,-82 11,-78 C9,-58 14,-36 17,-19 Z" fill="${H}"/>
+      <path d="M-17,-21 L17,-21 L16.5,-26 L-16,-26 Z" fill="rgba(0,0,0,.25)"/>
+      <path d="M2,-48 l2,4 4,.5 -3,3 1,4 -4,-2 -4,2 1,-4 -3,-3 4,-.5 Z" fill="#f2c230"/>
+      <path d="M8,-66 l1.4,2.6 2.8,.3 -2,2 .6,2.8 -2.8,-1.4 -2.8,1.4 .6,-2.8 -2,-2 2.8,-.3 Z" fill="#f2c230"/>`;
+    if (style==='chef')     hair = `<path d="M-16,-22 C-27,-25 -27,-45 -14,-44 C-12,-57 5,-59 8,-48 C21,-55 31,-39 17,-31 L16,-22 Z" fill="#fff"/><rect x="-17" y="-26" width="34" height="9" rx="2" fill="#f1f1f1"/><rect x="-17" y="-19" width="34" height="2" fill="rgba(0,0,0,.08)"/>`;
+    if (style==='wig')      hair = `<path d="M-17,-4 L-17,-18 Q-17,-31 -5,-31 L5,-31 Q17,-31 17,-18 L17,-4 L14,-13 Q0,-18 -14,-13 L-14,-4 Z" fill="${H}"/><circle cx="-19" cy="-7" r="5.5" fill="${H}"/><circle cx="-19" cy="3" r="5.5" fill="${H}"/><circle cx="19" cy="-7" r="5.5" fill="${H}"/><circle cx="19" cy="3" r="5.5" fill="${H}"/><path d="M-9,-26 Q0,-31 9,-26" stroke="rgba(0,0,0,.12)" stroke-width="1.5" fill="none"/>`;
+    if (style==='grimorio') hair = `<path d="M-17,-2 L-17,-15 L17,-15 L17,-2 L14,-10 L-14,-10 Z" fill="#f4f4f4"/>
+      <ellipse cx="0" cy="-19" rx="30" ry="6" fill="${H}"/><ellipse cx="0" cy="-20.5" rx="30" ry="4" fill="rgba(255,255,255,.1)"/>
+      <path d="M-15,-21 C-12,-42 -6,-60 2,-80 C4,-84 7,-83 7,-79 C6,-62 11,-40 15,-21 Z" fill="${H}"/>
+      <path d="M-15.3,-23 L15.3,-23 L14.4,-30 L-14.4,-30 Z" fill="#7a4a1e"/>`;
+    if (style==='helmet')   hair = `<path d="M-19,-2 C-22,-36 22,-36 19,-2 L19,6 L14,6 L14,-6 L-14,-6 L-14,6 L-19,6 Z" fill="${H}"/><rect x="-3" y="-34" width="6" height="22" rx="2" fill="${light}"/>`;
+  }
+  // stampa sul busto
+  const pr = opts.print || '';
+  let print = '';
+  if (pr==='jacket') print = `<path d="M-4,13 L0,30 L4,13 Z" fill="#fff"/><path d="M-14,13 L-4,13 L-2,58 L-21,58 Z" fill="${dark}"/><path d="M14,13 L4,13 L2,58 L21,58 Z" fill="${dark}"/><circle cx="0" cy="38" r="1.6" fill="${ink}"/><circle cx="0" cy="47" r="1.6" fill="${ink}"/>`;
+  if (pr==='tie')    print = `<path d="M-6,13 L0,20 L6,13 Z" fill="#fff"/><path d="M-2.5,18 L2.5,18 L4,42 L0,47 L-4,42 Z" fill="#e2453c"/>`;
+  if (pr==='zip')    print = `<line x1="0" y1="13" x2="0" y2="58" stroke="${ink}" stroke-width="1.6"/><rect x="-11" y="40" width="7" height="2" fill="${ink}"/><rect x="4" y="40" width="7" height="2" fill="${ink}"/><path d="M-6,13 Q0,19 6,13" stroke="${ink}" stroke-width="1.6" fill="none"/>`;
+  if (pr==='number') print = `<text x="0" y="44" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Roboto Mono, monospace">${opts.num||7}</text><path d="M-8,13 Q0,20 8,13" stroke="#fff" stroke-width="2" fill="none"/>`;
+  if (pr==='stars')  print = `<path d="M-14,12 L14,12 L20,58 L-20,58 Z" fill="rgba(0,0,0,.12)"/><rect x="-19" y="50" width="38" height="5" fill="#f2c230"/>
+      <path d="M-11,22 l1.5,3 3,.4 -2.2,2.1 .5,3 -2.8,-1.5 -2.8,1.5 .5,-3 -2.2,-2.1 3,-.4 Z" fill="#f2c230"/>
+      <path d="M10,32 l1.2,2.4 2.6,.3 -1.9,1.8 .5,2.6 -2.4,-1.3 -2.4,1.3 .5,-2.6 -1.9,-1.8 2.6,-.3 Z" fill="#f2c230"/>
+      <path d="M-6,40 a5,5 0 1,0 5,-6 a4,4 0 1,1 -5,6 Z" fill="#f2c230"/>`;
+  if (pr==='robe')   print = `<path d="M-2,13 L-4,58 M2,13 L4,58" stroke="rgba(255,255,255,.28)" stroke-width="2.4"/><rect x="-18.5" y="44" width="37" height="5" fill="#6b4a2b"/><rect x="-3.5" y="43" width="7" height="7" rx="1.2" fill="#e9c46a"/>`;
+  if (pr==='stripe') print = `<rect x="-17" y="28" width="34" height="6" fill="#fff" opacity=".85"/><rect x="-18" y="40" width="36" height="6" fill="#fff" opacity=".85"/>`;
+  // faccia
+  const fc = opts.face || 'smile';
+  let face = `<ellipse cx="-6" cy="-6" rx="2" ry="2.6" fill="${ink}"/><ellipse cx="6" cy="-6" rx="2" ry="2.6" fill="${ink}"/>
+    <circle cx="-5.4" cy="-6.8" r=".7" fill="#fff"/><circle cx="6.6" cy="-6.8" r=".7" fill="#fff"/>
+    <path d="M-9,-11 L-3,-12" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/><path d="M3,-12 L9,-11" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
+  if (fc==='grin')    face += `<path d="M-7,0 Q0,7 7,0 Z" fill="${ink}"/><path d="M-5.5,1 L5.5,1 L5,2.2 L-5,2.2 Z" fill="#fff"/>`;
+  else if (fc==='glasses') face += `<circle cx="-6" cy="-6" r="4.5" fill="none" stroke="${ink}" stroke-width="1.3"/><circle cx="6" cy="-6" r="4.5" fill="none" stroke="${ink}" stroke-width="1.3"/><path d="M-1.5,-6 L1.5,-6" stroke="${ink}" stroke-width="1.3"/><path d="M-5,1 Q0,5 5,1" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  else if (fc==='goggles') face += `<rect x="-16" y="-10" width="32" height="3" fill="${ink}" opacity=".75"/><rect x="-14" y="-13" width="12" height="10" rx="3.5" fill="rgba(170,235,255,.5)" stroke="${ink}" stroke-width="1.4"/><rect x="2" y="-13" width="12" height="10" rx="3.5" fill="rgba(170,235,255,.5)" stroke="${ink}" stroke-width="1.4"/><path d="M-6,1 Q0,6.5 6,1" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+  else face += `<path d="M-6,0 Q0,5.5 6,0" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+  if (opts.blush) face += `<ellipse cx="-11" cy="-1" rx="2.5" ry="1.4" fill="#f08a6a" opacity=".6"/><ellipse cx="11" cy="-1" rx="2.5" ry="1.4" fill="#f08a6a" opacity=".6"/>`;
+  // braccio: dalla spalla verso il basso con mano a C
+  const arm = (side, ang) => {
+    const sx = side*15;
+    const wave = side===1 && opts.wave ? `<animateTransform attributeName="transform" type="rotate" values="${ang} ${sx} 16;${ang+22} ${sx} 16;${ang} ${sx} 16" dur="1.1s" repeatCount="indefinite"/>` : '';
+    return `<g transform="rotate(${ang} ${sx} 16)">${wave}
+      <path d="M${sx-side*1},13 C${sx+side*8},12 ${sx+side*11},18 ${sx+side*12},26 L${sx+side*13},42 L${sx+side*4},43 L${sx+side*3},26 Z" fill="${torso}"/>
+      <path d="M${sx+side*1},40 L${sx+side*10},40 L${sx+side*9.5},45 L${sx+side*1.5},45 Z" fill="${Y}"/>
+      <circle cx="${sx+side*6}" cy="50" r="6" fill="${Y}"/><circle cx="${sx+side*6}" cy="52" r="2.6" fill="${Yd}"/>
+    </g>`;
+  };
+  const leg = (side, cls) => `<g class="${cls}"><path d="M${side>0?1:-19},66 L${side>0?19:-1},66 L${side>0?19:-1},104 L${side>0?1:-19},104 Z" fill="${legs}"/>
+      <rect x="${side>0?1:-19}" y="100" width="18" height="6" rx="1.5" fill="${dark}"/><rect x="${side>0?1:-19}" y="66" width="18" height="4" fill="${light}"/></g>`;
+  return `<g transform="translate(${x},${y}) scale(${s})"><g class="${run?'bob':''}">
+    ${seated ? `<path d="M-19,66 L19,66 L19,80 L-19,80 Z" fill="${legs}"/><rect x="-19" y="76" width="38" height="4" fill="${dark}"/>`
+             : `${leg(-1, run?'legA':'')}${leg(1, run?'legB':'')}`}
+    <rect x="-20" y="57" width="40" height="10" rx="1.5" fill="${legs}"/><rect x="-3" y="58" width="6" height="9" fill="${dark}"/>
+    ${arm(-1, opts.armL ?? (run?28:6))}
+    <path d="M-14,12 L14,12 L20,58 L-20,58 Z" fill="${torso}"/>
+    <path d="M-14,12 L-10,12 L-15,58 L-20,58 Z" fill="${light}"/>
+    ${print}
+    ${arm(1, opts.armR ?? (opts.wave ? -150 : (run?-28:-6)))}
+    <rect x="-6" y="6" width="12" height="7" fill="${Yd}"/>
+    ${H ? '' : `<rect x="-7" y="-31" width="14" height="7" rx="2" fill="${Y}"/><rect x="-7" y="-31" width="14" height="2" rx="1" fill="${light}"/>`}
+    <rect x="-15" y="-25" width="30" height="32" rx="7" fill="${Y}"/>
+    <rect x="5" y="-25" width="10" height="32" rx="6" fill="${dark}" opacity=".45"/>
+    ${face}
+    ${opts.beard ? `<path d="M-15,-3 C-13,4 -7,6 0,4 C7,6 13,4 15,-3 C17,8 14,22 9,34 C6,42 3,48 0,52 C-3,48 -6,42 -9,34 C-14,22 -17,8 -15,-3 Z" fill="${opts.beard}"/>
+      <path d="M0,-1 C-5,-3 -11,-1 -15,5 C-18,10 -18,17 -15,24 C-14,16 -10,8 -4,5 C-2,4 -1,4 0,4 C1,4 2,4 4,5 C10,8 14,16 15,24 C18,17 18,10 15,5 C11,-1 5,-3 0,-1 Z" fill="${opts.beard}" stroke="rgba(0,0,0,.18)" stroke-width="1"/>
+      <path d="M-4,14 C-3,24 -2,34 0,46 M4,14 C3,24 2,34 0,46 M-9,10 C-8,20 -6,28 -4,36 M9,10 C8,20 6,28 4,36" stroke="rgba(0,0,0,.1)" stroke-width="1.2" fill="none"/>` : ''}
+    ${opts.beardLong ? `<path d="M-15,-6 C-18,6 -17,14 -14,20 C-16,26 -13,32 -10,36 C-11,42 -6,46 -4,50 C-2,54 2,54 4,50 C6,46 11,42 10,36 C13,32 16,26 14,20 C17,14 18,6 15,-6 C11,0 6,3 0,2 C-6,3 -11,0 -15,-6 Z" fill="${opts.beardLong}"/>
+      <path d="M-6,12 C-5,22 -3,32 -1,44 M5,12 C4,24 3,32 1,42" stroke="rgba(0,0,0,.1)" stroke-width="1.3" fill="none"/>
+      <path d="M-1,0 C-5,-4 -11,-2 -13,3 C-9,1 -5,2 -1,3 Z M1,0 C5,-4 11,-2 13,3 C9,1 5,2 1,3 Z" fill="${opts.beardLong}" stroke="rgba(0,0,0,.15)" stroke-width="1"/>` : ''}
+    ${opts.wand ? `<g><line x1="${-21}" y1="50" x2="${-36}" y2="8" stroke="#6b4a2b" stroke-width="3.5" stroke-linecap="round"/>
+      <g class="twinkle" style="transform-box:fill-box;transform-origin:center"><path d="M-37,-6 l3.2,6.5 7,1 -5.1,5 1.2,7 -6.3,-3.3 -6.3,3.3 1.2,-7 -5.1,-5 7,-1 Z" fill="#fff6a8"/></g></g>` : ''}
+    ${hair}
+    ${opts.brows ? `<path d="M-12,-11 C-9,-15 -3,-15 -1,-11 C-4,-12.5 -8,-12 -12,-9.5 Z M12,-11 C9,-15 3,-15 1,-11 C4,-12.5 8,-12 12,-9.5 Z" fill="${opts.brows}"/>` : ''}
+  </g></g>`;
+}
+function tree(x, y, s=1){ return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-5" y="0" width="10" height="34" fill="#6b4a2b"/><circle cx="0" cy="-12" r="26" fill="#2f9e5a"/><circle cx="-14" cy="0" r="18" fill="#35b064"/><circle cx="14" cy="-2" r="19" fill="#2a8f50"/></g>`; }
+
+/* =========================================================
+   STRUMENTI DI DISEGNO
+   ========================================================= */
+const $id = id => document.getElementById(id);
+const R2 = n => Math.round(n * 100) / 100;
+const RAD = a => a * Math.PI / 180;
+const MONO = 'font-family="Roboto Mono, monospace"';
+const HW = 'font-family="Patrick Hand, Roboto Mono, cursive"';
+const COL = { mint:'#00e49a', orange:'#e8862a', yellow:'#f2c230', red:'#e2453c', blue:'#2fb5e8', green:'#53c24a', cyan:'#4fd8ff', ink:'#e9f2ee', soft:'#9fb9ae' };
+
+/* mattoncino tondo visto dall'alto: gli atomi delle molecole */
+function ball(cx, cy, r, fill, label, txt){
+  const sw = Math.max(1.5, r * .07);
+  return `<g><circle cx="${R2(cx)}" cy="${R2(cy)}" r="${r}" fill="${fill}"/>
+    <circle cx="${R2(cx)}" cy="${R2(cy)}" r="${r}" fill="url(#ballShade)"/>
+    <circle cx="${R2(cx)}" cy="${R2(cy)}" r="${R2(r * .62)}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="${R2(sw)}"/>
+    <path d="M${R2(cx - r * .42)},${R2(cy - r * .12)} A${R2(r * .45)},${R2(r * .45)} 0 0 1 ${R2(cx - r * .1)},${R2(cy - r * .45)}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="${R2(sw * 1.4)}" stroke-linecap="round"/>
+    ${label ? `<text x="${R2(cx)}" y="${R2(cy)}" fill="${txt || '#fff'}" font-size="${R2(r * .66)}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>${label}</text>` : ''}</g>`;
+}
+
+/* mattoncino visto di lato: (x, y) è l'angolo in alto a sinistra del corpo */
+function brickS(x, y, w, h, fill, n){
+  n = n || Math.max(1, Math.round(w / 46));
+  const sw = Math.min(w / n * .46, 24), sh = Math.max(6, h * .2);
+  let s = '';
+  for (let i = 0; i < n; i++){ const cx = x + w * (i + .5) / n; s += `<rect x="${R2(cx - sw / 2)}" y="${R2(y - sh + 2)}" width="${R2(sw)}" height="${R2(sh)}" rx="2.5" fill="${fill}"/>`; }
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${R2(Math.max(6, h * .18))}" rx="4" fill="rgba(255,255,255,.2)"/>
+    <rect x="${x}" y="${R2(y + h - Math.max(4, h * .1))}" width="${w}" height="${R2(Math.max(4, h * .1))}" rx="3" fill="rgba(0,0,0,.14)"/>`;
+  return s;
+}
+
+/* nucleo fatto di palline: protoni rossi con il +, neutroni grigi */
+function nucleusBalls(x, y, p, n, br){
+  const total = p + n, pts = [];
+  for (let k = 0; k < total; k++){ const r = total === 1 ? 0 : br * 1.05 * Math.sqrt(k + .5), a = k * 2.399963; pts.push([r * Math.cos(a), r * Math.sin(a)]); }
+  const mx = pts.reduce((a, q) => a + q[0], 0) / total, my = pts.reduce((a, q) => a + q[1], 0) / total;
+  const types = []; let pp = p, nn = n;
+  for (let k = 0; k < total; k++){ if (pp > 0 && (k % 2 === 0 || nn === 0)) { types.push('p'); pp--; } else { types.push('n'); nn--; } }
+  let s = '';
+  for (let k = total - 1; k >= 0; k--){
+    const cx = x + pts[k][0] - mx, cy = y + pts[k][1] - my, isP = types[k] === 'p';
+    s += `<circle cx="${R2(cx)}" cy="${R2(cy)}" r="${br}" fill="${isP ? COL.red : '#9aa5b1'}" stroke="#0a0f14" stroke-width="1.2"/>`;
+    s += `<circle cx="${R2(cx - br * .32)}" cy="${R2(cy - br * .32)}" r="${R2(br * .3)}" fill="rgba(255,255,255,.35)"/>`;
+    if (isP && br >= 8) s += `<text x="${R2(cx)}" y="${R2(cy + 1)}" fill="#fff" font-size="${R2(br * 1.3)}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>+</text>`;
+  }
+  return s;
+}
+
+/* posizione di un elettrone su un guscio */
+const slotXY = (x, y, R, start, slots, j) => { const a = RAD(start + j * 360 / slots); return [x + R * Math.cos(a), y + R * Math.sin(a)]; };
+
+/* atomo luminoso a gusci
+   o = {x, y, shells:[2,8,1], r0, gap, er, sym, spin, slots:[], start:[], skip:[[]], steps:[], ringCol:[], dimRing:[], balls, p, n, ball} */
+function atomN(o){
+  const x = o.x, y = o.y, r0 = o.r0 || 26, gap = o.gap || 32, er = o.er || 7;
+  let s = '';
+  (o.shells || []).forEach((n, i) => {
+    const R = r0 + gap * (i + 1);
+    const slots = (o.slots && o.slots[i]) || Math.max(n, 1);
+    const start = (o.start && o.start[i] != null) ? o.start[i] : -90;
+    const skip = (o.skip && o.skip[i]) || [];
+    const stepF = o.steps && o.steps[i];
+    const ringCol = (o.ringCol && o.ringCol[i]) || COL.cyan;
+    const dim = o.dimRing && o.dimRing.includes(i);
+    let g = `<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${ringCol}" stroke-width="2.2" opacity="${dim ? .3 : .75}"${dim ? ' stroke-dasharray="6 6"' : ''}/>`;
+    let placed = 0;
+    for (let j = 0; j < slots && placed < n; j++){
+      if (skip.includes(j)) continue;
+      const [ex, ey] = slotXY(x, y, R, start, slots, j);
+      g += `<circle cx="${R2(ex)}" cy="${R2(ey)}" r="${er}" fill="${(o.eCol && o.eCol[i]) || '#bff3ff'}"${stepF ? ` style="transition-delay:${(.25 + placed * .16).toFixed(2)}s"` : ''}/>`;
+      placed++;
+    }
+    const inner = stepF ? `<g class="f stag" data-f="${stepF}" filter="url(#neon)">${g}</g>` : `<g filter="url(#neon)">${g}</g>`;
+    s += o.spin ? `<g class="orb o${i + 1}" style="transform-origin:${x}px ${y}px">${inner}</g>` : inner;
+  });
+  if (o.balls) s += nucleusBalls(x, y, o.p, o.n, o.ball || 9);
+  else if (o.sym != null){
+    s += `<circle cx="${x}" cy="${y}" r="${r0 + 6}" fill="none" stroke="${COL.orange}" stroke-width="2" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r0}" fill="url(#nucG)"/>`;
+    if (o.sym) s += `<text x="${x}" y="${y + 1}" fill="#3a1d00" font-size="${R2(r0 * (o.sym.length > 1 ? .74 : .92))}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>${o.sym}</text>`;
+  }
+  return s;
+}
+/* elettrone singolo (per quelli che si spostano) */
+const elec = (x, y, r, col) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${r}" fill="${col || '#bff3ff'}" filter="url(#neon)"/>`;
+/* etichetta su fondo scuro, come quelle della cinematica */
+function pill(cx, cy, text, col, fs){
+  fs = fs || 17;
+  const w = Math.round(text.replace(/<[^>]+>/g, '').length * fs * .62 + 26);
+  return `<rect x="${R2(cx - w / 2)}" y="${R2(cy - fs * .95)}" width="${w}" height="${R2(fs * 1.9)}" rx="7" fill="rgba(0,0,0,.78)" stroke="${col || 'none'}" stroke-width="2"/>
+    <text x="${cx}" y="${R2(cy + fs * .34)}" fill="#fff" font-size="${fs}" font-weight="700" text-anchor="middle" ${MONO}>${text}</text>`;
+}
+/* piccole molecole */
+const MOL = {
+  co2: (x, y, r) => ball(x - r * 1.55, y, r * .9, COL.red) + ball(x + r * 1.55, y, r * .9, COL.red) + ball(x, y, r, '#3a3f45'),
+  o2: (x, y, r) => ball(x - r * .85, y, r, COL.red) + ball(x + r * .85, y, r, COL.red),
+  h2o: (x, y, r) => ball(x - r * .95, y + r * .8, r * .62, '#f4f4f4') + ball(x + r * .95, y + r * .8, r * .62, '#f4f4f4') + ball(x, y, r, COL.red)
+};
+
+
+
+/* il mago mascotte di STEM in brick: bastone con la sfera luminosa nella destra, grimorio nella sinistra */
+function mago(x, y, s){
+  const hr = [x + 32.27 * s, y + 45.9 * s], hl = [x - 41.45 * s, y + 38.2 * s], k = s / 1.9;
+  const staff = `<line x1="${R2(hr[0])}" y1="${R2(y - 66.3 * s)}" x2="${R2(hr[0] + 3.2 * s)}" y2="${R2(y + 66.3 * s)}" stroke="#7a4a1e" stroke-width="${R2(4.2 * s)}" stroke-linecap="round"/>
+    <g class="pglow"><circle cx="${R2(hr[0])}" cy="${R2(y - 75 * s)}" r="${R2(14.2 * s)}" fill="#4fd8ff" opacity=".45" filter="url(#soft)"/></g>
+    <circle cx="${R2(hr[0])}" cy="${R2(y - 75 * s)}" r="${R2(7.4 * s)}" fill="#2fb5e8"/>
+    <g transform="translate(${R2(hr[0])},${R2(y - 75 * s)}) scale(${R2(k)})"><path d="M-7,0 a7,7 0 1,1 7,7 a4,4 0 1,1 -4,-4" fill="none" stroke="#dff7ff" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g transform="translate(${R2(hr[0])},${R2(y - 67 * s)}) scale(${R2(k)})"><path d="M-10,0 C-6,-5 6,-5 10,0" fill="none" stroke="#7a4a1e" stroke-width="5" stroke-linecap="round"/></g>`;
+  const book = `<g transform="translate(${R2(hl[0])},${R2(hl[1])}) scale(${R2(k)}) rotate(-8 -3 -9)">
+      <path d="M-39,-31 L-3,-23 L33,-31 L33,7 L-3,15 L-39,7 Z" fill="#7a3b1e"/>
+      <path d="M-35,-29 L-5,-22 L-5,10 L-35,4 Z" fill="#f6ecd2"/><path d="M29,-29 L-1,-22 L-1,10 L29,4 Z" fill="#fbf4e2"/>
+      <g stroke="#b9a988" stroke-width="1.6"><line x1="-30" y1="-18" x2="-11" y2="-14"/><line x1="-30" y1="-11" x2="-11" y2="-7"/><line x1="-30" y1="-4" x2="-15" y2="-1"/><line x1="5" y1="-14" x2="24" y2="-18"/><line x1="5" y1="-7" x2="24" y2="-11"/></g>
+      <circle cx="15" cy="-1" r="4" fill="none" stroke="#2fb5e8" stroke-width="1.6"/></g>`;
+  return staff + fig(x, y, s, '#3462b5', '#3462b5', {hair:'#2b4ea2', style:'grimorio', print:'robe', beardLong:'#f4f4f4', brows:'#f4f4f4', armL:40, armR:-20}) + book;
+}
+
+/* casetta di mattoncini vista di fronte: (x, y) è l'angolo in basso a sinistra */
+function house(x, y, w, h, wall, roof){
+  const rh = h * .55;
+  let s = `<rect x="${x}" y="${R2(y - h)}" width="${w}" height="${h}" fill="${wall}"/>`;
+  for (let r = 1; r < 4; r++) s += `<line x1="${x}" y1="${R2(y - h * r / 4)}" x2="${x + w}" y2="${R2(y - h * r / 4)}" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>`;
+  s += `<path d="M${x - 6},${R2(y - h)} L${R2(x + w / 2)},${R2(y - h - rh)} L${x + w + 6},${R2(y - h)} Z" fill="${roof}"/>
+    <rect x="${R2(x + w * .4)}" y="${R2(y - h * .55)}" width="${R2(w * .2)}" height="${R2(h * .55)}" fill="#6b4a2b"/>
+    <rect x="${R2(x + w * .1)}" y="${R2(y - h * .82)}" width="${R2(w * .2)}" height="${R2(h * .25)}" fill="#9fd8ff"/>
+    <rect x="${R2(x + w * .7)}" y="${R2(y - h * .82)}" width="${R2(w * .2)}" height="${R2(h * .25)}" fill="#9fd8ff"/>`;
+  return s;
+}
+
+
+/* =========================================================
+   VULCANOLOGIA: DISEGNI
+   ========================================================= */
+const BLOB = 'M0,40 C120,10 260,0 360,30 C450,55 520,20 600,60 C660,90 640,150 690,190 C740,230 700,300 730,390 L0,390 Z';
+
+
+/* =========================================================
+   LE EQUAZIONI: la bilancia
+   ========================================================= */
+function plate(x, y, w){
+  let s = ''; const n = Math.round(w / 38);
+  for (let i = 0; i < n; i++) s += `<rect x="${x + 12 + i * 38}" y="${y - 7}" width="22" height="9" rx="2.5" fill="#2f9e5a"/>`;
+  return s + `<rect x="${x}" y="${y}" width="${w}" height="24" rx="5" fill="#2f9e5a"/><rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="rgba(255,255,255,.2)"/>`;
+}
+// mattoncino giallo 1 (con due bottoncini) e sacchetto misterioso x
+const BW = 30, BH = 18;
+function brk(x, y, ghost){
+  const c = ghost ? 'none' : '#f2c230', st = ghost ? 'stroke="#e2453c" stroke-width="2" stroke-dasharray="4 3"' : '';
+  return `<g opacity="${ghost ? .8 : 1}"><rect x="${x + 4}" y="${y - 5}" width="8" height="6" rx="1.5" fill="${c}" ${st}/><rect x="${x + 18}" y="${y - 5}" width="8" height="6" rx="1.5" fill="${c}" ${st}/><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="3" fill="${c}" ${st}/>${ghost ? '' : `<rect x="${x}" y="${y + BH - 5}" width="${BW}" height="5" rx="2" fill="rgba(0,0,0,.15)"/>`}</g>`;
+}
+function bag(x, y, ghost, open){
+  if (open) return `<g><path d="M${x},${y + 44} L${x + 4},${y + 14} L${x + 40},${y + 14} L${x + 44},${y + 44} Z" fill="#8a5a2a"/>${[0, 1].map(r => [0, 1].map(c => `<rect x="${x + 4 + c * 19}" y="${y - 2 - r * 14}" width="17" height="11" rx="2" fill="#f2c230"/>`).join('')).join('')}<text x="${x + 22}" y="${y + 36}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">4</text></g>`;
+  if (ghost) return `<path d="M${x + 8},${y + 4} C${x + 2},${y + 20} ${x},${y + 40} ${x + 22},${y + 44} C${x + 44},${y + 40} ${x + 42},${y + 20} ${x + 36},${y + 4} Z" fill="none" stroke="#e2453c" stroke-width="2" stroke-dasharray="4 3"/>`;
+  return `<g><path d="M${x + 8},${y + 4} C${x + 2},${y + 20} ${x},${y + 40} ${x + 22},${y + 44} C${x + 44},${y + 40} ${x + 42},${y + 20} ${x + 36},${y + 4} Z" fill="#a8743a"/><path d="M${x + 10},${y + 4} L${x + 34},${y + 4} L${x + 30},${y - 4} L${x + 14},${y - 4} Z" fill="#8a5a2a"/><rect x="${x + 9}" y="${y + 2}" width="26" height="5" rx="2" fill="#5a3a1a"/>
+    <text x="${x + 22}" y="${y + 33}" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-style="italic">x</text></g>`;
+}
+// disegna gli oggetti di un piatto. Codici: x sacchetto, X sacchetto tolto, o sacchetto aperto, 1 mattoncino, - mattoncino tolto, | separatore di gruppi
+function panItems(code, cx, baseY){
+  const groups = code.split('|');
+  const cmax = groups.length > 1 ? 2 : 4;
+  const cols = g => Math.max(1, Math.min(cmax, Math.max([...g].filter(c => /[xXo]/.test(c)).length, [...g].filter(c => /[1-]/.test(c)).length)));
+  const totalW = groups.reduce((a, g) => a + cols(g) * (BW + 6), 0) + (groups.length - 1) * 18;
+  let out = '', x0 = cx - totalW / 2;
+  groups.forEach((gr, gi) => {
+    const n = cols(gr), bags = [...gr].filter(c => /[xXo]/.test(c)), bricks = [...gr].filter(c => /[1-]/.test(c));
+    const bagRows = Math.ceil(bags.length / n);
+    bags.forEach((c, k) => { const X = x0 + (k % n) * (BW + 6), Y = baseY - 50 - Math.floor(k / n) * 52; out += bag(X - 4, Y, c === 'X', c === 'o'); });
+    bricks.forEach((c, k) => { const X = x0 + (k % n) * (BW + 6), Y = baseY - 22 - bagRows * 52 - Math.floor(k / n) * 25; out += brk(X, Y, c === '-'); });
+    x0 += n * (BW + 6) + 18;
+    if (gi < groups.length - 1) out += `<line x1="${x0 - 12}" y1="${baseY - 110}" x2="${x0 - 12}" y2="${baseY}" stroke="#4fd8ff" stroke-width="2" stroke-dasharray="4 4"/>`;
+  });
+  return out;
+}
+function balance(L, R, tilt){
+  const cx = 340, top = 120, arm = 200, a = RAD(tilt || 0);
+  const lx = cx - arm * Math.cos(a), ly = top - arm * Math.sin(a) * -1, rx = cx + arm * Math.cos(a), ry = top + arm * Math.sin(a) * -1;
+  const pan = (x, y, items) => `<line x1="${R2(x)}" y1="${R2(y)}" x2="${R2(x - 110)}" y2="${R2(y + 200)}" stroke="#9fb9ae" stroke-width="2"/><line x1="${R2(x)}" y1="${R2(y)}" x2="${R2(x + 110)}" y2="${R2(y + 200)}" stroke="#9fb9ae" stroke-width="2"/>
+    <path d="M${R2(x - 125)},${R2(y + 200)} L${R2(x + 125)},${R2(y + 200)} L${R2(x + 105)},${R2(y + 216)} L${R2(x - 105)},${R2(y + 216)} Z" fill="#5d7270"/>${panItems(items, x, y + 200)}`;
+  return `<path d="M270,460 L410,460 L380,430 L300,430 Z" fill="#3462b5"/><rect x="332" y="${top}" width="16" height="312" fill="#3462b5"/><circle cx="${cx}" cy="${top}" r="13" fill="#f2c230"/>
+    <line x1="${R2(lx)}" y1="${R2(ly)}" x2="${R2(rx)}" y2="${R2(ry)}" stroke="#2fb5e8" stroke-width="10" stroke-linecap="round"/>
+    <path d="M${cx - 8},${top - 30} L${cx + 8},${top - 30} L${cx},${top - 6} Z" fill="#e2453c"/>
+    ${pan(lx, ly, L)}${pan(rx, ry, R)}`;
+}
+// ogni bilancia segue le comparse della sua slide
+(function(){
+  const B = [...document.querySelectorAll('svg.bal')];
+  const last = new Map();
+  (function tick(){
+    B.forEach(sv => {
+      const active = sv.closest('.slide').classList.contains('active');
+      const S = JSON.parse(sv.dataset.states), k = active ? Math.min(step, S.length - 1) : 0;
+      if (last.get(sv) !== k){ last.set(sv, k); sv.innerHTML = balance(S[k][0], S[k][1], 0); }
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* copertina: 3x + 2 = 14 */
+$id('coverArt').innerHTML = `<g transform="translate(232,40) scale(.76)">${balance('xxx11', '11111111111111', 0)}</g>` + plate(20, 384, 230) + mago(130, 286, 1.15);
+$id('magoA').innerHTML = mago(100, 110, .82);
+$id('magoB').innerHTML = mago(110, 130, .95);
+$id('magoC').innerHTML = plate(40, 268, 340) + mago(130, 170, 1) + fig(300, 196, .75, '#e8862a', '#3a3f45', {hair:'#6b4a2b', style:'short', face:'grin'});
+$id('magoEnd').innerHTML = `<ellipse cx="220" cy="300" rx="190" ry="230" fill="${COL.orange}" opacity=".08" filter="url(#soft)"/>${plate(24, 473, 392)}${mago(220, 278, 1.9)}`;
+
+/* =========================================================
+   NAVIGAZIONE: slide e comparse a clic
+   ========================================================= */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0, step = 0;
+const counter = document.getElementById('counter');
+
+// barra di avanzamento fatta di mattoncini: uno per slide, colorato per lezione
+const bricksEl = document.getElementById('bricks');
+const LESSON = { 1:'#5a9be8', 2:'#f2c230', 3:'#53c24a', 4:'#e8862a' };
+const pbs = slides.map(function(s, i){
+  const b = document.createElement('button');
+  b.className = 'pb'; b.type = 'button'; b.title = 'Slide ' + (i + 1);
+  b.style.setProperty('--c', LESSON[s.dataset.lesson] || '#00e49a');
+  b.onclick = function(){ cur = i; step = 0; render(); };
+  bricksEl.appendChild(b);
+  return b;
+});
+
+function render(){
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  const s = slides[cur];
+  s.querySelectorAll('[data-f]').forEach(el => {
+    const f = +el.dataset.f, out = el.dataset.out ? +el.dataset.out : Infinity;
+    el.classList.toggle('on', step >= f && step < out);
+  });
+  counter.textContent = `${cur + 1} / ${slides.length}`;
+  pbs.forEach(function(b, i){ b.classList.toggle('done', i <= cur); b.classList.toggle('now', i === cur); });
+  document.getElementById('prev').disabled = cur === 0 && step === 0;
+  document.getElementById('next').disabled = cur === slides.length - 1 && step >= +slides[cur].dataset.steps;
+}
+function next(){
+  if (step < +slides[cur].dataset.steps) step++;
+  else if (cur < slides.length - 1){ cur++; step = 0; }
+  render();
+}
+function prev(){
+  if (step > 0) step--;
+  else if (cur > 0){ cur--; step = +slides[cur].dataset.steps; }
+  render();
+}
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+document.getElementById('restart').onclick = () => { cur = 0; step = 0; render(); };
+document.getElementById('fs').onclick = () => {
+  if (document.fullscreenElement || document.webkitFullscreenElement){
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    return;
+  }
+  const el = document.documentElement, rfs = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+  const ok = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if (rfs && ok){ try { const r = rfs.call(el); if (r && r.catch) r.catch(function(){}); } catch(e){} }
+  else if (window.top !== window) window.open(location.href, '_blank', 'noopener');   // iframe senza permesso per lo schermo intero
+};
+document.getElementById('stage').addEventListener('click', e => { if (!e.target.closest('a, .rot3d')) next(); });   // link e blocchi da ruotare non cambiano slide
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)){ e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace', 'ArrowUp'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if (e.key === 'Home'){ cur = 0; step = 0; render(); }
+});
+// scorrimento con le dita
+let tx = null;
+addEventListener('touchstart', e => { tx = e.target.closest && e.target.closest('.rot3d') ? null : e.touches[0].clientX; }, {passive:true});
+addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50){ dx < 0 ? next() : prev(); } tx = null; });
+
+/* adatta il palco alla finestra */
+function fit(){
+  const s = Math.min(innerWidth / 1280, (innerHeight - 70) / 720);
+  document.getElementById('stage').style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* nasconde i comandi quando il mouse è fermo */
+let hideT; const ctr = document.getElementById('controls');
+addEventListener('mousemove', () => { ctr.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => ctr.classList.add('hide'), 2500); });
+
+/* cielo stellato */
+const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+const stars = Array.from({length:260}, () => ({x:Math.random() * 1280, y:Math.random() * 720, r:Math.random() < .9 ? 1 : 2, p:Math.random() * 6.28, sp:.4 + Math.random() * 1.4}));
+(function tick(t){
+  cx.clearRect(0, 0, 1280, 720);
+  for (const s of stars){ cx.fillStyle = `rgba(255,255,255,${.3 + .7 * Math.abs(Math.sin(s.p + t / 1000 * s.sp * .6))})`; cx.fillRect(s.x, s.y, s.r, s.r); }
+  requestAnimationFrame(tick);
+})(0);
+
+// la copertina entra con la sua animazione
+requestAnimationFrame(() => requestAnimationFrame(render));
+</script>
+</body>
+</html>
