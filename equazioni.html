@@ -148,10 +148,10 @@
 
 
   /* ---------- fumetto del Mago Algebrick ---------- */
-  .bubble{position:absolute;background:#fff;color:#111;border-radius:18px;padding:12px 18px;font-size:18px;font-weight:700;line-height:1.4;box-shadow:0 6px 0 rgba(0,0,0,.35)}
-  .bubble::after{content:"";position:absolute;left:var(--tail,36px);bottom:-16px;border:16px solid transparent;border-top-color:#fff;border-bottom:0}
-  .bubble.r::after{left:auto;right:var(--tail,36px)}
-  .bubble b{color:#c25a00}
+  .say{position:absolute;background:#fff;color:#111;border-radius:18px;padding:12px 18px;font-size:18px;font-weight:700;line-height:1.4;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  .say::after{content:"";position:absolute;left:var(--tail,36px);bottom:-16px;border:16px solid transparent;border-top-color:#fff;border-bottom:0}
+  .say.r::after{left:auto;right:var(--tail,36px)}
+  .say b{color:#c25a00}
   .note{font-size:15px;color:var(--soft)}
   .big{font-size:26px}
   ul.dots{list-style:none;padding:0}
@@ -226,7 +226,7 @@
         <p style="margin-top:10px;font-size:24px"><b><span class="orange">x</span> + 3 = 7</b></p>
         <p>Un’uguaglianza con una lettera, l’<b>incognita</b>, che è vera <b>solo per alcuni valori</b>. Qui solo per <b class="orange">x = 4</b>: è la <b>soluzione</b>.</p></div>
     </div>
-    <div class="abs f bubble" data-f="3" style="left:560px;top:520px;width:460px;--tail:340px">Un’equazione è un’uguaglianza con un <b>mistero</b> dentro. Risolverla vuol dire scoprirlo!</div>
+    <div class="abs f say" data-f="3" style="left:560px;top:520px;width:460px;--tail:340px">Un’equazione è un’uguaglianza con un <b>mistero</b> dentro. Risolverla vuol dire scoprirlo!</div>
     <svg class="abs f" data-f="3" style="left:1050px;top:470px" width="200" height="240" viewBox="0 0 200 240" id="magoA" aria-hidden="true"></svg>
   </section>
 
@@ -239,7 +239,7 @@
       <div class="f eqn" data-f="2" style="margin-top:30px;text-align:left"><span class="x">x</span> + 3 = 7 &nbsp;→&nbsp; <span class="x">x</span> = 4</div>
       <p class="f small soft" data-f="2" style="margin-top:8px">Nel sacchetto ci sono 4 mattoncini: 4 + 3 = 7.</p>
     </div>
-    <svg class="abs in-r bal" style="left:590px;top:130px" width="660" height="466" viewBox="0 0 680 480" data-states='[["x111","1111111"],["x111","1111111"],["o111","1111111"]]' role="img" aria-label="Bilancia: un sacchetto e tre mattoncini a sinistra, sette mattoncini a destra"></svg>
+    <svg class="abs in-r bal" style="left:590px;top:130px" width="660" height="466" viewBox="0 0 680 480" data-scale="1.45" data-states='[["x111","1111111"],["x111","1111111"],["o111","1111111"]]' role="img" aria-label="Bilancia: un sacchetto e tre mattoncini a sinistra, sette mattoncini a destra"></svg>
   </section>
 
   <!-- =================== 4. LE PAROLE =================== -->
@@ -262,7 +262,7 @@
   <!-- =================== 5. PRIMO PRINCIPIO =================== -->
   <section class="slide" data-steps="3" data-lesson="2">
     <h2 class="abs in-l" style="left:50px;top:40px">Primo principio: togliere o aggiungere<span class="bar"></span></h2>
-    <svg class="abs in-l bal" style="left:20px;top:120px" width="680" height="480" viewBox="0 0 680 480" data-states='[["x111","1111111"],["x111","1111111"],["x---","1111---"],["x","1111"]]' role="img" aria-label="Bilancia: si tolgono tre mattoncini da entrambi i piatti e resta un sacchetto contro quattro mattoncini"></svg>
+    <svg class="abs in-l bal" style="left:20px;top:120px" width="680" height="480" viewBox="0 0 680 480" data-scale="1.25" data-states='[["x111","1111111"],["x111","1111111"],["x---","1111---"],["x","1111"]]' role="img" aria-label="Bilancia: si tolgono tre mattoncini da entrambi i piatti e resta un sacchetto contro quattro mattoncini"></svg>
     <div class="abs steps" style="left:700px;top:150px;width:530px">
       <div class="eqn f" data-f="1"><span class="x">x</span> + 3 = 7</div>
       <div class="eqn f" data-f="2"><span class="x">x</span> + 3 <span class="red">− 3</span> = 7 <span class="red">− 3</span></div>
@@ -337,14 +337,14 @@
       <div class="card f" data-f="3" style="--cc:#2fb5e8;flex:1"><div class="card-h">Indeterminata</div>
         <p style="font-size:26px;margin-top:10px"><b>0 · <span class="orange">x</span> = 0</b></p><p><b>Infinite soluzioni</b>: va bene qualsiasi numero. In realtà è un’identità.</p></div>
     </div>
-    <div class="abs f bubble" data-f="2" style="left:120px;top:500px;width:520px">Esempio: <b>x + 1 = x + 2</b>. Togliendo x resta 1 = 2… impossibile! Nessun sacchetto può farlo.</div>
+    <div class="abs f say" data-f="2" style="left:120px;top:500px;width:520px">Esempio: <b>x + 1 = x + 2</b>. Togliendo x resta 1 = 2… impossibile! Nessun sacchetto può farlo.</div>
     <svg class="abs f" data-f="2" style="left:660px;top:430px" width="220" height="280" viewBox="0 0 220 280" id="magoB" aria-hidden="true"></svg>
   </section>
 
   <!-- =================== 11. DAL PROBLEMA ALL'EQUAZIONE =================== -->
   <section class="slide" data-steps="5" data-lesson="4">
     <h2 class="abs in-l" style="left:50px;top:40px">Dal problema all’equazione<span class="bar"></span></h2>
-    <div class="abs bubble in-l" style="left:50px;top:150px;width:680px">Il Mago Algebrick ha <b>5 volte</b> gli anni del suo apprendista. Tra <b>10 anni</b> ne avrà il <b>triplo</b>. Quanti anni hanno?</div>
+    <div class="abs say in-l" style="left:50px;top:150px;width:680px">Il Mago Algebrick ha <b>5 volte</b> gli anni del suo apprendista. Tra <b>10 anni</b> ne avrà il <b>triplo</b>. Quanti anni hanno?</div>
     <svg class="abs in-r" style="left:800px;top:100px" width="420" height="300" viewBox="0 0 420 300" id="magoC" aria-hidden="true"></svg>
     <div class="abs steps" style="left:50px;top:300px;width:740px">
       <p class="f" data-f="1">Anni dell’apprendista: <b class="orange">x</b> &nbsp;·&nbsp; anni del Mago: <b class="orange">5x</b></p>
@@ -652,14 +652,33 @@ function plate(x, y, w){
 // mattoncino giallo 1 (con due bottoncini) e sacchetto misterioso x
 const BW = 30, BH = 18;
 function brk(x, y, ghost){
-  const c = ghost ? 'none' : '#f2c230', st = ghost ? 'stroke="#e2453c" stroke-width="2" stroke-dasharray="4 3"' : '';
-  return `<g opacity="${ghost ? .8 : 1}"><rect x="${x + 4}" y="${y - 5}" width="8" height="6" rx="1.5" fill="${c}" ${st}/><rect x="${x + 18}" y="${y - 5}" width="8" height="6" rx="1.5" fill="${c}" ${st}/><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="3" fill="${c}" ${st}/>${ghost ? '' : `<rect x="${x}" y="${y + BH - 5}" width="${BW}" height="5" rx="2" fill="rgba(0,0,0,.15)"/>`}</g>`;
+  const s1 = x + BW * .28, s2 = x + BW * .72;
+  if (ghost){
+    const d = 'stroke="#ff6b5e" stroke-width="2" stroke-dasharray="4 3" fill="none"';
+    return `<g opacity=".9"><rect x="${R2(s1 - 4.5)}" y="${y - 5}" width="9" height="6" rx="1.5" ${d}/><rect x="${R2(s2 - 4.5)}" y="${y - 5}" width="9" height="6" rx="1.5" ${d}/><rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="3" ${d}/></g>`;
+  }
+  const stud = cx => `<rect x="${R2(cx - 4.5)}" y="${y - 5}" width="9" height="6" fill="#d9a514"/><ellipse cx="${R2(cx)}" cy="${y - 5}" rx="4.5" ry="1.9" fill="#ffe27a"/><ellipse cx="${R2(cx - 1.2)}" cy="${y - 5.3}" rx="1.6" ry=".7" fill="#fff" opacity=".7"/>`;
+  return `<g>${stud(s1)}${stud(s2)}
+    <rect x="${x}" y="${y}" width="${BW}" height="${BH}" rx="2.5" fill="#f2c230" stroke="#b8860b" stroke-width="1"/>
+    <rect x="${x + 1}" y="${y + 1}" width="${BW - 2}" height="4" rx="1.5" fill="#ffe27a" opacity=".9"/>
+    <rect x="${x + 1}" y="${y + BH - 5}" width="${BW - 2}" height="4" rx="1.5" fill="#c9940f" opacity=".8"/>
+    <rect x="${x + BW - 6}" y="${y + 3}" width="4" height="${BH - 7}" fill="#d9a514" opacity=".6"/></g>`;
 }
 function bag(x, y, ghost, open){
-  if (open) return `<g><path d="M${x},${y + 44} L${x + 4},${y + 14} L${x + 40},${y + 14} L${x + 44},${y + 44} Z" fill="#8a5a2a"/>${[0, 1].map(r => [0, 1].map(c => `<rect x="${x + 4 + c * 19}" y="${y - 2 - r * 14}" width="17" height="11" rx="2" fill="#f2c230"/>`).join('')).join('')}<text x="${x + 22}" y="${y + 36}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">4</text></g>`;
-  if (ghost) return `<path d="M${x + 8},${y + 4} C${x + 2},${y + 20} ${x},${y + 40} ${x + 22},${y + 44} C${x + 44},${y + 40} ${x + 42},${y + 20} ${x + 36},${y + 4} Z" fill="none" stroke="#e2453c" stroke-width="2" stroke-dasharray="4 3"/>`;
-  return `<g><path d="M${x + 8},${y + 4} C${x + 2},${y + 20} ${x},${y + 40} ${x + 22},${y + 44} C${x + 44},${y + 40} ${x + 42},${y + 20} ${x + 36},${y + 4} Z" fill="#a8743a"/><path d="M${x + 10},${y + 4} L${x + 34},${y + 4} L${x + 30},${y - 4} L${x + 14},${y - 4} Z" fill="#8a5a2a"/><rect x="${x + 9}" y="${y + 2}" width="26" height="5" rx="2" fill="#5a3a1a"/>
-    <text x="${x + 22}" y="${y + 33}" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-style="italic">x</text></g>`;
+  const body = `M${x + 9},${y + 6} C${x - 2},${y + 16} ${x - 2},${y + 42} ${x + 22},${y + 46} C${x + 46},${y + 42} ${x + 46},${y + 16} ${x + 35},${y + 6} Z`;
+  if (ghost) return `<path d="${body}" fill="none" stroke="#ff6b5e" stroke-width="2" stroke-dasharray="4 3"/>`;
+  const sack = `<path d="${body}" fill="#b07a3e"/><path d="M${x + 22},${y + 46} C${x + 40},${y + 42} ${x + 44},${y + 20} ${x + 35},${y + 6} L${x + 30},${y + 8} C${x + 36},${y + 22} ${x + 34},${y + 38} ${x + 22},${y + 46} Z" fill="#8a5a2a" opacity=".55"/>
+    <path d="M${x + 8},${y + 22} q6,-3 10,1 M${x + 26},${y + 32} q5,-3 9,1 M${x + 12},${y + 36} q4,-2 7,1" stroke="#7a4a1e" stroke-width="1.2" fill="none" opacity=".7"/>`;
+  if (open){
+    // sacchetto aperto: si vedono spuntare i mattoncini e un cartellino con il 4
+    const peek = `<g transform="translate(${x + 7},${y + 4}) scale(.55)">${brk(0, 0)}${brk(BW + 2, -6)}</g>`;
+    return `<g>${peek}${sack}<path d="M${x + 4},${y + 9} C${x + 12},${y + 3} ${x + 32},${y + 3} ${x + 40},${y + 9}" stroke="#5a3a1a" stroke-width="3" fill="none"/>
+      <circle cx="${x + 22}" cy="${y + 28}" r="10" fill="#fff8e6" stroke="#5a3a1a" stroke-width="1.2"/><text x="${x + 22}" y="${y + 33}" text-anchor="middle" fill="#2f9e5a" font-size="15" font-weight="700">4</text></g>`;
+  }
+  return `<g>${sack}<path d="M${x + 11},${y + 6} C${x + 14},${y - 3} ${x + 30},${y - 3} ${x + 33},${y + 6} L${x + 28},${y + 9} L${x + 16},${y + 9} Z" fill="#8a5a2a"/>
+    <path d="M${x + 10},${y + 7} Q${x + 22},${y + 12} ${x + 34},${y + 7}" stroke="#e8d3a0" stroke-width="2.6" fill="none"/>
+    <circle cx="${x + 22}" cy="${y + 28}" r="10" fill="#fff8e6" stroke="#5a3a1a" stroke-width="1.2"/>
+    <text x="${x + 22}" y="${y + 33}" text-anchor="middle" fill="#c25a00" font-size="15" font-weight="700" font-style="italic">x</text></g>`;
 }
 // disegna gli oggetti di un piatto. Codici: x sacchetto, X sacchetto tolto, o sacchetto aperto, 1 mattoncino, - mattoncino tolto, | separatore di gruppi
 function panItems(code, cx, baseY){
@@ -678,11 +697,12 @@ function panItems(code, cx, baseY){
   });
   return out;
 }
-function balance(L, R, tilt){
+function balance(L, R, tilt, sc){
+  sc = sc || 1;
   const cx = 340, top = 120, arm = 200, a = RAD(tilt || 0);
   const lx = cx - arm * Math.cos(a), ly = top - arm * Math.sin(a) * -1, rx = cx + arm * Math.cos(a), ry = top + arm * Math.sin(a) * -1;
   const pan = (x, y, items) => `<line x1="${R2(x)}" y1="${R2(y)}" x2="${R2(x - 110)}" y2="${R2(y + 200)}" stroke="#9fb9ae" stroke-width="2"/><line x1="${R2(x)}" y1="${R2(y)}" x2="${R2(x + 110)}" y2="${R2(y + 200)}" stroke="#9fb9ae" stroke-width="2"/>
-    <path d="M${R2(x - 125)},${R2(y + 200)} L${R2(x + 125)},${R2(y + 200)} L${R2(x + 105)},${R2(y + 216)} L${R2(x - 105)},${R2(y + 216)} Z" fill="#5d7270"/>${panItems(items, x, y + 200)}`;
+    <path d="M${R2(x - 125)},${R2(y + 200)} L${R2(x + 125)},${R2(y + 200)} L${R2(x + 105)},${R2(y + 216)} L${R2(x - 105)},${R2(y + 216)} Z" fill="#5d7270"/><g transform="translate(${R2(x)},${R2(y + 200)}) scale(${sc}) translate(${R2(-x)},${R2(-y - 200)})">${panItems(items, x, y + 200)}</g>`;
   return `<path d="M270,460 L410,460 L380,430 L300,430 Z" fill="#3462b5"/><rect x="332" y="${top}" width="16" height="312" fill="#3462b5"/><circle cx="${cx}" cy="${top}" r="13" fill="#f2c230"/>
     <line x1="${R2(lx)}" y1="${R2(ly)}" x2="${R2(rx)}" y2="${R2(ry)}" stroke="#2fb5e8" stroke-width="10" stroke-linecap="round"/>
     <path d="M${cx - 8},${top - 30} L${cx + 8},${top - 30} L${cx},${top - 6} Z" fill="#e2453c"/>
@@ -696,14 +716,14 @@ function balance(L, R, tilt){
     B.forEach(sv => {
       const active = sv.closest('.slide').classList.contains('active');
       const S = JSON.parse(sv.dataset.states), k = active ? Math.min(step, S.length - 1) : 0;
-      if (last.get(sv) !== k){ last.set(sv, k); sv.innerHTML = balance(S[k][0], S[k][1], 0); }
+      if (last.get(sv) !== k){ last.set(sv, k); sv.innerHTML = balance(S[k][0], S[k][1], 0, +(sv.dataset.scale || 1)); }
     });
     requestAnimationFrame(tick);
   })();
 })();
 
 /* copertina: 3x + 2 = 14 */
-$id('coverArt').innerHTML = `<g transform="translate(232,40) scale(.76)">${balance('xxx11', '11111111111111', 0)}</g>` + plate(20, 384, 230) + mago(130, 286, 1.15);
+$id('coverArt').innerHTML = `<g transform="translate(232,40) scale(.76)">${balance('xxx11', '11111111111111', 0, 1.25)}</g>` + plate(20, 384, 230) + mago(130, 286, 1.15);
 $id('magoA').innerHTML = mago(100, 110, .82);
 $id('magoB').innerHTML = mago(110, 130, .95);
 $id('magoC').innerHTML = plate(40, 268, 340) + mago(130, 170, 1) + fig(300, 196, .75, '#e8862a', '#3a3f45', {hair:'#6b4a2b', style:'short', face:'grin'});
