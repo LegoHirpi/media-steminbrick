@@ -29,6 +29,7 @@
   #fig .lbl.o{fill:#e8862a}
   #fig .lbl.m{fill:#00e49a}
   #fig .dim{stroke:#dfe8e6;stroke-width:.008}
+  #fig .keep{fill:rgba(0,228,154,.22);stroke:#00e49a;stroke-width:.014;stroke-linejoin:round}
   #fig .ghost{fill:none;stroke:#8ba0a0;stroke-width:.01;stroke-dasharray:.04 .03}
   .ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;margin-top:12px;font-size:13px}
   .ctrl label{color:var(--muted);font-size:12px}
@@ -85,7 +86,7 @@
       <b>STEM in <span>brick</span></b>
     </div>
     <h1>Perché l'area del cerchio è πr²<span class="dot">.</span></h1>
-    <p>Inscrivi nel cerchio un poligono regolare e taglialo in tanti triangoli. Scegli quanti lati, poi premi «Srotola»: i triangoli si mettono in fila, gli arancioni si capovolgono e si incastrano tra i verdi come un morso, e il cerchio diventa un rettangolo.</p>
+    <p>Inscrivi nel cerchio un poligono regolare e taglialo in tanti triangoli. Scegli quanti lati, poi premi «Srotola»: i triangoli si mettono in fila, quelli della semicirconferenza arancione si capovolgono e si incastrano tra quelli della semicirconferenza verde come un morso, e il cerchio diventa un rettangolo. Un triangolo resta nel cerchio, con il suo apotema, per confrontarlo.</p>
   </header>
 
   <div class="panel">
@@ -113,7 +114,7 @@
   <div class="steps">
     <div class="step"><h3>1. Il poligono è fatto di <b>triangoli</b></h3>Collegando il centro con i vertici, il poligono regolare di <i>n</i> lati si divide in <i>n</i> triangoli uguali. Ognuno ha per base un lato <i>ℓ</i> e per altezza l'apotema <i>a</i>:
       <span class="f">A<sub>poligono</sub> = n · <span class="m">(ℓ · a) : 2</span></span></div>
-    <div class="step"><h3>2. Srotolati, i triangoli si incastrano <b>a denti</b></h3>Srotolando il poligono, i triangoli si dispongono uno con la punta in su e uno con la punta in giù, come i denti di una cerniera. Metà delle basi sta sotto e metà sopra: insieme formano un <b>rettangolo</b> (per squadrarlo, il primo triangolo si taglia a metà e una metà va in fondo; con tanti lati i bordi diventano quasi diritti). La base è metà del perimetro, <i>P : 2</i>, l'altezza è l'apotema <i>a</i>:
+    <div class="step"><h3>2. Srotolati, i triangoli si incastrano <b>a denti</b></h3>Srotolando il poligono, i triangoli di una semicirconferenza restano con la punta in su, quelli dell'altra si capovolgono e si infilano negli spazi, come i denti di una cerniera. Le basi verdi stanno sotto e le arancioni sopra: ogni lato del rettangolo è mezza circonferenza, e insieme formano un insieme formano un <b>rettangolo</b> (per squadrarlo, il primo triangolo si taglia a metà e una metà va in fondo; con tanti lati i bordi diventano quasi diritti). La base è metà del perimetro, <i>P : 2</i>, l'altezza è l'apotema <i>a</i>:
       <span class="f">A<sub>poligono</sub> = <span class="o">(P : 2) · a</span></span>
 </div>
     <div class="step"><h3>3. Aumentiamo i lati: il poligono <b>diventa il cerchio</b></h3>Più lati ha il poligono, più i lati sono corti e il poligono si appoggia al cerchio. Il perimetro <i>P</i> si avvicina alla circonferenza <i>2πr</i>, e l'apotema <i>a</i> si avvicina al raggio <i>r</i> (guarda i numeri qui sopra con 96 lati!).
@@ -149,12 +150,22 @@ function draw(){
   function fromApex(ax, ay, phi){ return { x:ax + Math.cos(phi) * a * 2 / 3, y:ay + Math.sin(phi) * a * 2 / 3, p:phi }; }
   var eR = ph('roll'), eL = ease(ph('lift')), eB = ease(ph('bite')), cut = ease(ph('cut'));
   out += '<circle class="circ" cx="' + CX + '" cy="' + CY + '" r="' + R + '" style="opacity:' + (1 - .65 * clamp(eR * 2)) + '"/>';
+  var semi = function(c, sw, op){ return '<path d="M' + CX + ' ' + (CY - R) + ' A' + R + ' ' + R + ' 0 0 ' + sw + ' ' + CX + ' ' + (CY + R) + '" fill="none" stroke="' + c + '" stroke-width=".035" opacity="' + op + '"/>'; };
+  out += semi('#00e49a', 1, 1) + semi('#e8862a', 0, 1);
+  // un triangolo resta nel cerchio, con dentro l'apotema, per confrontarlo col rettangolo
+  if (T > 0){
+    var tk = n / 2 - 1, tt = -Math.PI / 2 + (2 * tk + 1) * half, v1 = tt - half, v2 = tt + half;
+    out += '<path class="keep" d="M' + CX + ' ' + CY + 'L' + (CX + R * Math.cos(v1)) + ' ' + (CY + R * Math.sin(v1)) + 'L' + (CX + R * Math.cos(v2)) + ' ' + (CY + R * Math.sin(v2)) + 'z"/>';
+    var axe = CX + a * Math.cos(tt), aye = CY + a * Math.sin(tt);
+    out += '<line x1="' + CX + '" y1="' + CY + '" x2="' + axe + '" y2="' + aye + '" stroke="#e8862a" stroke-width=".035" stroke-dasharray=".06 .04"/>';
+    if (T >= PH.roll[1]) out += '<text class="lbl o" x="' + (Math.min(CX, axe) - 0.07) + '" y="' + (CY + a * 0.62) + '" text-anchor="end">' + (T >= PH.rag ? 'a ≈ r' : 'apotema a') + '</text>';
+  }
   if (T >= PH.cut[1]) out += '<rect class="ghost" x="' + (x0a + s / 2) + '" y="' + (BASE - a) + '" width="' + (P / 2) + '" height="' + a + '"/>';
   for (var i = 0; i < n; i++){
     var th = -Math.PI / 2 + (2 * i + 1) * half;
     var p0 = fromApex(CX, CY, th);                                    // nel cerchio
     var p1 = fromApex(x0f + (i + .5) * s, BASE - a, DOWN);             // srotolato: tutti con la punta in su
-    var odd = i % 2 === 1, j = Math.floor(i / 2), p3, pose;
+    var odd = i >= n / 2, j = odd ? i - n / 2 : i, p3, pose;   // metà verde e metà arancione: due semicirconferenze
     p3 = odd ? fromApex(x0a + (j + 1) * s, BASE, UP) : fromApex(x0a + (j + .5) * s, BASE - a, DOWN);   // a denti
     // 1. srotolamento: ogni triangolo parte un po' dopo il precedente
     var k = 0.6, er = ease(eR * (1 + k) - k * i / n);
@@ -164,7 +175,7 @@ function draw(){
       var p2 = { x:p1.x, y:p1.y - lift - a / 3, p:UP };
       if (eL > 0) pose = { x:p1.x, y:lerp(p1.y, p2.y, eL), p:angLerp(DOWN, UP, eL, -1) };
       // 3. scendono tra i verdi, mentre i verdi si stringono: il morso
-      if (eB > 0) pose = { x:lerp(p2.x, p3.x, eB), y:lerp(p2.y, p3.y, Math.pow(eB, 2.2)), p:UP };
+      if (eB > 0) pose = { x:lerp(p2.x, p3.x, ease(Math.min(1, eB * 1.5))), y:lerp(p2.y, p3.y, Math.pow(eB, 2.2)), p:UP };
     } else if (eB > 0) pose = { x:lerp(p1.x, p3.x, eB), y:p1.y, p:DOWN };
     var dx = Math.cos(pose.p), dy = Math.sin(pose.p), ax = pose.x - dx * a * 2 / 3, ay = pose.y - dy * a * 2 / 3, mx = pose.x + dx * a / 3, my = pose.y + dy * a / 3, px = -dy * s / 2, py = dx * s / 2;
     var col = odd ? '#e8862a' : '#00e49a';
@@ -182,16 +193,14 @@ function draw(){
   if (T >= PH.base){
     out += '<line class="dim" x1="' + rx + '" y1="' + (BASE + 0.13) + '" x2="' + (rx + bw) + '" y2="' + (BASE + 0.13) + '"/><line class="dim" x1="' + rx + '" y1="' + (BASE + 0.05) + '" x2="' + rx + '" y2="' + (BASE + 0.21) + '"/><line class="dim" x1="' + (rx + bw) + '" y1="' + (BASE + 0.05) + '" x2="' + (rx + bw) + '" y2="' + (BASE + 0.21) + '"/>';
     out += '<text class="lbl m" x="' + CX + '" y="' + (BASE + 0.38) + '" text-anchor="middle">base = mezza circonferenza = C : 2</text>';
-    // la mezza circonferenza evidenziata sul cerchio
-    out += '<path d="M' + (CX - R) + ' ' + CY + ' A' + R + ' ' + R + ' 0 0 0 ' + (CX + R) + ' ' + CY + '" fill="none" stroke="#00e49a" stroke-width=".05"/>';
+    // la mezza circonferenza verde evidenziata sul cerchio
+    out += semi('#00e49a', 1, 1).replace('.035', '.07');
   }
   if (T >= PH.alt){
     var hx = rx + bw + 0.14;
     out += '<line class="dim" x1="' + hx + '" y1="' + (BASE - a) + '" x2="' + hx + '" y2="' + BASE + '"/>';
     out += '<text class="lbl o" x="' + (hx + 0.08) + '" y="' + (BASE - a / 2 - 0.05) + '">' + (T >= PH.rag ? 'a ≈ r' : 'altezza') + '</text>';
     out += '<text class="lbl o" x="' + (hx + 0.08) + '" y="' + (BASE - a / 2 + 0.17) + '">' + (T >= PH.rag ? '' : '= apotema a') + '</text>';
-    // apotema in un triangolo, poi raggio nel cerchio
-    out += '<line x1="' + CX + '" y1="' + CY + '" x2="' + CX + '" y2="' + (CY + a) + '" stroke="#e8862a" stroke-width=".04" stroke-dasharray=".06 .04"/>';
   }
   if (T >= PH.rag){
     out += '<line x1="' + CX + '" y1="' + CY + '" x2="' + (CX + R) + '" y2="' + CY + '" stroke="#e8862a" stroke-width=".04"/><text class="lbl o" x="' + (CX + R / 2) + '" y="' + (CY - 0.07) + '" text-anchor="middle">r</text>';
