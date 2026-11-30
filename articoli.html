@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Articoli – STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --mint:#00e49a; --orange:#e8862a; --txt:#dfe8e6; --muted:#8ba0a0; --card:#111926; --line:rgba(0,228,154,.18); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:transparent;color:var(--txt);font-family:'Roboto Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1050px;margin:0 auto;padding:16px 14px 30px}
+  .filters{display:grid;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px 8px;align-items:center}
+  .row .k{color:var(--muted);font-size:12px;min-width:7.5em}
+  .brick{position:relative;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;margin-top:5px;padding:7px 11px;border-radius:6px;
+    border:1.4px solid var(--c,#00e49a);background:transparent;color:var(--c,#00e49a);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .brick::before{content:"";position:absolute;top:-5px;left:4px;right:4px;height:5px;
+    background-image:linear-gradient(90deg,transparent 7px,var(--c,#00e49a) 7px 23px,transparent 23px);background-size:30px 5px;background-repeat:round no-repeat;border-radius:2px 2px 0 0}
+  .brick.on{background:var(--c,#00e49a);color:#08110c}
+  .brick .n{font-weight:400;opacity:.75;margin-left:4px}
+  .brick:disabled{opacity:.3;cursor:default}
+  .brick:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .search{flex:1;min-width:180px;font-family:inherit;font-size:13px;color:#fff;background:#0b111b;border:1.4px solid var(--line);border-radius:8px;padding:8px 10px}
+  .search:focus{outline:none;border-color:var(--mint)}
+  .count{color:var(--muted);font-size:12px;margin:14px 2px 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+  a.it{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--txt);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;transition:border-color .2s,transform .2s;min-width:0}
+  a.it:hover,a.it:focus-visible{border-color:var(--tc);transform:translateY(-2px);outline:none}
+  .it .ty{align-self:flex-start;font-size:10.5px;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:4px;background:var(--tc);color:#08110c}
+  .it .t{font-size:14px;font-weight:700;color:#fff;line-height:1.35}
+  .it .m{font-size:11px;color:var(--muted);margin-top:auto}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 10px;border:1.5px dashed var(--line);border-radius:12px}
+  @media (max-width:560px){ .row .k{min-width:100%} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="filters">
+    <div class="row" id="rSub"><span class="k">Materia</span></div>
+    <div class="row" id="rType"><span class="k">Tipo</span></div>
+    <div class="row"><span class="k">Cerca</span><input class="search" id="q" type="search" placeholder="es. vulcani, frazioni, Mendel…" aria-label="Cerca negli articoli"></div>
+  </div>
+  <div class="count" id="count" aria-live="polite">Carico gli articoli…</div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+(function(){
+  // materie = categorie del sito; tipo = etichetta tra parentesi quadre all'inizio del titolo
+  var SUBJ = [
+    { k:'all', l:'Tutte', c:'#dfe8e6' },
+    { k:'bio', l:'Biologia', ids:[784494990], c:'#53c24a' },
+    { k:'fcg', l:'Fisica/Chimica/Geoscienze', ids:[784494991], c:'#2fb5e8' },
+    { k:'mat', l:'Matematica', ids:[784494988], c:'#e8862a' },
+    { k:'var', l:'Varie', ids:[784494994], c:'#b48cff' }
+  ];
+  var TYPES = [
+    { k:'all', l:'Tutti', c:'#dfe8e6' },
+    { k:'LEZIONE', l:'Lezioni', c:'#00e49a' },
+    { k:'APP', l:'App', c:'#f2c230' },
+    { k:'ARTICOLO', l:'Articoli', c:'#7fe0ff' },
+    { k:'VIDEO', l:'Video', c:'#ff6b6b' },
+    { k:'MAPPA', l:'Mappe', c:'#ff9ad5' }
+  ];
+  var TC = {}; TYPES.forEach(function(t){ TC[t.k] = t.c; });
+  var state = { s:'all', t:'all', q:'' }, POSTS = [];
+  try { var h = new URLSearchParams(location.search); if (h.get('materia')) state.s = h.get('materia'); if (h.get('tipo')) state.t = h.get('tipo').toUpperCase(); } catch (e) {}
+  function el(id){ return document.getElementById(id); }
+  function dec(s){ var d = document.createElement('textarea'); d.innerHTML = s; return d.value; }
+  function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function subjOf(p){ return SUBJ.filter(function(s){ return s.ids && s.ids.some(function(id){ return p.cats.indexOf(id) >= 0; }); }); }
+  function match(p, s, t){
+    var S = SUBJ.find(function(x){ return x.k === s; });
+    var okS = s === 'all' || (S && S.ids.some(function(id){ return p.cats.indexOf(id) >= 0; }));
+    var okT = t === 'all' || p.type === t;
+    var okQ = !state.q || norm(p.title).indexOf(norm(state.q)) >= 0;
+    return okS && okT && okQ;
+  }
+  function chips(){
+    el('rSub').innerHTML = '<span class="k">Materia</span>' + SUBJ.map(function(s){
+      var n = POSTS.filter(function(p){ return match(p, s.k, state.t); }).length;
+      return '<button type="button" class="brick' + (state.s === s.k ? ' on' : '') + '" style="--c:' + s.c + '" data-s="' + s.k + '"' + (n || state.s === s.k ? '' : ' disabled') + '>' + s.l + '<span class="n">' + n + '</span></button>';
+    }).join('');
+    el('rType').innerHTML = '<span class="k">Tipo</span>' + TYPES.map(function(t){
+      var n = POSTS.filter(function(p){ return match(p, state.s, t.k); }).length;
+      return '<button type="button" class="brick' + (state.t === t.k ? ' on' : '') + '" style="--c:' + t.c + '" data-t="' + t.k + '"' + (n || state.t === t.k ? '' : ' disabled') + '>' + t.l + '<span class="n">' + n + '</span></button>';
+    }).join('');
+  }
+  function list(){
+    var L = POSTS.filter(function(p){ return match(p, state.s, state.t); });
+    el('count').textContent = L.length === 1 ? '1 contenuto' : L.length + ' contenuti';
+    el('grid').innerHTML = L.length ? L.map(function(p){
+      var subs = subjOf(p).map(function(s){ return s.l; }).join(' · ');
+      return '<a class="it" href="' + p.link + '" target="_top" style="--tc:' + (TC[p.type] || '#dfe8e6') + '"><span class="ty">' + p.type + '</span><span class="t">' + p.name + '</span>' +
+        '<span class="m">' + (subs ? subs + ' · ' : '') + p.date + '</span></a>';
+    }).join('') : '<div class="empty">Nessun contenuto con questi filtri. Prova a toglierne uno.</div>';
+  }
+  // la pagina sta nello stesso sito: adatto l'altezza del riquadro ogni volta che cambia l'elenco
+  function fit(){ try { var f = window.frameElement; if (f){ f.style.height = (document.documentElement.scrollHeight + 4) + 'px'; } } catch (e) {} }
+  function render(){ chips(); list(); requestAnimationFrame(fit); }
+  window.addEventListener('resize', function(){ requestAnimationFrame(fit); });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-s],button[data-t]'); if (!b || b.disabled) return;
+    if (b.dataset.s) state.s = b.dataset.s; else state.t = b.dataset.t;
+    render();
+  });
+  el('q').addEventListener('input', function(){ state.q = this.value.trim(); render(); });
+
+  var MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  function load(page, acc){
+    return fetch('/wp-json/wp/v2/posts?per_page=100&page=' + page + '&_fields=id,title,link,categories,date')
+      .then(function(r){ if (!r.ok) throw new Error(r.status); var tp = +r.headers.get('X-WP-TotalPages') || 1; return r.json().then(function(j){ return { j:j, tp:tp }; }); })
+      .then(function(o){ acc = acc.concat(o.j); return page < o.tp ? load(page + 1, acc) : acc; });
+  }
+  load(1, []).then(function(raw){
+    POSTS = raw.map(function(p){
+      var t = dec(p.title.rendered || ''), m = t.match(/^\s*\[([^\]]+)\]\s*(.*)$/);
+      if (!m) return null;
+      var d = new Date(p.date);
+      return { type:m[1].toUpperCase().trim(), name:m[2], title:t, link:p.link, cats:p.categories || [], date:d.getDate() + ' ' + MESI[d.getMonth()] + ' ' + d.getFullYear() };
+    }).filter(Boolean);
+    render();
+  }).catch(function(){
+    el('count').textContent = '';
+    el('grid').innerHTML = '<div class="empty">Non riesco a caricare l’elenco degli articoli in questo momento. Ricarica la pagina tra poco.</div>';
+  });
+})();
+</script>
+</body>
+</html>
