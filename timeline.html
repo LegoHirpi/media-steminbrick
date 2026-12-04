@@ -130,7 +130,7 @@
       <b>STEM in <span>brick</span></b>
     </div>
     <h1>Timeline dell'Universo<span class="dot">.</span></h1>
-    <p>Dal Big Bang a oggi in 42 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
+    <p>Dal Big Bang a oggi in 46 tappe. Scorri le schede, oppure tocca un punto della barra: è in scala, e mostra quanto è recente quasi tutto quello che conosciamo. Sotto, prova a comprimere la storia in un solo giorno.</p>
   </header>
 
   <div class="scale" id="scale" aria-label="Barra del tempo in scala"></div>
@@ -215,6 +215,9 @@ var EV = [
  { id:'pluri', a:1.6e9, t:'I primi organismi pluricellulari', c:'la comparsa dei primi pluricellulari', g:'f',
    d:'Alcune cellule restano unite e si dividono i compiti. Tra i più antichi pluricellulari ci sono alghe rosse fossili trovate in India.',
    f:'Bengtson et al., «Three-dimensional preservation of cellular and subcellular structures suggests 1.6 billion-year-old crown-group red algae», PLOS Biology 15 (2017).' },
+ { id:'snowball', a:717e6, l:'Tutta la Terra', t:'La Terra a palla di neve', c:'la Terra a palla di neve', g:'f',
+   d:'Per milioni di anni i ghiacci arrivano quasi fino all\'equatore e gli oceani gelano in superficie: la Terra, vista dallo spazio, sarebbe sembrata una palla di neve. Succede più volte tra 717 e 635 milioni di anni fa; una grande glaciazione c\'era già stata circa 2,4 miliardi di anni fa. Poi i gas dei vulcani riscaldano di nuovo il pianeta.',
+   f:'Macdonald et al., «Calibrating the Cryogenian», Science 327 (2010): inizio della glaciazione Sturtiana circa 716,5 milioni di anni fa. Hoffman et al., «A Neoproterozoic Snowball Earth», Science 281 (1998).' },
  { id:'animali', a:575e6, t:'I primi animali', c:'la comparsa dei primi animali', g:'f',
    d:'Nei mari compaiono animali dal corpo molle, a forma di disco, di foglia o di tubo: è la fauna di Ediacara.',
    f:'Narbonne, «The Ediacara biota: Neoproterozoic origin of animals and their ecosystems», Annual Review of Earth and Planetary Sciences 33 (2005): circa 575 milioni di anni.' },
@@ -260,6 +263,9 @@ var EV = [
  { id:'homo', l:'Africa orientale', a:2.8e6, t:'Il genere Homo', c:'la comparsa del genere Homo', g:'f',
    d:'Compaiono i primi rappresentanti del genere Homo, con un cervello più grande. Poco dopo fabbricano i primi strumenti di pietra.',
    f:'Villmoare et al., «Early Homo at 2.8 Ma from Ledi-Geraru, Afar, Ethiopia», Science 347 (2015).' },
+ { id:'glaciazioni', l:'Emisfero nord: Europa, Asia, America', a:2.58e6, t:'Inizia l\'età delle glaciazioni', c:'l\'inizio dell\'età delle glaciazioni', g:'m',
+   d:'Inizia il Quaternario, il periodo in cui viviamo ancora oggi. Il clima comincia ad alternare lunghe glaciazioni, in cui i ghiacci coprono il nord dell\'Europa e dell\'America, e interglaciali più caldi, come quello di oggi. Negli ultimi 800 000 anni ogni ciclo dura circa 100 000 anni. Homo erectus, i Neanderthal e Homo sapiens hanno attraversato decine di glaciazioni.',
+   f:'International Commission on Stratigraphy, International Chronostratigraphic Chart (v2023/09): inizio del Quaternario 2,58 milioni di anni fa. Lisiecki & Raymo, «A Pliocene-Pleistocene stack of 57 globally distributed benthic δ18O records», Paleoceanography 20 (2005).' },
  { id:'fuoco', l:'Africa', a:1e6, t:'L\'uso del fuoco', c:'il primo uso del fuoco', g:'m',
    d:'Homo erectus impara a usare il fuoco: per scaldarsi, difendersi e cuocere il cibo.',
    f:'Berna et al., «Microstratigraphic evidence of in situ fire in the Acheulean strata of Wonderwerk Cave», PNAS 109 (2012): circa 1 milione di anni.' },
@@ -275,6 +281,12 @@ var EV = [
  { id:'neanderthal', a:40000, l:'Europa e Asia occidentale', t:'Insieme ai Neanderthal, poi la loro estinzione', c:'l\'estinzione dei Neanderthal', g:'f',
    d:'In Europa e in Asia Homo sapiens incontra l\'uomo di Neanderthal: per migliaia di anni le due specie convivono e a volte hanno figli insieme. Circa 40 000 anni fa i Neanderthal si estinguono, ma un po\' del loro DNA è rimasto in noi.',
    f:'Higham et al., «The timing and spatiotemporal patterning of Neanderthal disappearance», Nature 512 (2014): scomparsa tra 41 000 e 39 000 anni fa. Green et al., Science 328 (2010): gli umani non africani hanno circa l\'1–4% di DNA neanderthaliano.' },
+ { id:'lgm', l:'Europa: le Alpi e il nord coperti dai ghiacci', a:21000, t:'L\'ultimo massimo glaciale', c:'l\'ultimo massimo glaciale', g:'m',
+   d:'È il momento più freddo dell\'ultima glaciazione. Ghiacci spessi fino a 3 km coprono il nord dell\'Europa e dell\'America; le Alpi sono un\'unica calotta. Il mare è circa 120 m più basso: l\'Adriatico settentrionale è una pianura e si cammina dall\'Asia all\'America. Homo sapiens, ormai l\'unica specie umana, vive nelle zone più miti, caccia mammut e renne e dipinge le grotte.',
+   f:'Clark et al., «The Last Glacial Maximum», Science 325 (2009): tra circa 26 500 e 19 000 anni fa. Lambeck et al., PNAS 111 (2014): livello del mare circa 120–130 m più basso di oggi.' },
+ { id:'olocene', l:'Tutta la Terra', a:11700, t:'Finisce l\'ultima glaciazione', c:'la fine dell\'ultima glaciazione', g:'f',
+   d:'I ghiacci si ritirano, il mare risale e i mammut scompaiono. Inizia l\'Olocene, un periodo interglaciale dal clima più caldo e stabile: proprio questo permette agli esseri umani di diventare agricoltori.',
+   f:'Walker et al., «Formal definition and dating of the GSSP for the base of the Holocene», Journal of Quaternary Science 24 (2009): 11 700 anni fa.' },
  { id:'agricoltura', l:'Mezzaluna fertile (Medio Oriente)', a:11500, t:'L\'agricoltura', c:'la nascita dell\'agricoltura', g:'f',
    d:'Nella Mezzaluna fertile gli esseri umani iniziano a coltivare cereali e allevare animali: nascono i primi villaggi stabili.',
    f:'Zeder, «The origins of agriculture in the Near East», Current Anthropology 52, S4 (2011): circa 11 500 anni fa.' },
@@ -329,6 +341,25 @@ function person(x, y, skin, cloth, hair, o){
   return s;
 }
 var SCENES = {
+ snowball: function(){ var s = '<rect width="200" height="120" fill="#05081a"/>' + stars(40, 717, 120);
+   s += '<defs>' + rad('sbg', '#ffffff', '#cfe6f5') + '</defs><g class="spin s" style="animation-duration:60s;transform-origin:100px 60px"><circle cx="100" cy="60" r="44" fill="#e6f2fb"/><path d="M62 52 q18 -6 30 4 q10 8 26 2 M70 78 q16 6 32 -4 q14 -8 26 0 M80 28 q10 8 24 4" stroke="#b8d4e8" stroke-width="2" fill="none"/><path d="M60 60 q8 -3 16 1" stroke="#7ab0d8" stroke-width="3" fill="none" opacity=".7"/></g>';
+   s += '<circle cx="100" cy="60" r="44" fill="none" stroke="#9fd0ff" stroke-width="3" opacity=".35"/><path d="M100 16 a44 44 0 0 1 0 88 a30 44 0 0 0 0 -88z" fill="#000" opacity=".35"/>';
+   return s + '<text x="100" y="116" fill="#cfe6f5" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">ghiaccio fino all\'equatore</text>'; },
+ glaciazioni: function(){ var s = sky('gl', '#9ec4dc', '#e6f0f6') + '<path d="M0 64 L40 30 L70 52 L100 22 L140 56 L170 34 L200 58 V120 H0z" fill="#8a94a0"/><path d="M28 40 L40 30 L52 40 L46 44 L40 40 L34 46z M88 32 L100 22 L112 32 L106 36 L100 32 L94 38z M160 42 L170 34 L180 42 L174 46 L170 42 L166 48z" fill="#fff"/>';
+   s += '<path d="M0 96 Q50 90 100 96 T200 96 V120 H0z" fill="#7a9a5a"/>';
+   s += '<path d="M60 46 Q100 40 140 50 L150 100 Q100 108 50 100z" fill="#eaf4fb" stroke="#b8d4e8" stroke-width="1"><animate attributeName="d" dur="6s" repeatCount="indefinite" values="M60 46 Q100 40 140 50 L150 100 Q100 108 50 100z;M80 46 Q100 42 120 50 L124 66 Q100 72 76 66z;M60 46 Q100 40 140 50 L150 100 Q100 108 50 100z"/></path>';
+   for (var k = 0; k < 14; k++) s += '<circle r="1.3" fill="#fff" cx="' + (8 + k * 14) + '"><animate attributeName="cy" from="-4" to="120" dur="' + (3 + (k % 4) * .7) + 's" begin="-' + (k * .45).toFixed(2) + 's" repeatCount="indefinite"/></circle>';
+   return s + '<g font-size="7" font-family="Roboto Mono,monospace" font-weight="700"><text x="6" y="12" fill="#2a4a6a">glaciale</text><text x="194" y="12" fill="#3a6a2a" text-anchor="end">interglaciale</text></g>'; },
+ lgm: function(){ var s = sky('lg', '#b8ccd8', '#eef3f6') + '<path d="M0 58 Q60 40 120 52 T200 46 V120 H0z" fill="#f4f8fb"/>' + ground(100, '#c8c0a0');
+   s += '<g class="bob" style="animation-duration:3s"><ellipse cx="62" cy="74" rx="26" ry="18" fill="#6b4226"/><circle cx="40" cy="66" r="12" fill="#6b4226"/><path d="M34 74 q-6 14 4 22" stroke="#6b4226" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 74 q-12 8 -6 16" stroke="#f4ead0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M46 88 v12 M58 90 v10 M72 90 v10 M82 86 v14" stroke="#5a3820" stroke-width="5" stroke-linecap="round"/><circle cx="37" cy="62" r="1.2" fill="#000"/><path d="M58 56 q10 -4 22 4" stroke="#4a2c18" stroke-width="3" fill="none"/></g>';
+   s += person(146, 48, '#8d5524', '#7a5a3a', '#1a1410', {h:1, left:true, aL:[-10, 8]}) + '<path d="M128 56 l-8 -26" stroke="#6b4a2b" stroke-width="1.6"/><polygon points="119,30 117,23 123,28" fill="#8a8a8a"/><path d="M140 62 h12 l2 18 h-16z" fill="#a08060" opacity=".85"/>';
+   for (var k = 0; k < 12; k++) s += '<circle r="1.2" fill="#fff" cx="' + (10 + k * 16) + '"><animate attributeName="cy" from="-4" to="120" dur="' + (3.4 + (k % 3) * .8) + 's" begin="-' + (k * .5).toFixed(2) + 's" repeatCount="indefinite"/></circle>';
+   return s + '<text x="100" y="116" fill="#3a3a3a" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">mare -120 m</text>'; },
+ olocene: function(){ var s = sky('ol', '#8ac8f0', '#e0f2ff') + '<circle cx="170" cy="22" r="11" fill="#ffe27a"/>' + sea(84, '#2f7fb0');
+   s += '<path d="M10 84 L20 50 L70 44 L80 84z" fill="#eaf4fb" stroke="#b8d4e8"><animate attributeName="d" dur="7s" repeatCount="indefinite" values="M10 84 L20 50 L70 44 L80 84z;M14 84 L22 70 L50 66 L58 84z;M10 84 L20 50 L70 44 L80 84z"/></path>';
+   for (var k = 0; k < 4; k++) s += '<circle r="1.6" fill="#9fd0ff" cx="' + (30 + k * 10) + '"><animate attributeName="cy" from="60" to="86" dur="1.6s" begin="-' + (k * .4) + 's" repeatCount="indefinite"/></circle>';
+   s += '<path d="M110 84 Q150 70 200 76 V90 H110z" fill="#6aa84f"/>' + tree(150, 78, 18, '#4f8f3f') + tree(178, 78, 22, '#4f8f3f');
+   return s + '<text x="100" y="116" fill="#fff" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">il mare risale</text>'; },
  bigbang: function(){ return '<defs>' + rad('bb', '#fff', '#ff7a1a') + '</defs><rect width="200" height="120" fill="#05030a"/><circle class="pulse" cx="100" cy="60" r="55" fill="url(#bb)"/><circle class="pulse" cx="100" cy="60" r="16" fill="#fff"/>' + stars(30, 3); },
  atomi: function(){ var s = sky('at', '#2a1640', '#0d0820'), r = rng(9); for (var i = 0; i < 14; i++){ var x = 10 + r() * 180, y = 10 + r() * 100; s += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="2.2" fill="#ff8a5b"/><ellipse class="spin" cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" rx="6" ry="2.5" fill="none" stroke="#9fd8ff" stroke-width=".6"/>'; } return s + '<text x="100" y="114" font-size="7" fill="#9fd8ff" text-anchor="middle" font-family="Roboto Mono,monospace">H · He</text>'; },
  stelle: function(){ return '<defs>' + rad('st', '#bfe3ff', '#3a6cff') + '</defs><rect width="200" height="120" fill="#04060f"/>' + stars(50, 7) + '<circle class="pulse" cx="70" cy="50" r="18" fill="url(#st)"/><circle cx="70" cy="50" r="5" fill="#fff"/><circle class="pulse" cx="150" cy="80" r="11" fill="url(#st)"/><circle cx="150" cy="80" r="3" fill="#fff"/>'; },
