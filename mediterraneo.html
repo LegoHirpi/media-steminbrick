@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timeline del Mediterraneo – STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --mint:#00e49a; --orange:#e8862a; --txt:#dfe8e6; --muted:#8ba0a0; --card:#111926; --line:rgba(0,228,154,.18); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:transparent;color:var(--txt);font-family:'Roboto Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1150px;margin:0 auto;padding:22px 14px 40px}
+  header.top{text-align:center;margin-bottom:16px}
+  .logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px}
+  .logo .mk{width:40px;height:26px}
+  .logo b{font-size:18px;letter-spacing:1px;color:#fff;font-weight:700}
+  .logo b span{color:var(--mint)}
+  header.top h1{margin:4px 0 6px;font-size:clamp(21px,3.6vw,30px);font-weight:700;color:#fff}
+  header.top h1 .dot{color:var(--orange)}
+  header.top p{margin:0 auto;max-width:680px;color:var(--muted);font-size:13px;line-height:1.55}
+  h2{color:#fff;font-size:18px;margin:30px 0 8px;text-align:center}
+  h2 .dot{color:var(--orange)}
+  .sub{color:var(--muted);font-size:12.5px;text-align:center;margin:0 auto 12px;max-width:700px;line-height:1.55}
+
+  /* barra del tempo in scala */
+  .scale{position:relative;height:46px;margin:6px 8px 4px}
+  .scale .track{position:absolute;left:0;right:0;top:18px;height:8px;border-radius:4px;
+    background:linear-gradient(90deg,#3b2a6b 0%,#1c2f6b 30%,#a14b1f 67%,#1e6f9a 75%,#1f8a5a 96%,#00e49a 100%)}
+  .scale .dotm{position:absolute;top:14px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#fff;opacity:.55;cursor:pointer;border:0;padding:0}
+  .scale .dotm.on{background:var(--orange);opacity:1;height:22px;top:11px;width:6px;margin-left:-3px}
+  .scale .lab{position:absolute;top:32px;font-size:10px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+  .scale .lab.l{transform:none}.scale .lab.r{transform:translateX(-100%)}
+  @media (max-width:520px){ .scale .lab.v{display:none} }
+  .scalenote{font-size:11.5px;color:var(--muted);text-align:center;margin:4px 0 12px}
+  .scalenote b{color:var(--orange)}
+
+  /* striscia scorrevole */
+  .stripwrap{position:relative}
+  .strip{overflow:hidden;touch-action:pan-y;cursor:grab;padding:6px 0 16px}
+  .track{display:flex;gap:14px;will-change:transform;transition:transform .5s cubic-bezier(.25,.8,.3,1)}
+  .track.drag{transition:none}
+  /* mentre il binario si muove (e sulle schede lontane) le animazioni stanno ferme: sui tablet il movimento resta fluido */
+  .track.moving *, .card.sleep *{animation-play-state:paused !important}
+  .card{contain:layout paint}
+  button{touch-action:manipulation}
+  .card{flex:0 0 min(300px,78vw);scroll-snap-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .card.on{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
+  .card svg{display:block;width:100%;height:auto;background:#05070d}
+  .card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .card .when{color:var(--orange);font-weight:700;font-size:12.5px}
+  .card h3{margin:0;color:#fff;font-size:15px;line-height:1.3}
+  .card p{margin:0;font-size:12px;line-height:1.55}
+  .card .src{margin-top:auto;padding-top:6px;font-size:10.5px;color:var(--muted);line-height:1.45;border-top:1px dashed rgba(139,160,160,.25)}
+  .card .where{font-size:11.5px;color:#4fd8ff;font-weight:700}
+  .card .n{float:right;color:var(--muted);font-size:11px}
+  .nav{display:flex;justify-content:center;gap:10px;margin-top:2px}
+
+  .brick{position:relative;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;margin-top:5px;padding:8px 13px;border-radius:6px;
+    border:1.4px solid var(--c,#00e49a);background:var(--c,#00e49a);color:#08110c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  /* bottoncini: uno ogni ~30px, distribuiti su tutta la lunghezza del mattoncino */
+  .brick::before{content:"";position:absolute;top:-5px;left:4px;right:4px;height:5px;
+    background-image:linear-gradient(90deg,transparent 7px,var(--c,#00e49a) 7px 23px,transparent 23px);background-size:30px 5px;background-repeat:round no-repeat;
+    border-radius:2px 2px 0 0}
+  .brick.ghost{background:transparent;color:var(--c,#00e49a)}
+  .brick:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+  /* calcolatore */
+  .calc{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 14px;font-size:14px;line-height:2.2;text-align:center}
+  .calc select{font-family:inherit;font-size:13px;font-weight:700;background:#0b111b;color:#fff;border:1.5px solid var(--mint);border-radius:8px;padding:6px 8px;max-width:100%}
+  .calc .clock{display:inline-block;font-size:clamp(24px,6vw,40px);font-weight:700;color:var(--mint);letter-spacing:1px;line-height:1.2;font-variant-numeric:tabular-nums}
+  .calc .res{margin-top:8px}
+  .calc .math{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
+  .calc .math b{color:var(--txt)}
+  .calc .err{color:#ff8a7a}
+  .dial{display:block;width:170px;height:170px;margin:10px auto 0}
+  .presets{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin-top:10px}
+  .presets .brick{font-size:11px;padding:6px 10px}
+
+  details.refs{margin-top:28px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+  details.refs summary{cursor:pointer;color:#fff;font-weight:700;font-size:13px}
+  details.refs ol{padding-left:20px;margin:8px 0 0}
+  details.refs b{color:var(--txt)}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+  footer .made{color:#fff}
+  footer .made b{color:var(--mint)}
+
+  @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes wave{to{transform:translateX(-40px)}}
+  @keyframes rain{0%{transform:translate(0,-30px);opacity:0}15%{opacity:.85}100%{transform:translate(-8px,62px);opacity:0}}
+  .rain line{animation:rain 1.1s linear infinite}
+  .tw{animation:tw 2.6s ease-in-out infinite}
+  @keyframes met{0%{transform:translate(0,0);opacity:0}10%{opacity:1}70%{transform:translate(-40px,32px);opacity:1}80%,100%{transform:translate(-44px,35px);opacity:0}}
+  .met{animation:met 3.3s ease-in infinite}
+  @keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:.9}100%{transform:translate(-30px,-38px) scale(2.2);opacity:0}}
+  @keyframes march{to{stroke-dashoffset:-16}}
+  .march{animation:march 1s linear infinite}
+  @keyframes fadeaway{0%,45%{opacity:1}75%,90%{opacity:.08}100%{opacity:1}}
+  .fadeaway{animation:fadeaway 9s ease-in-out infinite}
+  .puff{transform-box:fill-box;transform-origin:center;animation:puff 2.2s ease-out infinite}
+  @keyframes earth{to{transform:translateX(-30px)}}
+  .earth{animation:earth 6s linear infinite}
+  /* giorno e notte: un giro completo in 16 s; la notte arriva quando il Sole è sotto l'orizzonte */
+  .arm{transform-box:view-box;transform-origin:100px 130px;animation:spin 16s linear infinite}
+  @keyframes night{0%,18%{opacity:0}30%,70%{opacity:.62}82%,100%{opacity:0}}
+  .night{animation:night 16s linear infinite;pointer-events:none}
+  .pulse{animation:pulse 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .spin{animation:spin 40s linear infinite;transform-box:fill-box;transform-origin:center}
+  .spin.r{animation-direction:reverse;animation-duration:22s}.spin.s{animation-duration:10s}
+  .bob{animation:bob 3s ease-in-out infinite}
+  .wave{animation:wave 5s linear infinite}
+  @media (prefers-reduced-motion:reduce){.tw,.pulse,.spin,.bob,.wave,.rain line,.met,.earth,.arm,.night,.puff,.march,.fadeaway{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <svg class="mk" viewBox="0 0 40 26" aria-hidden="true">
+        <rect x="7" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="22" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#0a1f19" opacity=".22"/>
+      </svg>
+      <b>STEM in <span>brick</span></b>
+    </div>
+    <h1>Timeline del Mediterraneo<span class="dot">.</span></h1>
+    <p>Dalle antiche catene caledoniana ed ercinica al Mediterraneo di oggi in 34 tappe: come si muovono le placche, come nascono e muoiono gli oceani, e i grandi eventi del clima e della vita. Scorri le schede o tocca un punto della barra, che è in scala.</p>
+  </header>
+
+  <div class="scale" id="scale" aria-label="Barra del tempo in scala"></div>
+  <p class="scalenote">Barra in scala: il Mediterraneo come lo conosciamo, dopo la crisi di salinità, occupa solo l'ultimo <b id="pctAnim"></b> di questa storia.</p>
+
+  <div class="stripwrap">
+    <div class="strip" id="strip" tabindex="0" aria-label="Le tappe della storia del Mediterraneo"></div>
+  </div>
+  <div class="nav">
+    <button type="button" class="brick ghost" id="prev">◀ Indietro</button>
+    <button type="button" class="brick ghost" style="--c:#e8862a" id="first">⏮ Inizio</button>
+    <button type="button" class="brick ghost" id="next">Avanti ▶</button>
+  </div>
+
+  <h2>La storia in un giorno<span class="dot">.</span></h2>
+  <p class="sub">Comprimiamo il tempo in 24 ore: l'evento di partenza avviene a mezzanotte e oggi è la mezzanotte successiva. A che ora accade l'altro evento?</p>
+  <div class="calc">
+    Se a mezzanotte <span id="verbA">fosse avvenuto</span><br><select id="selA" aria-label="Evento di partenza"></select><br>
+    <span id="artB">allora</span> <select id="selB" aria-label="Evento da calcolare"></select><br>
+    <span id="verbB">sarebbe avvenuto</span> alle
+    <div class="res"><span class="clock" id="clock">--:--:--</span></div>
+    <svg class="dial" id="dial" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+    <div class="math" id="math"></div>
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <details class="refs">
+    <summary>Le fonti di tutte le date</summary>
+    <ol id="refs"></ol>
+    <p>Le date geologiche sono stime con un margine d'errore. Gli eventi tettonici, come l'apertura di un oceano o la nascita di una catena, durano milioni di anni: per questi la scheda indica un intervallo, e sulla barra il punto è a metà circa. Le ricostruzioni dei movimenti delle placche nel Mediterraneo sono ancora oggetto di studio e alcuni dettagli cambiano da un autore all'altro.</p>
+  </details>
+
+  <footer>
+    <p class="made">Realizzato da <b>Andrea Gramazio</b> per STEM in Brick</p>
+  </footer>
+</div>
+
+<script>
+/* ===================== LE TAPPE =====================
+   a = anni fa; g = genere ('m'/'f') del nome usato nel calcolatore; c = nome per il calcolatore */
+var NOW = new Date().getFullYear();
+var EV = [
+ { id:'caledoniana', l:'Scozia, Scandinavia, Groenlandia, Appalachi del nord', a:450e6, w:'tra 490 e 390 milioni di anni fa', t:'L\'orogenesi caledoniana', c:'l\'orogenesi caledoniana', g:'f',
+   d:'L\'oceano Giapeto si chiude: i continenti Laurentia (America del Nord), Baltica (Scandinavia) e la microplacca Avalonia si scontrano. Dove le placche si accavallano nasce una catena montuosa altissima. Ne restano le colline della Scozia e le montagne della Norvegia: sono le radici consumate di quella catena.',
+   f:'McKerrow, Mac Niocaill & Dewey, «The Caledonian Orogeny redefined», Journal of the Geological Society 157 (2000): fasi tra circa 490 e 390 milioni di anni fa, con lo scontro principale intorno a 430–420.' },
+ { id:'ordoviciano', l:'Gondwana, allora sopra il Polo Sud', a:445e6, t:'Ghiacci e la prima grande estinzione', c:'la glaciazione dell\'Ordoviciano', g:'f',
+   d:'Il grande continente Gondwana (Africa, Sud America, Antartide, India e Australia unite) si trova sopra il Polo Sud e si copre di ghiaccio. Il livello del mare scende e i mari si raffreddano: si estingue circa l\'85% delle specie marine. È la prima delle cinque grandi estinzioni.',
+   f:'Harper, Hammarlund & Rasmussen, «End Ordovician extinctions: a coincidence of causes», Gondwana Research 25 (2014). International Commission on Stratigraphy, Chart v2023/09: Hirnantiano, 445,2–443,8 milioni di anni fa.' },
+ { id:'ercinica', l:'Europa centrale, Sardegna, Corsica, Calabria, Alpi', a:330e6, w:'tra 380 e 280 milioni di anni fa', t:'L\'orogenesi ercinica', c:'l\'orogenesi ercinica', g:'f',
+   d:'Il Gondwana, da sud, si scontra con il continente del nord (Laurussia, nata dall\'orogenesi caledoniana). Si forma una catena lunga migliaia di chilometri, dagli Appalachi all\'Europa centrale. Le rocce più antiche d\'Italia vengono da qui: i graniti della Sardegna e della Corsica, le rocce della Sila e dell\'Aspromonte, il cuore cristallino di molte montagne delle Alpi.',
+   f:'Matte, «The Variscan collage and orogeny (480–290 Ma) and the tectonic definition of the Armorica microplate: a review», Terra Nova 13 (2001).' },
+ { id:'carbonifero', l:'Foreste vicino all’equatore, ghiacci sul Gondwana', a:310e6, w:'tra 340 e 290 milioni di anni fa', t:'Foreste di carbone e ghiacci al Polo Sud', c:'la glaciazione del Carbonifero', g:'f',
+   d:'Lungo l\'equatore crescono enormi foreste paludose di felci arboree ed equiseti giganti: i loro resti, sepolti, diventeranno il carbone. Le piante tolgono molta anidride carbonica dall\'aria e il clima si raffredda: il sud del Gondwana si copre di ghiacci per decine di milioni di anni.',
+   f:'Montañez & Poulsen, «The Late Paleozoic Ice Age: an evolving paradigm», Annual Review of Earth and Planetary Sciences 41 (2013).' },
+ { id:'pangea', l:'Tutta la Terra', a:290e6, w:'circa 300–280 milioni di anni fa', t:'Pangea: un solo supercontinente', c:'la formazione della Pangea', g:'f',
+   d:'Con l\'orogenesi ercinica quasi tutte le terre emerse sono unite in un unico supercontinente, la Pangea, circondato da un unico oceano, la Panthalassa. A est la Pangea ha la forma di una grande «C»: dentro la sua bocca c\'è un golfo oceanico, la Tetide. Il futuro Mediterraneo nascerà proprio dalla storia di questo oceano.',
+   f:'Stampfli & Borel, «A plate tectonic model for the Paleozoic and Mesozoic constrained by dynamic plate boundaries and restored synthetic oceanic isochrons», Earth and Planetary Science Letters 196 (2002).' },
+ { id:'neotetide', l:'Margine nord del Gondwana', a:270e6, w:'circa 280–260 milioni di anni fa', t:'Si apre la Neotetide', c:'l\'apertura della Neotetide', g:'f',
+   d:'Lungo il bordo nord del Gondwana la crosta si stira e si spacca: una lunga striscia di continente (i blocchi «cimmerici»: parti delle attuali Turchia, Iran e Tibet) si stacca e migra verso nord. Dietro di lei si apre un oceano nuovo, la Neotetide, mentre davanti la vecchia Paleotetide si restringe.',
+   f:'Şengör, «Mid-Mesozoic closure of Permo–Triassic Tethys and its implications», Nature 279 (1979). Stampfli & Borel, EPSL 196 (2002).' },
+ { id:'permiano', l:'Siberia, ma con effetti su tutta la Terra', a:251.9e6, t:'La grande estinzione del Permiano', c:'l\'estinzione del Permiano', g:'f',
+   d:'In Siberia enormi eruzioni vulcaniche coprono milioni di chilometri quadrati di lava e liberano gas che riscaldano il clima e rendono gli oceani acidi e poveri di ossigeno. Scompare circa il 90% delle specie marine: è la più grave estinzione della storia della Terra.',
+   f:'Burgess, Bowring & Shen, «High-precision timeline for Earth\'s most severe extinction», PNAS 111 (2014): 251,94 milioni di anni fa.' },
+ { id:'dinosauri', l:'Pangea (oggi Argentina)', a:231e6, t:'I primi dinosauri', c:'la comparsa dei primi dinosauri', g:'f',
+   d:'Nella Pangea compaiono i primi dinosauri: piccoli, bipedi e veloci. Domineranno le terre emerse per oltre 160 milioni di anni.',
+   f:'Martinez et al., «A basal dinosaur from the dawn of the dinosaur era in southwestern Pangaea», Science 331 (2011): circa 231 milioni di anni.' },
+ { id:'evaporiti', l:'Margine occidentale della Tetide: Europa, Italia, Nord Africa', a:220e6, w:'tra 237 e 201 milioni di anni fa', t:'Mari bassi e sali: le evaporiti del Triassico', c:'la deposizione delle evaporiti triassiche', g:'f',
+   d:'La Pangea comincia a stirarsi e l\'acqua della Tetide invade le zone ribassate con mari poco profondi (epicontinentali). Il clima è caldo e arido: l\'acqua evapora, il sale si concentra e sul fondo si depositano gesso, anidrite e salgemma, le evaporiti. In Italia sono le Anidriti di Burano, sotto l\'Appennino. Nei mari tropicali vicini crescono intanto le scogliere che oggi formano le Dolomiti.',
+   f:'Martinis & Pieri, «Alcune notizie sulla formazione evaporitica del Triassico superiore nell\'Italia centrale e meridionale», Memorie della Società Geologica Italiana 4 (1964). ICS Chart v2023/09: Triassico superiore, 237–201,4 milioni di anni fa.' },
+ { id:'paleotetide', l:'Bordo sud della Laurasia: dalla Turchia alla Cina', a:210e6, w:'circa 230–200 milioni di anni fa', t:'La Paleotetide scompare sotto la Laurasia', c:'la chiusura della Paleotetide', g:'f',
+   d:'Il fondo della vecchia Paleotetide, con la sua dorsale, finisce in subduzione sotto il bordo sud della Laurasia (la parte nord della Pangea: America del Nord, Europa e Asia). I blocchi cimmerici arrivano a scontrarsi con l\'Asia e la Paleotetide si chiude. Ora la Tetide è tutta Neotetide.',
+   f:'Şengör, Nature 279 (1979): orogenesi cimmerica. Stampfli & Borel, EPSL 196 (2002).' },
+ { id:'camp', l:'Tra America del Nord, Africa ed Europa', a:201.6e6, t:'La Pangea si spacca: lave ed estinzione', c:'l\'estinzione della fine del Triassico', g:'f',
+   d:'Lungo le fratture dove si aprirà l\'Atlantico escono enormi quantità di lava, la CAMP (Provincia Magmatica dell\'Atlantico Centrale). I gas cambiano il clima e scompare circa metà delle specie. I dinosauri sopravvivono e, liberi dai concorrenti, diventano i padroni della Terra.',
+   f:'Blackburn et al., «Zircon U-Pb geochronology links the end-Triassic extinction with the Central Atlantic Magmatic Province», Science 340 (2013): 201,56 milioni di anni fa.' },
+ { id:'atlcentrale', l:'Tra America del Nord e Africa nordoccidentale', a:185e6, w:'circa 190–180 milioni di anni fa', t:'Nasce l\'Atlantico centrale', c:'l\'apertura dell\'Atlantico centrale', g:'f',
+   d:'La Pangea si divide in due: a nord la Laurasia, a sud il Gondwana. Tra America del Nord e Africa la frattura diventa un oceano vero, con una dorsale al centro che produce nuovo fondale: è la prima parte dell\'Oceano Atlantico.',
+   f:'Labails et al., «An alternative early opening scenario for the Central Atlantic Ocean», Earth and Planetary Science Letters 297 (2010): primo fondale oceanico circa 190 milioni di anni fa.' },
+ { id:'ligure', l:'Tra Europa (con Iberia, Sardegna e Corsica) e Adria', a:165e6, w:'circa 170–160 milioni di anni fa', t:'L\'oceano ligure-piemontese', c:'l\'apertura dell\'oceano ligure-piemontese', g:'f',
+   d:'L\'apertura dell\'Atlantico centrale prosegue verso est lungo grandi faglie trasformi e apre un nuovo oceano stretto: l\'oceano ligure-piemontese (o Tetide alpina). Da una parte resta l\'Europa con l\'Iberia e, attaccate alla Provenza, la Sardegna e la Corsica; dall\'altra Adria, un promontorio dell\'Africa su cui poggiano gran parte dell\'Italia e l\'Adriatico. I resti del suo fondale sono le ofioliti, rocce verdi che oggi si trovano sul Monviso, in Liguria e nell\'Appennino.',
+   f:'Bill et al., «Radiolarite ages in Alpine-Mediterranean ophiolites: constraints on the oceanic spreading and the Tethys-Atlantic connection», GSA Bulletin 113 (2001).' },
+ { id:'piattaforme', l:'Adria: Appennino, Puglia, Campania', a:150e6, w:'tra 200 e 66 milioni di anni fa', t:'I mari tropicali di Adria', c:'la crescita delle piattaforme carbonatiche', g:'f',
+   d:'Su Adria, in mari caldi e bassi come le Bahamas di oggi, gusci, coralli e alghe si accumulano per decine di milioni di anni e formano strati di calcare spessi chilometri: le piattaforme carbonatiche. Sono le rocce di molti monti della Campania, come il Partenio, il Terminio e i Picentini, e del Gargano e delle Murge.',
+   f:'Bosellini, «Dynamics of Tethyan carbonate platforms», in Crevello et al. (a cura di), Controls on Carbonate Platform and Basin Development, SEPM Special Publication 44 (1989).' },
+ { id:'atlsud', l:'Tra Sud America e Africa', a:130e6, w:'circa 130 milioni di anni fa', t:'Si apre l\'Atlantico meridionale', c:'l\'apertura dell\'Atlantico meridionale', g:'f',
+   d:'Il Gondwana si rompe: il Sud America si stacca dall\'Africa come un pezzo di puzzle (le loro coste combaciano ancora). Questo nuovo oceano spinge l\'Africa a ruotare e, più tardi, a muoversi verso l\'Europa.',
+   f:'Torsvik et al., «A new scheme for the opening of the South Atlantic Ocean and the dissection of an Aptian salt basin», Geophysical Journal International 177 (2009).' },
+ { id:'scipionyx', l:'Pietraroja (Benevento)', a:110e6, w:'circa 110 milioni di anni fa', t:'Ciro, il dinosauro italiano', c:'la vita del dinosauro Ciro', g:'f',
+   d:'Su un\'isola di Adria vive un piccolo dinosauro carnivoro, Scipionyx samniticus, detto «Ciro». Il suo fossile, di un cucciolo lungo circa 50 cm, è eccezionale: si vedono persino l\'intestino e i muscoli. Dimostra che anche nei mari di Adria c\'erano terre emerse abitate dai dinosauri.',
+   f:'Dal Sasso & Signore, «Exceptional soft-tissue preservation in a theropod dinosaur from Italy», Nature 392 (1998).' },
+ { id:'bonarelli', l:'Oceani di tutta la Terra (in Italia: Gubbio, Marche)', a:93.9e6, t:'Oceani senza ossigeno: il livello Bonarelli', c:'la deposizione del livello Bonarelli', g:'f',
+   d:'Il clima del Cretacico è caldissimo e gli oceani restano per un po\' quasi senza ossigeno sul fondo. La materia organica non si decompone e si deposita uno strato nero, ricco di carbonio, dentro i calcari rosati. In Italia si chiama livello Bonarelli, dal geologo che lo descrisse.',
+   f:'Schlanger & Jenkyns, «Cretaceous oceanic anoxic events: causes and consequences», Geologie en Mijnbouw 55 (1976). ICS Chart v2023/09: limite Cenomaniano-Turoniano 93,9 milioni di anni fa.' },
+ { id:'convergenza', l:'Tra Africa (con Adria) ed Europa', a:85e6, w:'circa 100–85 milioni di anni fa', t:'L\'Africa torna verso l\'Europa', c:'l\'inizio della convergenza tra Africa ed Europa', g:'f',
+   d:'Con l\'apertura dell\'Atlantico meridionale l\'Africa cambia movimento e comincia ad avvicinarsi all\'Europa. L\'oceano ligure-piemontese inizia a scomparire in subduzione sotto Adria: è il primo passo verso le Alpi.',
+   f:'Rosenbaum, Lister & Duboz, «Relative motions of Africa, Iberia and Europe during Alpine orogeny», Tectonophysics 359 (2002).' },
+ { id:'altamura', l:'Altamura (Bari)', a:75e6, w:'circa 80–70 milioni di anni fa', t:'Le impronte di Altamura', c:'il passaggio dei dinosauri di Altamura', g:'m',
+   d:'Su una piana di fango calcareo di Adria, vicino al mare, passano centinaia di dinosauri e lasciano migliaia di impronte. Oggi la cava di Pontrelli, ad Altamura, è uno dei siti con più orme di dinosauri d\'Europa.',
+   f:'Nicosia et al., «The Late Cretaceous dinosaur tracksite near Altamura (Bari, southern Italy)», Geologica Romana 35 (1999).' },
+ { id:'kt', l:'Chicxulub (Messico); in Italia la gola del Bottaccione, Gubbio', a:66.04e6, t:'L\'asteroide, l\'iridio e la fine dei dinosauri', c:'l\'estinzione dei dinosauri', g:'f',
+   d:'Un asteroide largo circa 10 km cade nello Yucatán e si estinguono i dinosauri non aviani e circa tre quarti delle specie. La prova è in Italia: a Gubbio, tra i calcari del Cretacico e quelli del Paleocene, c\'è un sottile strato di argilla ricchissimo di iridio, un metallo raro sulla Terra ma comune negli asteroidi. Lo scoprirono Luis e Walter Alvarez nel 1980.',
+   f:'Alvarez et al., «Extraterrestrial cause for the Cretaceous-Tertiary extinction», Science 208 (1980). Renne et al., Science 339 (2013): 66,04 milioni di anni fa.' },
+ { id:'indiaasia', l:'Tra India e Asia', a:59e6, t:'L\'India urta l\'Asia: nasce l\'Himalaya', c:'lo scontro tra India e Asia', g:'m',
+   d:'Dopo aver attraversato la Neotetide a grande velocità, l\'India si scontra con l\'Asia. La Neotetide si chiude a est e comincia a crescere l\'Himalaya, la catena più alta del mondo: è il tratto orientale della catena alpino-himalayana, che va dalle Alpi al Sud-est asiatico.',
+   f:'Hu et al., «The timing of India-Asia collision onset», Earth-Science Reviews 160 (2016): inizio circa 59 milioni di anni fa.' },
+ { id:'petm', l:'Tutta la Terra', a:56e6, t:'Un riscaldamento improvviso', c:'il riscaldamento del Paleocene-Eocene', g:'m',
+   d:'In poche migliaia di anni enormi quantità di carbonio finiscono nell\'atmosfera e la temperatura media sale di circa 5–8 °C. Gli oceani diventano più acidi. È il riscaldamento naturale più simile a quello di oggi, ma molto più lento.',
+   f:'McInerney & Wing, «The Paleocene-Eocene Thermal Maximum: a perturbation of carbon cycle, climate, and biosphere with implications for the future», Annual Review of Earth and Planetary Sciences 39 (2011).' },
+ { id:'atlnord', l:'Tra Groenlandia ed Europa', a:55e6, w:'circa 56–54 milioni di anni fa', t:'Si apre l\'Atlantico settentrionale', c:'l\'apertura dell\'Atlantico settentrionale', g:'f',
+   d:'La Groenlandia si separa dall\'Europa con grandi eruzioni di lava (le colonne basaltiche dell\'Irlanda del Nord vengono da qui). Ora l\'Atlantico va da un polo all\'altro e l\'Islanda è un pezzo della sua dorsale che emerge dal mare.',
+   f:'Storey et al., «Paleocene-Eocene Thermal Maximum and the opening of the Northeast Atlantic», Science 316 (2007).' },
+ { id:'alpi', l:'Alpi, Pirenei, Carpazi', a:35e6, w:'circa 35–30 milioni di anni fa', t:'Adria contro l\'Europa: nascono le Alpi', c:'la nascita delle Alpi', g:'f',
+   d:'Chiuso l\'oceano ligure-piemontese, Adria si scontra con l\'Europa. Le rocce si piegano, si accavallano in grandi falde e salgono verso l\'alto: nascono le Alpi, con dentro pezzi dell\'antico fondale oceanico. È il tratto occidentale della catena alpino-himalayana.',
+   f:'Handy et al., «Reconciling plate-tectonic reconstructions of Alpine Tethys with the geological–geophysical record of spreading and subduction in the Alps», Earth-Science Reviews 102 (2010).' },
+ { id:'antartide', l:'Antartide', a:34e6, t:'L\'Antartide si copre di ghiaccio', c:'la glaciazione dell\'Antartide', g:'f',
+   d:'L\'anidride carbonica nell\'aria diminuisce e l\'Antartide, rimasta isolata al Polo Sud, si copre di una calotta di ghiaccio. La Terra passa da «serra» a «ghiacciaia»: da allora ci sono sempre ghiacci permanenti ai poli.',
+   f:'Zachos et al., «Trends, rhythms, and aberrations in global climate 65 Ma to present», Science 292 (2001).' },
+ { id:'sardegna', l:'Mar Ligure e Mediterraneo occidentale', a:20e6, w:'tra 30 e 15 milioni di anni fa', t:'La Sardegna e la Corsica si staccano e ruotano', c:'la rotazione del blocco sardo-corso', g:'f',
+   d:'La placca che scende in subduzione davanti al blocco sardo-corso arretra verso sud-est e «tira» il continente. La Sardegna e la Corsica, insieme a un pezzo dell\'attuale Calabria, si staccano dalla Provenza e ruotano in senso antiorario. Dietro di loro si apre il bacino liguro-provenzale, mentre davanti comincia a crescere l\'Appennino.',
+   f:'Gattacceca et al., «Miocene rotation of Sardinia: new paleomagnetic and geochronological constraints and geodynamic implications», Earth and Planetary Science Letters 258 (2007): rotazione tra circa 21 e 16 milioni di anni fa.' },
+ { id:'tirreno', l:'Mar Tirreno, Appennino, Calabria', a:10e6, w:'da circa 10 milioni di anni fa a oggi', t:'Si apre il Tirreno, cresce l\'Appennino', c:'l\'apertura del Tirreno', g:'f',
+   d:'La subduzione arretra ancora, verso est e sud-est. Dietro, la crosta si assottiglia e si apre il Mar Tirreno, con vulcani sottomarini come il Marsili; davanti, Adria si piega sotto l\'Appennino, che continua a crescere. La Calabria, un frammento di catena staccato dalla Sardegna, migra verso sud-est fino alla posizione di oggi.',
+   f:'Malinverno & Ryan, «Extension in the Tyrrhenian Sea and shortening in the Apennines as result of arc migration driven by sinking of the lithosphere», Tectonics 5 (1986).' },
+ { id:'messiniano', l:'Tutto il Mediterraneo', a:5.97e6, w:'tra 5,97 e 5,33 milioni di anni fa', t:'La crisi di salinità del Messiniano', c:'la crisi di salinità del Messiniano', g:'f',
+   d:'Il collegamento con l\'Atlantico, allora tra Spagna e Marocco, si restringe e si chiude. Il Mediterraneo evapora: il livello del mare scende di centinaia di metri, forse oltre mille, e sul fondo si depositano strati di gesso e salgemma spessi fino a 2 km. In Italia ne restano i gessi della Sicilia e della Vena del Gesso in Romagna. Lo scoprì nel 1970 una spedizione di perforazione con la geologa italiana Maria Bianca Cita.',
+   f:'Hsü, Ryan & Cita, «Late Miocene desiccation of the Mediterranean», Nature 242 (1973). Krijgsman et al., «Chronology, causes and progression of the Messinian salinity crisis», Nature 400 (1999).' },
+ { id:'zancleano', l:'Stretto di Gibilterra', a:5.33e6, t:'Il ritorno del mare', c:'il ritorno del mare nel Mediterraneo', g:'m',
+   d:'L\'Atlantico rompe la soglia di Gibilterra e si riversa nel Mediterraneo in un\'inondazione gigantesca: secondo alcuni studi il bacino si riempie in pochi mesi o pochi anni. Nasce il Mediterraneo come lo conosciamo, all\'inizio del Pliocene.',
+   f:'Garcia-Castellanos et al., «Catastrophic flood of the Mediterranean after the Messinian salinity crisis», Nature 462 (2009).' },
+ { id:'quaternario', l:'Mediterraneo e Alpi', a:2.58e6, t:'Inizia l\'età delle glaciazioni', c:'l\'inizio dell\'età delle glaciazioni', g:'m',
+   d:'Inizia il Quaternario: si alternano glaciazioni e periodi più caldi. Nelle fasi fredde i ghiacciai delle Alpi scendono fino alla pianura e il livello del Mediterraneo scende; nelle fasi calde risale. Nel frattempo nascono i vulcani di oggi: l\'Etna, il Vesuvio, i Campi Flegrei.',
+   f:'International Commission on Stratigraphy, Chart v2023/09: inizio del Quaternario 2,58 milioni di anni fa. Lisiecki & Raymo, Paleoceanography 20 (2005).' },
+ { id:'ignimbrite', l:'Campi Flegrei (Napoli)', a:39850, t:'La super-eruzione dei Campi Flegrei', c:'l\'eruzione dell\'Ignimbrite Campana', g:'f',
+   d:'Ai Campi Flegrei avviene l\'eruzione più grande del Mediterraneo degli ultimi 200 000 anni: l\'Ignimbrite Campana. I flussi di cenere e gas coprono tutta la Campania, anche l\'Irpinia, e la cenere arriva fino alla Russia. Il tufo grigio campano usato in tante costruzioni viene da qui.',
+   f:'Giaccio et al., «High-precision 14C and 40Ar/39Ar dating of the Campanian Ignimbrite (Y-5) reconciles the time-scales of climatic-cultural processes at 40 ka», Scientific Reports 7, 45940 (2017): 39 850 ± 140 anni fa.' },
+ { id:'lgm', l:'Mediterraneo: coste molto più ampie di oggi', a:21000, t:'L\'ultimo massimo glaciale', c:'l\'ultimo massimo glaciale', g:'m',
+   d:'È il momento più freddo dell\'ultima glaciazione. Le Alpi sono coperte da un\'unica calotta di ghiaccio e il mare è circa 120 m più basso di oggi: l\'Adriatico settentrionale è una grande pianura percorsa dal Po, e la Sicilia è quasi unita alla Calabria.',
+   f:'Clark et al., «The Last Glacial Maximum», Science 325 (2009). Lambeck et al., PNAS 111 (2014): livello del mare circa 120–130 m più basso.' },
+ { id:'olocene', l:'Tutta la Terra', a:11700, t:'Finisce l\'ultima glaciazione', c:'la fine dell\'ultima glaciazione', g:'f',
+   d:'I ghiacci si ritirano e il mare risale fino alle coste di oggi, sommergendo la pianura adriatica. Inizia l\'Olocene, un periodo dal clima caldo e stabile in cui nascono l\'agricoltura e le prime civiltà del Mediterraneo.',
+   f:'Walker et al., «Formal definition and dating of the GSSP for the base of the Holocene», Journal of Quaternary Science 24 (2009): 11 700 anni fa.' },
+ { id:'oggi', l:'Mediterraneo', a:0, w:'oggi e nei prossimi milioni di anni', t:'Il Mediterraneo si sta ancora chiudendo', c:'il Mediterraneo di oggi', g:'m',
+   d:'L\'Africa si avvicina ancora all\'Europa, di pochi millimetri all\'anno: i GPS lo misurano. I terremoti dell\'Appennino, come quello dell\'Irpinia del 1980, e i vulcani del Sud Italia sono segni che il movimento continua. Il Mediterraneo è ciò che resta della Tetide e, tra decine di milioni di anni, potrebbe chiudersi del tutto e lasciare al suo posto una nuova catena di montagne.',
+   f:'Nocquet, «Present-day kinematics of the Mediterranean: a comprehensive overview of GPS results», Tectonophysics 579 (2012).' }
+];
+
+/* ===================== LE SCENE ===================== */
+// piccolo generatore pseudo-casuale per le stelle, uguale a ogni apertura
+function rng(seed){ return function(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+function stars(n, seed, ymax){ var r = rng(seed), s = ''; for (var i = 0; i < n; i++){ s += '<circle class="tw" style="animation-duration:' + (1.8 + r() * 2.4).toFixed(2) + 's;animation-delay:' + (r() * 3).toFixed(2) + 's" cx="' + (r() * 200).toFixed(1) + '" cy="' + (r() * (ymax || 120)).toFixed(1) + '" r="' + (0.3 + r() * 0.8).toFixed(2) + '" fill="#fff"/>'; } return s; }
+function sky(id, a, b){ return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="200" height="120" fill="url(#' + id + ')"/>'; }
+function rad(id, c1, c2){ return '<radialGradient id="' + id + '"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '" stop-opacity="0"/></radialGradient>'; }
+// il mare: la massa d'acqua resta ferma, scorrono solo le onde in superficie (abbastanza lunghe da non lasciare mai un buco)
+function sea(y, c){ return '<rect x="0" y="' + (y + 1) + '" width="200" height="' + (120 - y) + '" fill="' + c + '"/><g class="wave"><path d="M-40 ' + (y + 2) + ' q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V' + (y + 3) + ' H-40z" fill="' + c + '"/></g>'; }
+function ground(y, c){ return '<path d="M0 ' + y + ' Q50 ' + (y - 6) + ' 100 ' + y + ' T200 ' + y + ' V120 H0z" fill="' + c + '"/>'; }
+function tree(x, y, h, c){ return '<rect x="' + (x - 1.5) + '" y="' + (y - h) + '" width="3" height="' + h + '" fill="#6b4a2b"/><circle cx="' + x + '" cy="' + (y - h) + '" r="' + (h * 0.45) + '" fill="' + c + '"/>'; }
+var DAY = [];
+function dayNight(svg, i){
+  var arm = '<g class="arm" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's"><circle cx="100" cy="16" r="15" fill="#ffe27a" opacity=".25"/><circle cx="100" cy="16" r="10" fill="#ffe27a"/><circle cx="100" cy="244" r="8" fill="#f4f0d8"/><circle cx="97" cy="242" r="2" fill="#d8d2b8"/></g>';
+  var night = '<g class="night" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's"><rect width="200" height="120" fill="#0a1030"/>' + stars(22, 90 + i, 60) + '</g>';
+  return svg.replace(/(<rect width="200" height="120" fill="url\(#\w+\)"\/>)/, '$1' + arm) + night;
+}
+// un omino: testa e braccia color pelle, tunica, capelli. y = cima della testa
+function person(x, y, skin, cloth, hair, o){
+  o = o || {}; var aL = o.aL || [-7, 13], aR = o.aR || [7, 13], h = o.h || 1, s = '<g transform="translate(' + x + ' ' + y + ') scale(' + h + ')">';
+  s += '<path d="M-3 35 l-2 15 M3 35 l2 15" stroke="' + skin + '" stroke-width="3.4" stroke-linecap="round"/>';
+  s += '<path d="M-5 17 l' + aL[0] + ' ' + aL[1] + ' M5 17 l' + aR[0] + ' ' + aR[1] + '" stroke="' + skin + '" stroke-width="3" stroke-linecap="round"/>';
+  s += '<path d="M-6 14 h12 l2 22 h-16z" fill="' + cloth + '"/><path d="M-6 14 h12 l2 22 h-16z" fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".8"/>';
+  s += '<circle cx="0" cy="7" r="6.5" fill="' + skin + '"/>' + (o.brow ? '<path d="M-6 4 h12" stroke="' + hair + '" stroke-width="2.6" stroke-linecap="round"/>' : '');
+  s += '<path d="M-6.8 6 q1 -8.5 6.8 -8.5 q6 0 6.8 8.5 q-3 -4 -6.8 -4 q-4 0 -6.8 4z" fill="' + hair + '"/>';
+  s += '<circle cx="' + (o.left ? -2.6 : 2.6) + '" cy="7" r="1" fill="#1a1a1a"/></g>';
+  return s;
+}
+/* ===================== AIUTI PER LE SEZIONI DELLA CROSTA ===================== */
+function lab(x, y, t, c, an){ return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#fff') + '" font-size="7" font-weight="700" text-anchor="' + (an || 'middle') + '" font-family="Roboto Mono,monospace">' + t + '</text>'; }
+function arr(x, y, dir, c, up){
+  c = c || '#fff';
+  var g = up ? '<path d="M' + x + ' ' + y + ' v-12" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/><path d="M' + (x - 4) + ' ' + (y - 12) + ' l4 -6 l4 6z" fill="' + c + '"/>'
+             : '<path d="M' + x + ' ' + y + ' h' + (dir * 12) + '" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/><path d="M' + (x + dir * 12) + ' ' + (y - 4) + ' l' + (dir * 6) + ' 4 l' + (-dir * 6) + ' 4z" fill="' + c + '"/>';
+  return '<g>' + g + '<animateTransform attributeName="transform" type="translate" values="0 0;' + (up ? '0 -3' : (dir * 3) + ' 0') + ';0 0" dur="1.6s" repeatCount="indefinite"/></g>';
+}
+var CR = '#c9a86a', CRs = '#8a6a3a', OC = '#3d4f63', MA = '#c45a26';
+function mantle(left){ return '<rect y="80" width="200" height="40" fill="' + MA + '"/><rect y="104" width="200" height="16" fill="#a8401e"/>' + (left ? lab(4, 116, 'mantello', '#ffd0b0', 'start') : lab(196, 116, 'mantello', '#ffd0b0', 'end')); }
+var SEC = {
+  collision: function(id, L, R, o){
+    var s = sky(id, '#bfe0f2', '#eef6fb') + mantle();
+    s += '<path d="M0 56 H200 V80 H0z" fill="' + CR + '" stroke="' + CRs + '"/><path d="M66 80 Q100 ' + (o.big ? 116 : 108) + ' 134 80z" fill="' + CR + '" stroke="' + CRs + '"/>';
+    if (o.granite) s += '<circle cx="90" cy="90" r="5" fill="#f0a8b8"/><circle cx="110" cy="88" r="4" fill="#f0a8b8"/><circle cx="100" cy="98" r="3.5" fill="#f0a8b8"/>';
+    var top = o.big ? 8 : 18;
+    s += '<g><animateTransform attributeName="transform" type="translate" values="0 16;0 0;0 0;0 16" keyTimes="0;.5;.92;1" dur="7s" repeatCount="indefinite"/>';
+    s += '<path d="M56 57 L76 ' + (top + 14) + ' L88 ' + (top + 24) + ' L100 ' + top + ' L112 ' + (top + 22) + ' L126 ' + (top + 12) + ' L144 57z" fill="#8a6a4a" stroke="#5a4028" stroke-width="1"/>';
+    s += '<path d="M95 ' + (top + 8) + ' L100 ' + top + ' L105 ' + (top + 8) + ' L100 ' + (top + 6) + 'z M72 ' + (top + 20) + ' L76 ' + (top + 14) + ' L80 ' + (top + 19) + 'z M122 ' + (top + 18) + ' L126 ' + (top + 12) + ' L130 ' + (top + 17) + 'z" fill="#fff"/>';
+    if (o.oph) s += '<path d="M90 46 l10 -8 l8 10 l-10 6z" fill="#3a9a5a"/>';
+    s += '</g><path d="M100 57 V100" stroke="#5a4028" stroke-width="1" stroke-dasharray="3 2"/>';
+    s += arr(10, 46, 1) + arr(190, 46, -1);
+    s += lab(32, 71, L) + lab(168, 71, R);
+    if (o.note) s += o.oph ? lab(100, 32, o.note, '#1a6a3a') : (o.big ? lab(40, 24, o.note, '#5a3a1a') : lab(100, top - 3, o.note, '#5a3a1a'));
+    return s;
+  },
+  rift: function(id, L, R, o){
+    var s = sky(id, '#bfe0f2', '#eef6fb') + mantle();
+    s += '<ellipse cx="100" cy="86" rx="20" ry="10" fill="#ff7a2a" class="pulse"/>';
+    s += '<path d="M84 64 H116 L112 80 H88z" fill="#2f7fb0"/>';
+    s += '<g><animateTransform attributeName="transform" type="translate" values="0 0;-6 0;0 0" dur="4s" repeatCount="indefinite"/><path d="M0 56 H86 L92 80 H0z" fill="' + CR + '" stroke="' + CRs + '"/>' + lab(40, 71, L) + '</g>';
+    s += '<g><animateTransform attributeName="transform" type="translate" values="0 0;6 0;0 0" dur="4s" repeatCount="indefinite"/><path d="M114 56 H200 V80 H108z" fill="' + CR + '" stroke="' + CRs + '"/>' + lab(156, 71, R) + '</g>';
+    if (o.lava) s += '<path d="M70 56 q10 -2 18 6 M112 62 q8 -8 20 -6" stroke="#ff5a1a" stroke-width="3" fill="none" class="tw"/>';
+    s += arr(70, 44, -1) + arr(130, 44, 1);
+    if (o.note) s += lab(100, 20, o.note, '#5a3a1a');
+    return s;
+  },
+  ocean: function(id, L, R, name, o){
+    o = o || {};
+    var s = sky(id, '#bfe0f2', '#eef6fb') + mantle() + '<rect y="40" width="200" height="40" fill="#2f7fb0"/>';
+    s += '<path d="M36 64 H164 V72 H36z" fill="' + OC + '"/><path d="M90 64 L100 56 L110 64z" fill="' + OC + '"/>';
+    s += '<ellipse cx="100" cy="78" rx="12" ry="7" fill="#ff7a2a" class="pulse"/>';
+    s += '<path d="M94 68 H44" stroke="#9fd0ff" stroke-width="1.6" stroke-dasharray="4 4" class="march"/><path d="M106 68 H156" stroke="#9fd0ff" stroke-width="1.6" stroke-dasharray="4 4" class="march"/>';
+    if (o.oph) s += '<path d="M60 64 h8 v4 h-8z M130 64 h8 v4 h-8z" fill="#3a9a5a"/>';
+    if (o.iceland) s += '<path d="M90 40 Q100 30 110 40z" fill="#6a6a6a"/>' + lab(100, 26, 'Islanda', '#3a3a3a');
+    s += '<path d="M0 34 H30 Q36 34 40 62 V80 H0z" fill="' + CR + '" stroke="' + CRs + '"/><path d="M200 34 H170 Q164 34 160 62 V80 H200z" fill="' + CR + '" stroke="' + CRs + '"/>';
+    s += lab(4, 28, L, '#3a2a1a', 'start') + lab(196, 28, R, '#3a2a1a', 'end') + lab(100, 52, name, '#fff') + lab(100, 92, 'dorsale', '#ffe0c0');
+    return s;
+  },
+  sub: function(id, O, C, note){
+    var s = sky(id, '#bfe0f2', '#eef6fb') + mantle(true) + '<rect y="40" width="124" height="22" fill="#2f7fb0"/>';
+    s += '<path d="M0 62 H112 Q140 66 172 120 L158 120 Q132 76 108 70 H0z" fill="' + OC + '"/>';
+    s += '<path d="M10 66 H108 Q130 70 152 108" stroke="#9fd0ff" stroke-width="1.6" fill="none" stroke-dasharray="4 4" class="march"/>';
+    if (note === 'dorsale') s += '<path d="M14 62 L24 54 L34 62z" fill="' + OC + '"/><ellipse cx="24" cy="72" rx="8" ry="4" fill="#ff7a2a" class="pulse"/>' + lab(24, 36, 'dorsale', '#3a3a3a');
+    s += '<path d="M118 36 H200 V80 H140 Q124 64 118 36z" fill="' + CR + '" stroke="' + CRs + '"/>';
+    s += '<path d="M146 37 L158 18 L170 37z" fill="#6a5a4a"/><path d="M156 21 l2 -3 l2 3z" fill="#ff5a1a"/>';
+    for (var k = 0; k < 3; k++) s += '<circle class="puff" style="animation-delay:-' + (k * .7) + 's" cx="158" cy="14" r="4" fill="#9a928a"/>';
+    s += '<path d="M158 36 Q150 60 146 84" stroke="#ff7a2a" stroke-width="2" fill="none" stroke-dasharray="3 3" class="march"/>';
+    s += lab(60, 54, O) + lab(172, 60, C, '#3a2a1a') + lab(114, 92, 'subduzione', '#fff');
+    return s;
+  }
+};
+
+var SCENES = {
+ /* ---- sezioni della crosta: blocchi riutilizzabili ---- */
+  permiano: function(){ return sky('pe', '#5a2a1a', '#a04a1a') + ground(96, '#3a2a25') + '<polygon points="60,96 90,40 120,96" fill="#2a1f1c"/><circle class="pulse" cx="90" cy="38" r="9" fill="#ff7a1a"/><path d="M90 40 q-20 -20 -40 -30 M90 40 q10 -24 30 -36" stroke="#5a4a4a" stroke-width="10" fill="none" opacity=".6" stroke-linecap="round"/><path d="M84 52 l-8 44 M96 52 l10 44" stroke="#ff5a1a" stroke-width="3"/><g fill="#d0c0a0" opacity=".8"><path d="M150 104 l14 0 l-2 4 l-10 0z"/><circle cx="168" cy="104" r="2"/></g>'; },
+  dinosauri: function(){ return sky('di', '#f0c890', '#ffe8c0') + ground(100, '#c09a5a') + '<g class="bob"><ellipse cx="100" cy="76" rx="20" ry="8" fill="#5a8a4a"/><path d="M118 72 q10 -14 16 -14 q6 0 4 6 q-6 2 -12 12z" fill="#5a8a4a"/><circle cx="133" cy="60" r="1.3" fill="#000"/><path d="M82 76 q-20 4 -34 -2" stroke="#5a8a4a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M96 82 l-2 18 M106 82 l2 18" stroke="#4a7a3a" stroke-width="3.5" stroke-linecap="round"/></g>' + tree(170, 100, 30, '#4f8f3f'); },
+  glaciazioni: function(){ var s = sky('gl', '#9ec4dc', '#e6f0f6') + '<path d="M0 64 L40 30 L70 52 L100 22 L140 56 L170 34 L200 58 V120 H0z" fill="#8a94a0"/><path d="M28 40 L40 30 L52 40 L46 44 L40 40 L34 46z M88 32 L100 22 L112 32 L106 36 L100 32 L94 38z M160 42 L170 34 L180 42 L174 46 L170 42 L166 48z" fill="#fff"/>';
+   s += '<path d="M0 96 Q50 90 100 96 T200 96 V120 H0z" fill="#7a9a5a"/>';
+   s += '<path d="M60 46 Q100 40 140 50 L150 100 Q100 108 50 100z" fill="#eaf4fb" stroke="#b8d4e8" stroke-width="1"><animate attributeName="d" dur="6s" repeatCount="indefinite" values="M60 46 Q100 40 140 50 L150 100 Q100 108 50 100z;M80 46 Q100 42 120 50 L124 66 Q100 72 76 66z;M60 46 Q100 40 140 50 L150 100 Q100 108 50 100z"/></path>';
+   for (var k = 0; k < 14; k++) s += '<circle r="1.3" fill="#fff" cx="' + (8 + k * 14) + '"><animate attributeName="cy" from="-4" to="120" dur="' + (3 + (k % 4) * .7) + 's" begin="-' + (k * .45).toFixed(2) + 's" repeatCount="indefinite"/></circle>';
+   return s + '<g font-size="7" font-family="Roboto Mono,monospace" font-weight="700"><text x="6" y="12" fill="#2a4a6a">glaciale</text><text x="194" y="12" fill="#3a6a2a" text-anchor="end">interglaciale</text></g>'; },
+  lgm: function(){ var s = sky('lg', '#b8ccd8', '#eef3f6') + '<path d="M0 58 Q60 40 120 52 T200 46 V120 H0z" fill="#f4f8fb"/>' + ground(100, '#c8c0a0');
+   s += '<g class="bob" style="animation-duration:3s"><ellipse cx="62" cy="74" rx="26" ry="18" fill="#6b4226"/><circle cx="40" cy="66" r="12" fill="#6b4226"/><path d="M34 74 q-6 14 4 22" stroke="#6b4226" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 74 q-12 8 -6 16" stroke="#f4ead0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M46 88 v12 M58 90 v10 M72 90 v10 M82 86 v14" stroke="#5a3820" stroke-width="5" stroke-linecap="round"/><circle cx="37" cy="62" r="1.2" fill="#000"/><path d="M58 56 q10 -4 22 4" stroke="#4a2c18" stroke-width="3" fill="none"/></g>';
+   s += person(146, 48, '#8d5524', '#7a5a3a', '#1a1410', {h:1, left:true, aL:[-10, 8]}) + '<path d="M128 56 l-8 -26" stroke="#6b4a2b" stroke-width="1.6"/><polygon points="119,30 117,23 123,28" fill="#8a8a8a"/><path d="M140 62 h12 l2 18 h-16z" fill="#a08060" opacity=".85"/>';
+   for (var k = 0; k < 12; k++) s += '<circle r="1.2" fill="#fff" cx="' + (10 + k * 16) + '"><animate attributeName="cy" from="-4" to="120" dur="' + (3.4 + (k % 3) * .8) + 's" begin="-' + (k * .5).toFixed(2) + 's" repeatCount="indefinite"/></circle>';
+   return s + '<text x="100" y="116" fill="#3a3a3a" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">mare -120 m</text>'; },
+  olocene: function(){ var s = sky('ol', '#8ac8f0', '#e0f2ff') + '<circle cx="170" cy="22" r="11" fill="#ffe27a"/>' + sea(84, '#2f7fb0');
+   s += '<path d="M10 84 L20 50 L70 44 L80 84z" fill="#eaf4fb" stroke="#b8d4e8"><animate attributeName="d" dur="7s" repeatCount="indefinite" values="M10 84 L20 50 L70 44 L80 84z;M14 84 L22 70 L50 66 L58 84z;M10 84 L20 50 L70 44 L80 84z"/></path>';
+   for (var k = 0; k < 4; k++) s += '<circle r="1.6" fill="#9fd0ff" cx="' + (30 + k * 10) + '"><animate attributeName="cy" from="60" to="86" dur="1.6s" begin="-' + (k * .4) + 's" repeatCount="indefinite"/></circle>';
+   s += '<path d="M110 84 Q150 70 200 76 V90 H110z" fill="#6aa84f"/>' + tree(150, 78, 18, '#4f8f3f') + tree(178, 78, 22, '#4f8f3f');
+   return s + '<text x="100" y="116" fill="#fff" font-size="7" text-anchor="middle" font-family="Roboto Mono,monospace">il mare risale</text>'; },
+ caledoniana: function(){ return SEC.collision('cl', 'Laurentia', 'Baltica', {}); },
+ ercinica: function(){ return SEC.collision('er', 'Gondwana', 'Laurussia', {granite:true, note:'graniti'}); },
+ alpi: function(){ return SEC.collision('al', 'Europa', 'Adria', {oph:true, note:'ofioliti'}); },
+ indiaasia: function(){ return SEC.collision('in', 'India', 'Asia', {big:true, note:'Himalaya'}); },
+ neotetide: function(){ return SEC.rift('nt', 'Gondwana', 'blocchi cimmerici', {note:'Neotetide'}); },
+ camp: function(){ return SEC.rift('ca', 'Nord America', 'Africa', {lava:true, note:'lave CAMP'}); },
+ atlcentrale: function(){ return SEC.ocean('ac', 'Nord America', 'Africa', 'Atlantico centrale'); },
+ ligure: function(){ return SEC.ocean('lg', 'Europa', 'Adria', 'oceano ligure-piemontese', {oph:true}); },
+ atlsud: function(){ return SEC.ocean('as', 'Sud America', 'Africa', 'Atlantico meridionale'); },
+ atlnord: function(){ return SEC.ocean('an', 'Groenlandia', 'Europa', 'Atlantico settentrionale', {iceland:true}); },
+ paleotetide: function(){ return SEC.sub('pt', 'Paleotetide', 'Laurasia', 'dorsale'); },
+ convergenza: function(){ return SEC.sub('cv', 'oceano ligure-piemontese', 'Adria', ''); },
+ ordoviciano: function(){ var s = sky('or', '#c8dcea', '#eef4f8') + '<path d="M0 60 Q40 40 90 50 L96 72 H0z" fill="#f4f9fc" stroke="#c8dcea"/>' + sea(70, '#3a7ab0');
+   s += '<g class="bob" style="animation-duration:4s"><ellipse cx="146" cy="100" rx="18" ry="9" fill="#8a6a4a"/><path d="M130 100 h32 M134 96 v8 M140 94 v12 M146 93 v14 M152 94 v12 M158 96 v8" stroke="#5a4028" stroke-width="1"/><ellipse cx="128" cy="100" rx="5" ry="6" fill="#7a5a3a"/></g>';
+   for (var k = 0; k < 10; k++) s += '<circle r="1.2" fill="#fff" cx="' + (6 + k * 9) + '"><animate attributeName="cy" from="-4" to="62" dur="' + (2.6 + (k % 3) * .6) + 's" begin="-' + (k * .4).toFixed(1) + 's" repeatCount="indefinite"/></circle>';
+   return s + lab(46, 30, 'ghiacci sul Gondwana', '#2a4a6a') + lab(146, 116, 'trilobite', '#fff'); },
+ carbonifero: function(){ var s = sky('cb', '#9ac8a0', '#d8f0d0') + '<rect y="84" width="200" height="36" fill="#3a2a1a"/><rect y="94" width="200" height="5" fill="#111"/><rect y="104" width="200" height="4" fill="#111"/><rect y="112" width="200" height="3" fill="#111"/>' + '<path d="M0 84 Q50 78 100 84 T200 84 V88 H0z" fill="#4a6a2a"/>';
+   [[30, 40], [70, 52], [118, 46], [160, 56]].forEach(function(t){ s += '<rect x="' + (t[0] - 2) + '" y="' + (84 - t[1]) + '" width="4" height="' + t[1] + '" fill="#5a4a2a"/>'; for (var k = 0; k < 6; k++){ var an = -150 + k * 24; s += '<path d="M' + t[0] + ' ' + (84 - t[1]) + ' q' + (Math.cos(an * Math.PI / 180) * 12).toFixed(1) + ' ' + (Math.sin(an * Math.PI / 180) * 12 - 4).toFixed(1) + ' ' + (Math.cos(an * Math.PI / 180) * 22).toFixed(1) + ' ' + (Math.sin(an * Math.PI / 180) * 16 + 8).toFixed(1) + '" stroke="#3f8a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'; } });
+   return s + lab(100, 118, 'strati di carbone', '#f0d080'); },
+ pangea: function(){ var s = '<rect width="200" height="120" fill="#1e5a8a"/><g>' + '<path d="M28 18 Q80 4 142 14 Q172 22 170 44 Q150 46 130 54 Q110 64 128 74 Q156 82 152 98 Q122 116 78 110 Q40 104 38 80 Q22 54 28 18z" fill="#c9a86a" stroke="#8a6a3a" stroke-width="1.2"/></g>';
+   s += '<path d="M60 38 q20 18 60 12" stroke="#7a5a3a" stroke-width="2" fill="none" stroke-dasharray="3 2"/>';
+   return s + lab(86, 30, 'LAURASIA', '#5a3a1a') + lab(84, 92, 'GONDWANA', '#5a3a1a') + lab(160, 64, 'TETIDE', '#bfe6ff') + lab(186, 112, 'Panthalassa', '#9fd0ff', 'end') + lab(92, 50, 'catena ercinica', '#5a3a1a'); },
+ evaporiti: function(){ var s = sky('ev', '#f6d08a', '#fff0c8') + '<circle cx="160" cy="22" r="14" fill="#ffd23a"/><circle cx="160" cy="22" r="20" fill="#ffd23a" opacity=".25"/>';
+   s += '<rect y="60" width="200" height="22" fill="#5ab0c0"/><rect y="82" width="200" height="38" fill="#c9a86a"/>';
+   s += '<rect y="76" width="200" height="6" fill="#f4f0ea"><animate attributeName="height" values="2;8;2" dur="6s" repeatCount="indefinite"/><animate attributeName="y" values="80;74;80" dur="6s" repeatCount="indefinite"/></rect>';
+   for (var k = 0; k < 8; k++) s += '<path d="M' + (14 + k * 24) + ' 58 q3 -5 0 -10 q-3 -5 0 -10" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"><animateTransform attributeName="transform" type="translate" values="0 0;0 -16" dur="2.4s" begin="-' + (k * .3).toFixed(1) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="2.4s" begin="-' + (k * .3).toFixed(1) + 's" repeatCount="indefinite"/></path>';
+   for (var j = 0; j < 9; j++) s += '<rect x="' + (12 + j * 21) + '" y="86" width="5" height="5" fill="#fff" transform="rotate(' + (j * 17 % 40) + ' ' + (14 + j * 21) + ' 88)"/>';
+   return s + lab(100, 104, 'gesso, anidrite, salgemma', '#4a3010') + lab(8, 14, 'clima caldo e arido', '#7a4a10', 'start'); },
+ piattaforme: function(){ var s = sky('pf', '#7fd8e8', '#d8f6fa') + '<rect y="48" width="200" height="34" fill="#38c0d0" opacity=".9"/>' + '<rect y="82" width="200" height="38" fill="#ece4d0"/>';
+   for (var r = 0; r < 4; r++) s += '<path d="M0 ' + (88 + r * 8) + ' H200" stroke="#c8bca0" stroke-width="1"/>';
+   [[30, '#ff7a8a'], [60, '#ffb04a'], [100, '#ff7aa8'], [140, '#ffa07a'], [172, '#f08ac0']].forEach(function(c, k){ s += '<g class="bob" style="animation-delay:-' + k * .5 + 's"><path d="M' + c[0] + ' 82 q-6 -10 -2 -18 M' + c[0] + ' 82 q0 -14 4 -20 M' + c[0] + ' 82 q6 -8 10 -12" stroke="' + c[1] + '" stroke-width="3" fill="none" stroke-linecap="round"/></g>'; });
+   s += '<path d="M80 82 l4 -14 l4 14z M120 82 l3 -12 l3 12z" fill="#d8c8a0" stroke="#8a7a5a" stroke-width=".8"/>';
+   s += '<g class="bob" style="animation-duration:3s"><path d="M110 60 q8 -6 16 0 q-8 6 -16 0z M126 60 l5 -4 v8z" fill="#ffd23a"/></g>';
+   return s + lab(100, 116, 'strati di calcare: diventeranno montagne', '#6a5a3a') + lab(8, 14, 'mare caldo e basso', '#1a5a6a', 'start'); },
+ scipionyx: function(){ var s = '<rect width="200" height="120" fill="#e8dcc0"/>'; var r = rng(110); for (var k = 0; k < 30; k++) s += '<circle cx="' + (r() * 200).toFixed(0) + '" cy="' + (r() * 120).toFixed(0) + '" r="' + (r() * 1.6 + .4).toFixed(1) + '" fill="#c8b890"/>';
+   s += '<g stroke="#5a4028" stroke-width="2" fill="none" stroke-linecap="round"><path d="M40 62 q20 -10 50 -6 q30 4 50 -2 q16 -4 30 4"/><path d="M40 62 q-8 -6 -16 -4 q-6 4 0 8 q8 2 16 -4"/><path d="M90 58 l-4 22 l-6 10 M110 58 l4 22 l8 8"/><path d="M60 58 l4 14 l6 4 M66 58 l2 12"/>';
+   for (var v = 0; v < 12; v++) s += '<path d="M' + (50 + v * 9) + ' ' + (56 - (v < 6 ? v : 12 - v) * .6) + ' v-4"/>';
+   s += '</g><path d="M66 66 q14 10 30 2" stroke="#b05a3a" stroke-width="3" fill="none" opacity=".7"/>';
+   return s + lab(100, 108, 'Scipionyx samniticus «Ciro»', '#5a4028') + lab(81, 82, 'intestino', '#b05a3a'); },
+ bonarelli: function(){ var s = '<rect width="200" height="120" fill="#e8b8a8"/>'; for (var k = 0; k < 7; k++) s += '<rect y="' + (k * 17) + '" width="200" height="1.4" fill="#c88a78"/>';
+   s += '<rect y="54" width="200" height="10" fill="#1a1a1a"><animate attributeName="opacity" values="1;.75;1" dur="2.5s" repeatCount="indefinite"/></rect>';
+   s += person(170, 66, '#e0ac69', '#3a6a9a', '#3a2414', {h:.9, left:true, aL:[-12, -2]});
+   return s + lab(8, 50, 'livello Bonarelli: argille nere', '#1a1a1a', 'start') + lab(8, 80, 'calcari rosati (Scaglia)', '#6a3a2a', 'start') + lab(8, 14, 'Gubbio', '#6a3a2a', 'start'); },
+ altamura: function(){ var s = '<rect width="200" height="120" fill="#efe6d2"/>'; for (var k = 0; k < 5; k++) s += '<path d="M0 ' + (20 + k * 22) + ' Q100 ' + (14 + k * 22) + ' 200 ' + (22 + k * 22) + '" stroke="#ddd0b4" stroke-width="1" fill="none"/>';
+   function foot(x, y, a, o){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ')" opacity="' + o + '"><ellipse cx="0" cy="0" rx="4" ry="5" fill="#b8a27a"/><path d="M0 -4 l0 -9 M-3 -3 l-6 -7 M3 -3 l6 -7" stroke="#b8a27a" stroke-width="3" stroke-linecap="round"/></g>'; }
+   for (var i = 0; i < 7; i++){ s += '<g><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="7s" begin="' + (i * .5) + 's" repeatCount="indefinite"/>' + foot(20 + i * 26, 76 - (i % 2) * 14, 80, 1) + '</g>'; }
+   for (var j = 0; j < 5; j++) s += foot(40 + j * 30, 34 + (j % 2) * 10, 100, .55);
+   return s + lab(100, 114, 'orme su calcare: cava Pontrelli', '#6a5a3a'); },
+ kt: function(){ var s = '<rect width="200" height="120" fill="#e8c8b0"/><rect y="0" width="200" height="56" fill="#d8b8a4"/>';
+   for (var k = 0; k < 4; k++) s += '<rect y="' + (64 + k * 14) + '" width="200" height="1.2" fill="#c09884"/><rect y="' + (8 + k * 12) + '" width="200" height="1.2" fill="#b8988a"/>';
+   s += '<rect y="56" width="200" height="6" fill="#4a3a32"/><rect y="56" width="200" height="6" fill="#c8a8ff" opacity=".4"><animate attributeName="opacity" values=".1;.6;.1" dur="2s" repeatCount="indefinite"/></rect>';
+   s += '<g class="met"><circle cx="186" cy="10" r="4" fill="#ffb04a"/><path d="M190 6 l14 -10" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/></g>';
+   return s + lab(6, 52, 'Paleocene', '#6a4a3a', 'start') + lab(6, 74, 'Cretacico', '#6a4a3a', 'start') + '<g><rect x="128" y="50" width="64" height="18" rx="4" fill="#fff" opacity=".85"/>' + lab(160, 62, 'Ir: iridio!', '#5a2a9a') + '</g>'; },
+ petm: function(){ var s = sky('pm', '#f0b070', '#ffe0b0') + ground(98, '#9a7a4a');
+   s += '<rect x="92" y="14" width="16" height="78" rx="8" fill="#fff" stroke="#8a6a4a" stroke-width="1.4"/><circle cx="100" cy="94" r="11" fill="#e8402a" stroke="#8a6a4a" stroke-width="1.4"/>';
+   s += '<rect x="96" y="40" width="8" height="52" fill="#e8402a"><animate attributeName="y" values="70;24;24;70" keyTimes="0;.5;.9;1" dur="6s" repeatCount="indefinite"/><animate attributeName="height" values="22;68;68;22" keyTimes="0;.5;.9;1" dur="6s" repeatCount="indefinite"/></rect>';
+   return s + lab(150, 40, '+5–8 °C', '#a02a10') + lab(150, 52, 'in pochi millenni', '#7a3a10'); },
+ antartide: function(){ var s = '<rect width="200" height="120" fill="#05081a"/>' + stars(30, 34, 120) + '<circle cx="100" cy="60" r="46" fill="#2a6fb0"/>';
+   s += '<path d="M70 40 q20 -10 40 6 q-10 14 -30 8z M120 70 q20 -6 22 12 q-14 6 -22 -12z" fill="#7aa85a"/>';
+   s += '<ellipse cx="100" cy="98" rx="30" ry="8" fill="#fff"><animate attributeName="rx" values="6;32;32;6" keyTimes="0;.5;.9;1" dur="7s" repeatCount="indefinite"/></ellipse>';
+   return s + lab(100, 116, 'calotta antartica', '#cfe6f5'); },
+ sardegna: function(){ var s = '<rect width="200" height="120" fill="#2f7fb0"/>';
+   s += '<path d="M0 0 H200 V14 Q150 16 120 12 Q96 30 70 22 Q40 24 20 40 L0 44z" fill="#c9a86a" stroke="#8a6a3a"/>';
+   s += '<path d="M0 44 L20 40 L30 60 L22 90 L0 96z" fill="#c9a86a" stroke="#8a6a3a"/>';
+   s += '<path d="M140 12 Q150 40 170 64 Q186 84 190 110 L200 110 V12z" fill="#c9a86a" stroke="#8a6a3a" opacity=".55"/>';
+   s += '<path d="M60 26 Q64 60 50 100" stroke="#1a4a7a" stroke-width="26" fill="none" opacity=".5"><animate attributeName="opacity" values="0;.6;.6;0" keyTimes="0;.5;.9;1" dur="8s" repeatCount="indefinite"/></path>';
+   s += '<g><animateTransform attributeName="transform" type="rotate" values="45 82 22;0 82 22;0 82 22;45 82 22" keyTimes="0;.5;.9;1" dur="8s" repeatCount="indefinite"/>';
+   s += '<path d="M78 22 q10 -4 12 6 q2 10 -2 18 q-8 4 -10 -6z" fill="#d8b878" stroke="#8a6a3a"/><path d="M76 52 q14 -4 16 8 q4 18 -2 30 q-10 6 -14 -6 q-6 -16 0 -32z" fill="#d8b878" stroke="#8a6a3a"/>';
+   s += '<path d="M96 92 q10 2 8 12" stroke="#e8862a" stroke-width="5" fill="none" stroke-linecap="round"/></g>';
+   return s + lab(150, 8, 'Europa', '#5a3a1a') + lab(10, 70, 'Iberia', '#5a3a1a', 'start') + lab(180, 98, 'Adria', '#5a3a1a', 'end') + lab(100, 116, 'il blocco sardo-corso ruota', '#fff'); },
+ tirreno: function(){ var s = '<rect width="200" height="120" fill="#2f7fb0"/>';
+   s += '<path d="M40 10 q12 -2 14 10 q2 10 -2 18 q-10 4 -12 -8z M36 46 q14 -4 16 8 q4 18 -2 30 q-10 6 -14 -6 q-6 -16 0 -32z" fill="#d8b878" stroke="#8a6a3a"/>';
+   s += '<path d="M90 0 Q110 30 140 50 Q160 62 166 80 L200 80 V0z" fill="#c9a86a" stroke="#8a6a3a"/>';
+   s += '<path d="M90 0 Q110 30 140 50" stroke="#7a5a3a" stroke-width="3" fill="none" stroke-dasharray="4 3"/>';
+   s += '<g><animateTransform attributeName="transform" type="translate" values="-40 -30;0 0;0 0;-40 -30" keyTimes="0;.55;.9;1" dur="8s" repeatCount="indefinite"/><path d="M150 84 q8 -4 12 4 q2 12 -6 22 q-6 6 -10 0 q4 -10 4 -26z" fill="#e8862a" stroke="#8a4a1a"/></g>';
+   s += '<circle cx="96" cy="64" r="3" fill="#ff5a2a" class="pulse"/>';
+   return s + lab(100, 50, 'Tirreno', '#bfe6ff') + lab(96, 76, 'Marsili', '#ffd0b0') + lab(176, 30, 'Appennino', '#5a3a1a') + lab(150, 116, 'Calabria', '#fff') + lab(46, 116, 'Sardegna', '#fff'); },
+ messiniano: function(){ var s = sky('ms', '#f6d08a', '#fff0c8') + '<path d="M0 30 L30 30 Q50 30 60 70 Q100 110 140 70 Q150 30 170 30 L200 30 V120 H0z" fill="#b8925a"/>';
+   s += '<clipPath id="msb"><path d="M30 30 Q50 30 60 70 Q100 110 140 70 Q150 30 170 30z"/></clipPath>';
+   s += '<g clip-path="url(#msb)"><rect x="0" y="34" width="200" height="90" fill="#2f7fb0"><animate attributeName="y" values="32;78;78;32" keyTimes="0;.6;.9;1" dur="8s" repeatCount="indefinite"/></rect>';
+   s += '<rect x="0" y="92" width="200" height="20" fill="#f4f0ea"><animate attributeName="y" values="104;84;84;104" keyTimes="0;.6;.9;1" dur="8s" repeatCount="indefinite"/></rect></g>';
+   s += '<circle cx="176" cy="14" r="9" fill="#ffd23a"/>';
+   return s + lab(16, 26, 'Gibilterra chiuso', '#7a4a10', 'start') + lab(100, 116, 'gesso e salgemma sul fondo', '#5a3a1a'); },
+ zancleano: function(){ var s = sky('zc', '#9ad0f0', '#e0f2ff') + '<path d="M0 34 H40 Q50 34 60 70 Q100 110 140 70 Q150 30 170 30 L200 30 V120 H0z" fill="#b8925a"/><rect x="0" y="22" width="40" height="12" fill="#2f7fb0"/>';
+   s += '<clipPath id="zcb"><path d="M40 34 Q50 34 60 70 Q100 110 140 70 Q150 30 170 30 H40z"/></clipPath><g clip-path="url(#zcb)"><rect x="0" y="100" width="200" height="40" fill="#2f7fb0"><animate attributeName="y" values="96;36;36;96" keyTimes="0;.7;.95;1" dur="8s" repeatCount="indefinite"/></rect><rect x="0" y="96" width="200" height="6" fill="#f4f0ea" opacity=".8"/></g>';
+   for (var k = 0; k < 5; k++) s += '<path d="M' + (38 + k * 2) + ' 30 q8 10 10 40" stroke="#bfe6ff" stroke-width="2" fill="none" stroke-dasharray="6 5" class="march" style="animation-duration:.5s"/>';
+   return s + lab(4, 16, 'Atlantico', '#1a4a7a', 'start') + lab(110, 116, 'il mare ritorna', '#fff'); },
+ quaternario: function(){ return SCENES.glaciazioni(); },
+ ignimbrite: function(){ var s = sky('ig', '#8a8a96', '#d8d4d0') + ground(96, '#7a6a5a');
+   s += '<path d="M40 96 L80 70 L120 70 L160 96z" fill="#5a4a40"/>';
+   for (var k = 0; k < 6; k++) s += '<circle class="puff" style="animation-delay:-' + (k * .4).toFixed(1) + 's" cx="100" cy="60" r="' + (10 + k * 2) + '" fill="#9a928a" opacity=".8"/>';
+   s += '<path d="M0 96 Q50 90 100 96 T200 96 V104 H0z" fill="#b0a898"><animate attributeName="opacity" values=".3;1;.3" dur="3s" repeatCount="indefinite"/></path>';
+   return s + lab(100, 116, 'Campi Flegrei · tufo grigio campano', '#fff'); },
+ oggi: function(){ var s = '<rect width="200" height="120" fill="#2f7fb0"/><path d="M0 0 H200 V20 Q170 26 140 18 Q120 30 100 24 Q70 30 40 22 Q20 24 0 30z" fill="#c9a86a"/><path d="M0 92 Q40 84 90 90 Q130 96 200 86 V120 H0z" fill="#d8b878"/>';
+   s += '<path d="M120 22 Q130 40 148 58 Q160 70 158 84" stroke="#c9a86a" stroke-width="10" fill="none" stroke-linecap="round"/>';
+   s += arr(70, 100, 0, '#fff', true) + arr(130, 100, 0, '#fff', true);
+   s += '<g transform="translate(150 50)"><circle r="3" fill="#e8402a"/><circle r="6" fill="none" stroke="#e8402a"><animate attributeName="r" values="3;16" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/></circle></g>';
+   return s + lab(100, 12, 'EUROPA', '#5a3a1a') + lab(100, 114, 'AFRICA: pochi mm all\'anno verso nord', '#5a3a1a') + lab(100, 58, 'Mediterraneo', '#bfe6ff'); }
+
+};
+
+/* ===================== FORMATI ===================== */
+function itNum(x, dec){ return x.toLocaleString('it-IT', { minimumFractionDigits:dec || 0, maximumFractionDigits:dec || 0 }); }
+function agoText(e){
+  var a = e.a;
+  if (e.w) return e.w;
+  if (a >= 1e6) return itNum(a / 1e6, a % 1e6 ? 2 : 0).replace(/(,\d*?)0+$/, '$1').replace(/,$/, '') + (a === 1e6 ? ' milione di anni fa' : ' milioni di anni fa');
+  return 'circa ' + itNum(a) + ' anni fa';
+}
+
+/* ===================== COSTRUZIONE ===================== */
+var T0 = EV[0].a, cur = 0;
+function el(id){ return document.getElementById(id); }
+el('strip').innerHTML = '<div class="track" id="track">' + EV.map(function(e, i){
+  return '<article class="card" id="c' + i + '" data-i="' + i + '"><svg viewBox="0 0 200 120" role="img" aria-label="' + e.t + '">' + (DAY.indexOf(e.id) >= 0 ? dayNight(SCENES[e.id]().replace(/<circle cx="170" cy="22" r="1[12]" fill="#ffe27a"\/>/, ''), i) : SCENES[e.id]()) + '</svg>'
+    + '<div class="body"><span class="when">' + agoText(e) + (e.stima ? ' · stima' : '') + '<span class="n">' + (i + 1) + '/' + EV.length + '</span></span><h3>' + e.t + '</h3>' + (e.l ? '<span class="where">📍 ' + e.l + '</span>' : '') + '<p>' + e.d + '</p><div class="src"><b>Fonte:</b> ' + e.f + '</div></div></article>';
+}).join('') + '</div>';
+// barra in scala
+var sc = '<div class="track"></div>';
+EV.forEach(function(e, i){ sc += '<button type="button" class="dotm" data-i="' + i + '" title="' + e.t + '" aria-label="' + e.t + '" style="left:' + ((1 - e.a / T0) * 100).toFixed(3) + '%"></button>'; });
+sc += '<span class="lab l" style="left:0">Paleozoico</span><span class="lab" style="left:' + ((1 - 251.9e6 / T0) * 100).toFixed(1) + '%">Mesozoico</span><span class="lab v" style="left:' + ((1 - 66e6 / T0) * 100).toFixed(1) + '%">Cenozoico</span><span class="lab r" style="left:100%">oggi</span>'; 
+el('scale').innerHTML = sc;
+el('pctAnim').textContent = itNum(5.33e6 / T0 * 100, 1) + '%';
+el('refs').innerHTML = EV.map(function(e){ return '<li><b>' + e.t + '</b> – ' + agoText(e) + '. ' + e.f + '</li>'; }).join('');
+
+// le schede stanno su un binario che si sposta con transform: è fluido anche su iPad e non «trema»
+var OFF = 0;
+function offsetFor(i){
+  var c = el('c' + i), s = el('strip'), t = el('track'), max = t.scrollWidth - s.clientWidth;
+  return Math.max(0, Math.min(max, c.offsetLeft - t.offsetLeft - (s.clientWidth - c.clientWidth) / 2));
+}
+function setOff(x, anim){ var t = el('track'); OFF = x; t.classList.toggle('drag', anim === false); t.style.transform = 'translate3d(' + (-x).toFixed(1) + 'px,0,0)'; }
+var mvT = null;
+function svgs(c){ return c.querySelectorAll('svg'); }
+function sleepFar(){
+  document.querySelectorAll('.card').forEach(function(c){
+    var far = Math.abs(+c.dataset.i - cur) > 2, was = c.classList.contains('sleep');
+    if (far !== was){ c.classList.toggle('sleep', far); svgs(c).forEach(function(v){ try { far ? v.pauseAnimations() : v.unpauseAnimations(); } catch (e) {} }); }
+  });
+}
+function moving(on){
+  var t = el('track'); t.classList.toggle('moving', on);
+  document.querySelectorAll('.card:not(.sleep) svg').forEach(function(v){ try { on ? v.pauseAnimations() : v.unpauseAnimations(); } catch (e) {} });
+}
+function goTo(i, smooth){
+  cur = Math.max(0, Math.min(EV.length - 1, i));
+  if (smooth !== false){ moving(true); clearTimeout(mvT); mvT = setTimeout(function(){ moving(false); sleepFar(); }, 560); }
+  else sleepFar();
+  setOff(offsetFor(cur), smooth !== false); mark();
+}
+var rzW = 0;
+window.addEventListener('resize', function(){ var w = el('strip').clientWidth; if (w === rzW) return; rzW = w; setOff(offsetFor(cur), false); });
+function mark(){
+  document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('on', +c.dataset.i === cur); });
+  document.querySelectorAll('.dotm').forEach(function(d){ d.classList.toggle('on', +d.dataset.i === cur); });
+}
+var scT = null;
+el('prev').addEventListener('click', function(){ goTo(cur - 1); });
+el('next').addEventListener('click', function(){ goTo(cur + 1); });
+el('first').addEventListener('click', function(){ goTo(0); });
+// trascinamento col dito (swipe) o col mouse: il binario segue il dito, poi si passa alla tappa vicina
+(function(){
+  var s = el('strip'), x0 = null, y0 = 0, off0 = 0, moved = false, horiz = null;
+  s.addEventListener('pointerdown', function(e){ x0 = e.clientX; y0 = e.clientY; off0 = OFF; moved = false; horiz = null; });
+  s.addEventListener('pointermove', function(e){
+    if (x0 === null) return;
+    var dx = e.clientX - x0, dy = e.clientY - y0;
+    if (horiz === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) horiz = Math.abs(dx) > Math.abs(dy);
+    if (horiz){ moved = true; setOff(off0 - dx, false); try { s.setPointerCapture(e.pointerId); } catch (er) {} }
+  });
+  function end(e){
+    if (x0 === null) return;
+    var dx = e.clientX - x0; x0 = null;
+    if (!moved){ return; }
+    var w = s.querySelector('.card').offsetWidth + 14, jump = Math.round(-dx / w);
+    if (jump === 0 && Math.abs(dx) > 30) jump = dx < 0 ? 1 : -1;
+    goTo(cur + jump);
+  }
+  s.addEventListener('pointerup', end); s.addEventListener('pointercancel', end);
+  s.addEventListener('click', function(e){ if (moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  // rotellina o trackpad orizzontale: una tappa per «colpo»
+  var wl = 0; s.addEventListener('wheel', function(e){ if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); var now = Date.now(); if (now - wl < 350) return; wl = now; goTo(cur + (e.deltaX > 0 ? 1 : -1)); }, { passive:false });
+})();
+el('scale').addEventListener('click', function(ev){
+  var d = ev.target.closest('.dotm');
+  if (!d){ // tocco sulla barra: tappa più vicina
+    var r = el('scale').getBoundingClientRect(), f = (ev.clientX - r.left) / r.width, best = 0, bd = 9;
+    EV.forEach(function(e, i){ var dd = Math.abs(1 - e.a / T0 - f); if (dd < bd){ bd = dd; best = i; } }); goTo(best); return;
+  }
+  goTo(+d.dataset.i);
+});
+rzW = el('strip').clientWidth; sleepFar();
+el('strip').addEventListener('keydown', function(ev){ if (ev.key === 'ArrowRight'){ ev.preventDefault(); goTo(cur + 1); } if (ev.key === 'ArrowLeft'){ ev.preventDefault(); goTo(cur - 1); } });
+mark();
+
+/* ===================== IL CALCOLATORE ===================== */
+function idx(id){ for (var i = 0; i < EV.length; i++) if (EV[i].id === id) return i; return 0; }
+var opts = EV.map(function(e, i){ return '<option value="' + i + '">' + e.c + '</option>'; }).join('');
+el('selA').innerHTML = opts; el('selB').innerHTML = opts;
+el('selA').value = idx('pangea'); el('selB').value = idx('zancleano');
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function calc(){
+  var A = EV[+el('selA').value], B = EV[+el('selB').value];
+  el('verbA').textContent = 'fosse avvenut' + (A.g === 'f' ? 'a' : 'o');
+  el('verbB').textContent = 'sarebbe avvenut' + (B.g === 'f' ? 'a' : 'o');
+  if (B.a > A.a || A === B){
+    el('clock').textContent = '--:--:--'; el('dial').innerHTML = '';
+    el('math').innerHTML = '<span class="err">' + (A === B ? 'Scegli due eventi diversi.' : 'Questo evento viene <b>prima</b> di quello di partenza: avverrebbe «ieri», prima di mezzanotte. Scegli un evento più recente.') + '</span>';
+    return;
+  }
+  var frac = (A.a - B.a) / A.a, sec = frac * 86400, h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  var txt = pad(h) + ':' + pad(m) + ':' + pad(Math.floor(s)), left = 86400 - sec;
+  // vicino alla mezzanotte servono i decimali dei secondi: tante cifre quante ne servono a vedere la differenza
+  var dec = left < 60 ? Math.min(9, Math.max(2, Math.ceil(-Math.log10(left)) + 2)) : 0;
+  function trunc(v, d){ var k = Math.pow(10, d); return (Math.floor(v * k) / k).toFixed(d).replace('.', ','); }
+  if (dec) txt = pad(h) + ':' + pad(m) + ':' + (s < 10 ? '0' : '') + trunc(s, dec);
+  el('clock').textContent = txt;
+  var tail = left < 60 ? ' Mancano solo <b>' + left.toPrecision(2).replace('.', ',') + ' secondi</b> alla mezzanotte successiva, cioè a oggi.' : (left < 3600 ? ' Mancano <b>' + itNum(left / 60, 1) + ' minuti</b> alla mezzanotte successiva, cioè a oggi.' : '');
+  el('math').innerHTML = '<b>' + A.c + '</b>: ' + agoText(A) + '; <b>' + B.c + '</b>: ' + agoText(B) + '.<br>'
+    + 'Tra i due eventi passa la frazione <b>(' + itNum(A.a, 0) + ' − ' + itNum(B.a, 0) + ') : ' + itNum(A.a, 0) + ' = ' + itNum(frac * 100, frac > 0.999 ? 5 : 2) + '%</b> del tempo che va da quell\'evento a oggi, '
+    + 'e il ' + itNum(frac * 100, frac > 0.999 ? 5 : 2) + '% di 24 ore è ' + txt + '.' + tail;
+  // orologio a 24 ore
+  var an = frac * 2 * Math.PI, x = Math.sin(an) * 40, y = -Math.cos(an) * 40, big = frac > 0.5 ? 1 : 0, d = '';
+  d += '<circle r="44" fill="#0b111b" stroke="#2c3b4f" stroke-width="2"/>';
+  for (var k = 0; k < 24; k++){ var a2 = k / 24 * 2 * Math.PI; d += '<line x1="' + (Math.sin(a2) * 40).toFixed(1) + '" y1="' + (-Math.cos(a2) * 40).toFixed(1) + '" x2="' + (Math.sin(a2) * (k % 6 ? 37 : 34)).toFixed(1) + '" y2="' + (-Math.cos(a2) * (k % 6 ? 37 : 34)).toFixed(1) + '" stroke="#8ba0a0" stroke-width="' + (k % 6 ? .6 : 1.2) + '"/>'; }
+  d += '<path d="M0 0 L0 -40 A40 40 0 ' + big + ' 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + 'z" fill="rgba(0,228,154,.25)"/>';
+  d += '<line x1="0" y1="0" x2="' + (x * .9).toFixed(2) + '" y2="' + (y * .9).toFixed(2) + '" stroke="#e8862a" stroke-width="2.5" stroke-linecap="round"/><circle r="2.5" fill="#e8862a"/>';
+  d += '<text y="-26" font-size="6" fill="#8ba0a0" text-anchor="middle" font-family="Roboto Mono,monospace">0</text><text x="27" y="2" font-size="6" fill="#8ba0a0" text-anchor="middle" font-family="Roboto Mono,monospace">6</text><text y="30" font-size="6" fill="#8ba0a0" text-anchor="middle" font-family="Roboto Mono,monospace">12</text><text x="-27" y="2" font-size="6" fill="#8ba0a0" text-anchor="middle" font-family="Roboto Mono,monospace">18</text>';
+  el('dial').innerHTML = d;
+}
+el('selA').addEventListener('change', calc); el('selB').addEventListener('change', calc);
+// esempi pronti
+var PRE = [['pangea', 'atlcentrale'], ['ercinica', 'alpi'], ['kt', 'messiniano'], ['ligure', 'lgm'], ['messiniano', 'lgm']];
+el('presets').innerHTML = PRE.map(function(p, k){ return '<button type="button" class="brick ghost" style="--c:#e8862a" data-k="' + k + '">' + EV[idx(p[0])].t + ' → ' + EV[idx(p[1])].t + '</button>'; }).join('');
+el('presets').addEventListener('click', function(ev){ var b = ev.target.closest('[data-k]'); if (!b) return; var p = PRE[+b.dataset.k]; el('selA').value = idx(p[0]); el('selB').value = idx(p[1]); calc(); });
+calc();
+</script>
+</body>
+</html>
