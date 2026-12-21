@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piano cartesiano delle funzioni – STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --mint:#00e49a; --orange:#e8862a; --blue:#3d8bff; --red:#ff4d5e; --yel:#f2c230; --txt:#dfe8e6; --muted:#8ba0a0; --card:#111926; --line:rgba(0,228,154,.18); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:transparent;color:var(--txt);font-family:'Roboto Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1050px;margin:0 auto;padding:22px 14px 40px}
+  header.top{text-align:center;margin-bottom:16px}
+  .logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px}
+  .logo .mk{width:40px;height:26px}
+  .logo b{font-size:18px;letter-spacing:1px;color:#fff;font-weight:700}
+  .logo b span{color:var(--mint)}
+  header.top h1{margin:4px 0 6px;font-size:clamp(21px,3.6vw,30px);font-weight:700;color:#fff}
+  header.top h1 .dot{color:var(--orange)}
+  header.top p{margin:0 auto;max-width:720px;color:var(--muted);font-size:13px;line-height:1.55}
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+  .bar{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;align-items:center;margin-top:12px}
+  .brick{position:relative;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;margin-top:5px;padding:8px 13px;border-radius:6px;
+    border:1.4px solid var(--c,#00e49a);background:var(--c,#00e49a);color:#08110c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .brick::before{content:"";position:absolute;top:-5px;left:4px;right:4px;height:5px;
+    background-image:linear-gradient(90deg,transparent 7px,var(--c,#00e49a) 7px 23px,transparent 23px);background-size:30px 5px;background-repeat:round no-repeat;border-radius:2px 2px 0 0}
+  .brick.ghost{background:transparent;color:var(--c,#00e49a)}
+  .brick:disabled{opacity:.35;cursor:not-allowed}
+  .brick:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .seg{display:inline-flex;border:1.4px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{font-family:inherit;font-size:12.5px;font-weight:700;background:transparent;color:var(--muted);border:0;padding:8px 11px;cursor:pointer}
+  .seg button.on{background:var(--mint);color:#08110c}
+  .sl{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .sl b{color:#fff;min-width:2.6em;display:inline-block}
+  input[type=range]{accent-color:var(--mint);width:150px}
+  .steps{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .step{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.65}
+  .step h3{margin:0 0 4px;font-size:14px;color:#fff}
+  .step h3 b{color:var(--orange)}
+  .fm{display:block;text-align:center;font-size:15px;font-weight:700;color:#fff;margin:6px 0}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+  footer .made{color:#fff}
+  footer .made b{color:var(--mint)}
+
+  .stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#0b111b;border:1px solid rgba(255,255,255,.06)}
+  @media (min-width:720px){ .stage{aspect-ratio:16/10} }
+  #plane{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .readout{position:absolute;left:8px;bottom:8px;font-size:12px;color:var(--muted);background:rgba(11,17,27,.82);padding:3px 7px;border-radius:6px;pointer-events:none}
+  .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+  .zoom button{width:34px;height:34px;border-radius:8px;border:1.4px solid var(--line);background:rgba(11,17,27,.85);color:#fff;font:700 17px 'Roboto Mono',monospace;cursor:pointer}
+  .rel{position:absolute;left:8px;top:8px;font-size:12.5px;font-weight:700;color:#fff;background:rgba(11,17,27,.85);padding:5px 10px;border-radius:8px;pointer-events:none;max-width:70%}
+  .rel:empty{display:none}
+  .fns{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}
+  .fc{background:#0d1420;border:1.5px solid var(--fc);border-radius:12px;padding:10px 12px;font-size:12.5px;position:relative;min-width:0}
+  .fc .eq{font-size:17px;font-weight:700;color:var(--fc);margin:2px 0 8px;overflow-wrap:anywhere}
+  .fc .row{display:flex;align-items:center;gap:8px;margin:5px 0;color:var(--muted)}
+  .fc .row span{width:16px;font-weight:700;color:#fff}
+  .fc .row input{flex:1;width:auto}
+  .fc .row b{min-width:3.4em;text-align:right;color:#fff}
+  .fc select{font-family:inherit;font-size:12px;background:#111926;color:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+  .fc .del{position:absolute;right:6px;top:6px;background:transparent;border:0;color:var(--muted);font:700 16px 'Roboto Mono',monospace;cursor:pointer}
+  .fc .info{margin-top:6px;line-height:1.6;color:#cfe}
+  .fc .info b{color:#fff}
+  .tv{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;text-align:center}
+  .tv td{border:1px solid rgba(255,255,255,.08);padding:3px 2px;color:#fff}
+  .tv tr:first-child td{color:var(--muted)}
+  .game{margin-top:12px;background:#0d1420;border:2px dashed var(--orange);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.6;text-align:center}
+  .game b{color:var(--orange)}
+  .quiz{border-color:#b48cff;text-align:left}
+  .quiz .seg{margin:0 auto 10px;display:flex;width:max-content}
+  .quiz p{margin:0 0 8px}
+  .qt{border-collapse:collapse;margin:8px auto;font-size:14px;text-align:center}
+  .qt th,.qt td{border:1px solid rgba(255,255,255,.12);padding:5px 10px;color:#fff;font-family:'Roboto Mono',monospace}
+  .qt th{color:var(--muted);font-weight:600}
+  .qt input,.qeq input{width:4.5em;background:#05080e;border:1.5px solid var(--line);border-radius:6px;color:#fff;font:inherit;text-align:center;padding:3px}
+  .qt input.ok,.qeq input.ok{border-color:#00e49a;background:rgba(0,228,154,.12)}
+  .qt input.no,.qeq input.no{border-color:#ff4d5e;background:rgba(255,77,94,.12)}
+  .qeq{text-align:center;font-family:'Roboto Mono',monospace;font-size:17px;color:#fff;margin:10px 0}
+  .qmsg{text-align:center;margin-top:8px;min-height:1.4em}
+  .qbtn{text-align:center;margin-top:8px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <svg class="mk" viewBox="0 0 40 26" aria-hidden="true">
+        <rect x="7" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="22" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#0a1f19" opacity=".22"/>
+      </svg>
+      <b>STEM in <span>brick</span></b>
+    </div>
+    <h1>Piano cartesiano delle funzioni<span class="dot">.</span></h1>
+    <p>Muovi i cursori e guarda come cambia il grafico. Puoi disegnare fino a tre funzioni, confrontare due rette, leggere la tabella dei valori e metterti alla prova con «Indovina la retta» e «Trova l’equazione».</p>
+  </header>
+  <div class="panel">
+    <div class="stage">
+      <canvas id="plane" aria-label="Piano cartesiano con i grafici delle funzioni"></canvas>
+      <div class="rel" id="rel"></div>
+      <div class="zoom"><button type="button" id="zi" aria-label="Ingrandisci">+</button><button type="button" id="zo" aria-label="Rimpicciolisci">−</button><button type="button" id="zr" aria-label="Vista iniziale">⌂</button></div>
+      <div class="readout" id="ro">trascina per spostarti</div>
+    </div>
+    <div class="bar">
+      <button type="button" class="brick" id="add">＋ Aggiungi funzione</button>
+      <button type="button" class="brick ghost" id="tri" style="--c:#e8862a">◺ Triangolo della pendenza: sì</button>
+      <button type="button" class="brick ghost" id="play" style="--c:#4fd8ff">🎯 Indovina la retta</button>
+      <button type="button" class="brick ghost" id="qz" style="--c:#b48cff">🔍 Trova l’equazione</button>
+    </div>
+    <div class="game" id="game" hidden></div>
+    <div class="game quiz" id="quiz" hidden></div>
+    <div class="fns" id="fns"></div>
+  </div>
+  <div class="steps">
+    <div class="step"><h3>La <b>retta</b>: y = mx + q</h3><b>m</b> è la <b>pendenza</b>: di quanto sale (o scende) y quando x aumenta di 1. Se m &gt; 0 la retta sale, se m &lt; 0 scende, se m = 0 è orizzontale. <b>q</b> è l’<b>intercetta</b>: il punto in cui la retta taglia l’asse y, (0; q).</div>
+    <div class="step"><h3>Rette <b>parallele</b> e <b>perpendicolari</b></h3>Due rette sono <b>parallele</b> se hanno la stessa pendenza. Sono <b>perpendicolari</b> se il prodotto delle pendenze è −1, per esempio m = 2 e m = −1/2.</div>
+    <div class="step"><h3>Proporzionalità <b>diretta</b> e <b>inversa</b></h3>y = kx è una retta che passa per l’origine: y/x resta costante. y = k/x è un’<b>iperbole</b>: il prodotto x · y resta costante e il grafico non tocca mai gli assi.</div>
+    <div class="step"><h3>La <b>parabola</b>: y = ax² + bx + c</h3>Se a &gt; 0 è aperta verso l’alto (come un sorriso), se a &lt; 0 verso il basso. Il <b>vertice</b> ha ascissa x = −b / 2a ed è il punto più basso (o più alto).</div>
+  </div>
+  <footer><p class="made">Realizzato da <b>Andrea Gramazio</b> per STEM in Brick</p></footer>
+</div>
+<script>
+(function(){
+var COLS = ['#00e49a', '#e8862a', '#b48cff'];
+var cv = document.getElementById('plane'), ctx = cv.getContext('2d'), DPR = 1;
+var view = { cx:0, cy:0, u:40 }, showTri = true, F = [], game = null, quiz = null, qType = 'retta', qScore = 0, qRounds = 0;
+var el = function(id){ return document.getElementById(id); };
+function nf(v){ var r = Math.round(v * 100) / 100; if (Object.is(r, -0)) r = 0; return String(r).replace('.', ','); }
+function coef(v, sym, first){
+  if (v === 0) return '';
+  var a = Math.abs(v), s = v < 0 ? '− ' : (first ? '' : '+ ');
+  if (first && v < 0) s = '−';
+  var n = (a === 1 && sym) ? '' : nf(a);
+  return s + n + sym;
+}
+function eqText(f){
+  var p = f.p;
+  if (f.type === 'retta'){ var t = coef(p.m, 'x', true), q = coef(p.q, '', !t); return 'y = ' + ((t + ' ' + q).trim() || '0'); }
+  if (f.type === 'inversa') return 'y = ' + nf(p.k) + '/x';
+  var s = [coef(p.a, 'x²', true), coef(p.b, 'x', !p.a), coef(p.c, '', !p.a && !p.b)].filter(Boolean).join(' ');
+  return 'y = ' + (s || '0');
+}
+function val(f, x){ var p = f.p; if (f.type === 'retta') return p.m * x + p.q; if (f.type === 'inversa') return x === 0 ? NaN : p.k / x; return p.a * x * x + p.b * x + p.c; }
+var DEF = { retta:{ m:2, q:1 }, inversa:{ k:6 }, parabola:{ a:1, b:-2, c:-3 } };
+var RNG = { m:[-5, 5, .25], q:[-8, 8, .5], k:[-12, 12, 1], a:[-3, 3, .25], b:[-6, 6, .5], c:[-8, 8, .5] };
+function add(type, p){ if (F.length >= 3) return; F.push({ type:type || 'retta', p:Object.assign({}, p || DEF[type || 'retta']), col:COLS.filter(function(c){ return !F.some(function(f){ return f.col === c; }); })[0] }); cards(); draw(); }
+function cards(){
+  el('add').disabled = F.length >= 3 || !!game;
+  el('fns').innerHTML = F.map(function(f, i){
+    var keys = Object.keys(f.p), h = '<div class="fc" style="--fc:' + f.col + '" data-i="' + i + '">' + (F.length > 1 ? '<button class="del" data-del="' + i + '" aria-label="Elimina">×</button>' : '');
+    if (game) h += '<div class="eq" style="font-size:12px;color:var(--muted)">retta</div>'; else h += '<select data-type="' + i + '"><option value="retta"' + (f.type === 'retta' ? ' selected' : '') + '>retta</option><option value="inversa"' + (f.type === 'inversa' ? ' selected' : '') + '>proporzionalità inversa</option><option value="parabola"' + (f.type === 'parabola' ? ' selected' : '') + '>parabola</option></select>';
+    h += '<div class="eq" id="eq' + i + '">' + eqText(f) + '</div>';
+    keys.forEach(function(k){ var r = RNG[k]; h += '<label class="row"><span>' + k + '</span><input type="range" min="' + r[0] + '" max="' + r[1] + '" step="' + r[2] + '" value="' + f.p[k] + '" data-i="' + i + '" data-k="' + k + '"><b id="v' + i + k + '">' + nf(f.p[k]) + '</b></label>'; });
+    h += '<div class="info" id="in' + i + '"></div><table class="tv" id="tv' + i + '"></table></div>';
+    return h;
+  }).join('');
+  F.forEach(function(f, i){ info(i); });
+}
+function info(i){
+  var f = F[i], p = f.p, s = '';
+  el('eq' + i).textContent = eqText(f);
+  if (f.type === 'retta'){
+    s = 'pendenza <b>' + nf(p.m) + '</b>: ' + (p.m > 0 ? 'la retta <b>sale</b>' : p.m < 0 ? 'la retta <b>scende</b>' : 'retta <b>orizzontale</b>') + '<br>taglia l’asse y in <b>(0; ' + nf(p.q) + ')</b>';
+    if (p.m !== 0) s += ', l’asse x in <b>(' + nf(-p.q / p.m) + '; 0)</b>';
+    if (p.q === 0) s += '<br>passa per l’origine: <b>proporzionalità diretta</b>';
+  } else if (f.type === 'inversa'){
+    s = 'x · y = <b>' + nf(p.k) + '</b> per ogni punto<br>' + (p.k > 0 ? 'rami nel 1° e 3° quadrante' : 'rami nel 2° e 4° quadrante') + '; non tocca mai gli assi';
+  } else {
+    var xv = -p.b / (2 * p.a), yv = val(f, xv), D = p.b * p.b - 4 * p.a * p.c;
+    s = 'aperta verso <b>' + (p.a > 0 ? 'l’alto' : 'il basso') + '</b><br>vertice <b>V(' + nf(xv) + '; ' + nf(yv) + ')</b><br>' + (D > 0 ? 'taglia l’asse x in 2 punti' : D === 0 ? 'tocca l’asse x nel vertice' : 'non tocca l’asse x');
+  }
+  el('in' + i).innerHTML = s;
+  var xs = [-3, -2, -1, 0, 1, 2, 3];
+  el('tv' + i).innerHTML = '<tr><td>x</td>' + xs.map(function(x){ return '<td>' + x + '</td>'; }).join('') + '</tr><tr><td style="color:' + f.col + '">y</td>' + xs.map(function(x){ var y = val(f, x); return '<td>' + (isFinite(y) ? nf(y) : '—') + '</td>'; }).join('') + '</tr>';
+}
+el('fns').addEventListener('input', function(e){
+  var t = e.target; if (!t.dataset.k) return;
+  var i = +t.dataset.i, k = t.dataset.k, v = +t.value;
+  if ((k === 'k' || k === 'a') && v === 0) v = k === 'k' ? 1 : .25;
+  F[i].p[k] = v; el('v' + i + k).textContent = nf(v); info(i); draw(); check();
+});
+el('fns').addEventListener('change', function(e){ var t = e.target; if (t.dataset.type === undefined) return; var i = +t.dataset.type; F[i].type = t.value; F[i].p = Object.assign({}, DEF[t.value]); cards(); draw(); });
+el('fns').addEventListener('click', function(e){ var d = e.target.dataset.del; if (d === undefined) return; F.splice(+d, 1); cards(); draw(); });
+el('add').onclick = function(){ add('retta', F.length === 1 ? { m:-.5, q:3 } : { m:1, q:-2 }); };
+el('tri').onclick = function(){ showTri = !showTri; this.textContent = '◺ Triangolo della pendenza: ' + (showTri ? 'sì' : 'no'); draw(); };
+/* disegno */
+function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); cv.width = cv.clientWidth * DPR; cv.height = cv.clientHeight * DPR; draw(); }
+function SX(x){ return cv.width / 2 + (x - view.cx) * view.u * DPR; } function SY(y){ return cv.height / 2 - (y - view.cy) * view.u * DPR; }
+function WX(px){ return (px * DPR - cv.width / 2) / (view.u * DPR) + view.cx; } function WY(py){ return -(py * DPR - cv.height / 2) / (view.u * DPR) + view.cy; }
+function step(){ var u = view.u; return u > 60 ? 1 : u > 30 ? 1 : u > 14 ? 2 : u > 6 ? 5 : 10; }
+function draw(){
+  var W = cv.width, H = cv.height, s = DPR; ctx.fillStyle = '#0b111b'; ctx.fillRect(0, 0, W, H);
+  var x0 = WX(0), x1 = WX(cv.clientWidth), y0 = WY(cv.clientHeight), y1 = WY(0), st = step();
+  ctx.lineWidth = s;
+  for (var x = Math.ceil(x0); x <= x1; x++){ ctx.strokeStyle = x % st ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.moveTo(SX(x), 0); ctx.lineTo(SX(x), H); ctx.stroke(); }
+  for (var y = Math.ceil(y0); y <= y1; y++){ ctx.strokeStyle = y % st ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.moveTo(0, SY(y)); ctx.lineTo(W, SY(y)); ctx.stroke(); }
+  ctx.strokeStyle = '#8ba0a0'; ctx.lineWidth = 2 * s;
+  ctx.beginPath(); ctx.moveTo(0, SY(0)); ctx.lineTo(W, SY(0)); ctx.moveTo(SX(0), 0); ctx.lineTo(SX(0), H); ctx.stroke();
+  ctx.fillStyle = '#6f8584'; ctx.font = (11 * s) + 'px Roboto Mono, monospace'; ctx.textAlign = 'center';
+  for (x = Math.ceil(x0 / st) * st; x <= x1; x += st) if (x) ctx.fillText(x, SX(x), Math.min(H - 4 * s, Math.max(14 * s, SY(0) + 15 * s)));
+  ctx.textAlign = 'right';
+  for (y = Math.ceil(y0 / st) * st; y <= y1; y += st) if (y) ctx.fillText(y, Math.max(26 * s, Math.min(W - 4 * s, SX(0) - 6 * s)), SY(y) + 4 * s);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#8ba0a0'; ctx.font = 'bold ' + (13 * s) + 'px Roboto Mono, monospace'; ctx.fillText('x', W - 14 * s, SY(0) - 8 * s); ctx.fillText('y', SX(0) + 8 * s, 14 * s);
+  // retta da indovinare
+  if (game){ dashLine(game.m, game.q, '#ffffff'); }
+  if (quiz){ drawQuiz(); el('rel').textContent = ''; return; }
+  F.forEach(function(f){ plot(f); });
+  // triangolo della pendenza
+  if (showTri) F.forEach(function(f){
+    if (f.type !== 'retta') return;
+    // passo orizzontale: 1, oppure più grande se lo zoom è lontano
+    var k = view.u >= 20 ? 1 : st, mg = 24 / view.u;
+    var vx0 = x0 + mg, vx1 = x1 - mg - 3 * mg, vy0 = y0 + mg, vy1 = y1 - mg;
+    function inside(a){ var ya = val(f, a), yb = val(f, a + k); return a >= vx0 && a + k <= vx1 && Math.min(ya, yb) >= vy0 && Math.max(ya, yb) <= vy1; }
+    // punto di partenza: dove la retta passa più vicino al centro della vista
+    var xc = f.p.m ? (view.cy - f.p.q) / f.p.m : view.cx; xc = Math.max(vx0, Math.min(vx1 - k, xc));
+    var a0 = Math.round((xc - k / 2) / k) * k, a = null;
+    for (var i = 0; i < 400 && a === null; i++){ var c1 = a0 + i * k, c2 = a0 - i * k; if (inside(c1)) a = c1; else if (inside(c2)) a = c2; if (c1 > x1 && c2 < x0) break; }
+    if (a === null) return;
+    var ya = val(f, a), yb = val(f, a + k);
+    ctx.strokeStyle = f.col; ctx.globalAlpha = .9; ctx.setLineDash([5 * s, 4 * s]); ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.moveTo(SX(a), SY(ya)); ctx.lineTo(SX(a + k), SY(ya)); ctx.lineTo(SX(a + k), SY(yb)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.fillStyle = f.col; ctx.font = 'bold ' + (12 * s) + 'px Roboto Mono, monospace'; ctx.textAlign = 'center'; ctx.fillText(String(k), SX(a + k / 2), SY(ya) + (yb >= ya ? 15 : -7) * s);
+    ctx.textAlign = 'left'; ctx.fillText(nf(f.p.m * k), SX(a + k) + 6 * s, SY((ya + yb) / 2) + 4 * s);
+  });
+  // intersezione tra le prime due rette
+  var R = F.filter(function(f){ return f.type === 'retta'; }), rel = '';
+  if (R.length >= 2){
+    var A = R[0].p, B = R[1].p;
+    if (A.m === B.m) rel = A.q === B.q ? 'Le due rette coincidono' : '∥ Le due rette sono parallele: stessa pendenza';
+    else {
+      var xi = (B.q - A.q) / (A.m - B.m), yi = A.m * xi + A.q;
+      rel = (Math.abs(A.m * B.m + 1) < 1e-9 ? '⊥ Perpendicolari (m₁ · m₂ = −1). ' : '') + 'Si incontrano in (' + nf(xi) + '; ' + nf(yi) + ')';
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(SX(xi), SY(yi), 6 * s, 0, 7); ctx.fill(); ctx.strokeStyle = '#0b111b'; ctx.lineWidth = 2 * s; ctx.stroke();
+    }
+  }
+  el('rel').textContent = rel;
+}
+function dashLine(m, q, col){ var s = DPR, xa = WX(0) - 1, xb = WX(cv.clientWidth) + 1; ctx.strokeStyle = col; ctx.lineWidth = 3 * s; ctx.setLineDash([10 * s, 8 * s]); ctx.beginPath(); ctx.moveTo(SX(xa), SY(m * xa + q)); ctx.lineTo(SX(xb), SY(m * xb + q)); ctx.stroke(); ctx.setLineDash([]); }
+function plot(f){
+  var s = DPR, xa = WX(0), xb = WX(cv.clientWidth), n = cv.clientWidth, prev = null;
+  ctx.strokeStyle = f.col; ctx.lineWidth = 3.2 * s; ctx.lineJoin = 'round'; ctx.beginPath();
+  for (var i = 0; i <= n; i++){
+    var x = xa + (xb - xa) * i / n, y = val(f, x);
+    if (f.type === 'inversa' && prev !== null && Math.sign(x) !== Math.sign(prev)){ ctx.stroke(); ctx.beginPath(); prev = x; continue; }
+    if (!isFinite(y) || Math.abs(y) > 1e4){ prev = x; continue; }
+    if (prev === null || (f.type === 'inversa' && Math.sign(x) !== Math.sign(prev))) ctx.moveTo(SX(x), SY(y)); else ctx.lineTo(SX(x), SY(y));
+    prev = x;
+  }
+  ctx.stroke();
+  if (f.type === 'parabola'){ var xv = -f.p.b / (2 * f.p.a), yv = val(f, xv); ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(SX(xv), SY(yv), 5 * s, 0, 7); ctx.fill(); ctx.font = 'bold ' + (12 * s) + 'px Roboto Mono, monospace'; ctx.fillText('V', SX(xv) + 8 * s, SY(yv) + (f.p.a > 0 ? 16 : -8) * s); }
+  if (f.type === 'retta'){ ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(SX(0), SY(f.p.q), 5 * s, 0, 7); ctx.fill(); }
+}
+/* trascinamento e zoom */
+(function(){
+  var d = null;
+  cv.addEventListener('pointerdown', function(e){ d = [e.clientX, e.clientY, view.cx, view.cy]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', function(e){
+    var r = cv.getBoundingClientRect(), x = WX(e.clientX - r.left), y = WY(e.clientY - r.top);
+    el('ro').textContent = '(' + nf(Math.round(x * 10) / 10) + '; ' + nf(Math.round(y * 10) / 10) + ')';
+    if (!d) return; view.cx = d[2] - (e.clientX - d[0]) / view.u; view.cy = d[3] + (e.clientY - d[1]) / view.u; draw();
+  });
+  cv.addEventListener('pointerup', function(e){
+    if (d && quiz && quiz.pts && Math.abs(e.clientX - d[0]) + Math.abs(e.clientY - d[1]) < 6){
+      var r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * DPR, py = (e.clientY - r.top) * DPR, best = -1, bd = 22 * DPR;
+      quiz.pts.forEach(function(p, i){ var dd = Math.hypot(SX(p[0]) - px, SY(p[1]) - py); if (dd < bd){ bd = dd; best = i; } });
+      if (best >= 0) togglePt(best);
+    }
+    d = null;
+  });
+  cv.addEventListener('wheel', function(e){ e.preventDefault(); view.u = Math.max(4, Math.min(160, view.u * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); draw(); }, { passive:false });
+})();
+el('zi').onclick = function(){ view.u = Math.min(160, view.u * 1.4); draw(); };
+el('zo').onclick = function(){ view.u = Math.max(4, view.u / 1.4); draw(); };
+el('zr').onclick = function(){ view = { cx:0, cy:0, u:40 }; draw(); };
+/* gioco: indovina la retta */
+var score = 0, rounds = 0;
+function newRound(){
+  var ms = [-3, -2, -1.5, -1, -.5, .5, 1, 1.5, 2, 3], m = ms[Math.floor(Math.random() * ms.length)], q = Math.floor(Math.random() * 11) - 5;
+  game = { m:m, q:q, ok:false };
+  F = [{ type:'retta', p:{ m:0, q:0 }, col:COLS[0] }]; cards(); view = { cx:0, cy:0, u:34 }; draw();
+  el('game').hidden = false; el('game').innerHTML = 'Muovi <b>m</b> e <b>q</b> della retta verde finché copre la retta tratteggiata bianca. Punti: <b>' + score + '/' + rounds + '</b>';
+}
+function check(){
+  if (!game || game.ok || F[0].type !== 'retta') return;
+  if (F[0].p.m === game.m && F[0].p.q === game.q){
+    game.ok = true; score++; rounds++;
+    el('game').innerHTML = '🎯 <b>Centrata!</b> Era ' + eqText({ type:'retta', p:{ m:game.m, q:game.q } }) + '. Punti: <b>' + score + '/' + rounds + '</b><br><button type="button" class="brick" id="nx" style="margin-top:10px">Prossima retta ▶</button> <button type="button" class="brick ghost" id="ex" style="--c:#8ba0a0;margin-top:10px">Esci dal gioco</button>';
+    el('nx').onclick = newRound; el('ex').onclick = function(){ endGame(); lockBar(); };
+  }
+}
+function endGame(){ game = null; el('game').hidden = true; el('play').textContent = '🎯 Indovina la retta'; F = []; add('retta'); }
+el('play').onclick = function(){ if (game){ endGame(); return; } score = 0; rounds = 0; this.textContent = '✕ Esci dal gioco'; newRound(); };
+/* gioco inverso: trova l'equazione */
+function pnum(t){
+  t = String(t).trim().replace(/−/g, '-').replace(',', '.'); if (!t) return NaN;
+  if (t.indexOf('/') >= 0){ var a = t.split('/'); return parseFloat(a[0]) / parseFloat(a[1]); }
+  return /^[-+]?\d*\.?\d+$/.test(t) ? parseFloat(t) : NaN;
+}
+function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+function fitView(pts){
+  var xs = pts.map(function(p){ return p[0]; }).concat([0]), ys = pts.map(function(p){ return p[1]; }).concat([0]);
+  var x0 = Math.min.apply(0, xs) - 1.5, x1 = Math.max.apply(0, xs) + 1.5, y0 = Math.min.apply(0, ys) - 1.5, y1 = Math.max.apply(0, ys) + 1.5;
+  view = { cx:(x0 + x1) / 2, cy:(y0 + y1) / 2, u:Math.max(8, Math.min(60, cv.clientWidth / (x1 - x0), cv.clientHeight / (y1 - y0))) };
+}
+function newQuiz(){
+  var q = { type:qType, ok:false, sel:[], ans:{} };
+  if (qType === 'retta'){
+    q.m = pick([-3, -2, -1.5, -1, -.5, .5, 1, 1.5, 2, 3]); q.q = Math.floor(Math.random() * 9) - 4; q.run = Number.isInteger(q.m) ? 1 : 2;
+    view = { cx:q.run / 2, cy:q.q + q.m * q.run / 2, u:Math.max(22, Math.min(48, cv.clientHeight / 13)) };
+  } else {
+    q.k = qType === 'parabola' ? pick([1, 2, -1, -2, .5, -.5]) : pick([4, 6, 8, 12, -4, -6, -8, -12]);
+    q.pts = [];
+    for (var x = -12; x <= 12; x++){
+      if (x === 0) continue;
+      var y = qType === 'parabola' ? q.k * x * x : q.k / x;
+      if (Number.isInteger(y) && Math.abs(y) <= (qType === 'parabola' ? 9 : 12) && Math.abs(x) <= (qType === 'parabola' ? 4 : 12)) q.pts.push([x, y]);
+    }
+    fitView(q.pts);
+  }
+  quiz = q; F = []; cards(); renderQuiz(); draw();
+}
+function togglePt(i){
+  if (!quiz || quiz.ok) return;
+  var j = quiz.sel.indexOf(i);
+  if (j >= 0) quiz.sel.splice(j, 1); else if (quiz.sel.length < 5) quiz.sel.push(i);
+  quiz.sel.sort(function(a, b){ return quiz.pts[a][0] - quiz.pts[b][0]; });
+  renderQuiz(); draw();
+}
+function seg(){
+  return '<div class="seg" id="qt">' + [['retta', 'Retta'], ['parabola', 'Parabola'], ['iperbole', 'Iperbole']].map(function(t){ return '<button type="button" data-t="' + t[0] + '"' + (t[0] === qType ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>';
+}
+function renderQuiz(){
+  var q = quiz, h = seg(), pts = '<span style="float:right;color:var(--muted)">Punti: <b>' + qScore + '/' + qRounds + '</b></span>';
+  if (q.type === 'retta'){
+    h += '<p>' + pts + 'La retta bianca è <b>y = mx + q</b>. Il pallino viola è l’<b>intercetta</b>: leggi <b>q</b> sull’asse y. Il triangolo arancione mostra di quanto sale (o scende) la retta: calcola <b>m = Δy : Δx</b>.</p>';
+    h += '<div class="qeq">y = <input id="qm" inputmode="decimal" aria-label="m"> x + <input id="qq" inputmode="decimal" aria-label="q"></div>';
+    h += '<div class="qbtn"><button type="button" class="brick" id="qv">Verifica</button></div>';
+  } else {
+    var par = q.type === 'parabola';
+    h += '<p>' + pts + (par ? 'È una parabola del tipo <b>y = k · x²</b> (proporzionalità quadratica).' : 'È un’iperbole: <b>y = k / x</b> (proporzionalità inversa).') + ' Tocca sul grafico <b>almeno 3 punti</b> evidenziati: per ognuno si aggiunge una riga alla tabella. Leggi sul grafico le coordinate <b>x</b> e <b>y</b> del punto, scrivile' + (par ? ', calcola x² e poi <b>k = y : x²</b>' : 'e poi calcola <b>k = x · y</b>') + '. Il numero accanto al punto è il numero della riga.</p>';
+    if (!q.sel.length) h += '<p style="text-align:center;color:var(--muted)">Nessun punto selezionato</p>';
+    else {
+      h += '<table class="qt"><tr><th>punto</th><th>x</th><th>y</th>' + (par ? '<th>x²</th><th>k = y : x²</th>' : '<th>k = x · y</th>') + '</tr>';
+      var cell = function(i, f, lab){ var a = q.ans[i] || {}; return '<td><input data-p="' + i + '" data-f="' + f + '" inputmode="decimal" value="' + (a[f] || '') + '" aria-label="' + lab + '"></td>'; };
+      q.sel.forEach(function(i, n){ h += '<tr><td style="color:#b48cff;font-weight:700">' + (n + 1) + '</td>' + cell(i, 'x', 'x') + cell(i, 'y', 'y') + (par ? cell(i, 'x2', 'x²') : '') + cell(i, 'k', 'k') + '</tr>'; });
+      h += '</table>';
+    }
+    h += '<div class="qbtn"><button type="button" class="brick" id="qv"' + (q.sel.length < 3 ? ' disabled' : '') + '>Verifica</button></div>';
+  }
+  h += '<div class="qmsg" id="qmsg"></div>';
+  if (q.ok) h += '<div class="qbtn"><button type="button" class="brick" id="qn">Prossima ▶</button></div>';
+  el('quiz').innerHTML = h;
+  if (q.ok){ el('qmsg').innerHTML = q.okMsg; el('qn').onclick = newQuiz; [].forEach.call(el('quiz').querySelectorAll('input'), function(i){ i.disabled = true; i.classList.add('ok'); }); if (q.type === 'retta'){ el('qm').value = q.mv; el('qq').value = q.qv; } }
+}
+el('quiz').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t){ qType = b.dataset.t; newQuiz(); return; }
+  if (b.id !== 'qv') return;
+  var q = quiz;
+  if (q.type === 'retta'){
+    var mi = el('qm'), qi = el('qq'), m = pnum(mi.value), qq = pnum(qi.value), okm = Math.abs(m - q.m) < 1e-9, okq = Math.abs(qq - q.q) < 1e-9;
+    mi.className = okm ? 'ok' : 'no'; qi.className = okq ? 'ok' : 'no';
+    if (okm && okq){ q.ok = true; qScore++; qRounds++; q.mv = mi.value; q.qv = qi.value; q.okMsg = '🎯 <b>Esatto!</b> m = ' + nf(q.m * q.run) + ' : ' + q.run + ' = ' + nf(q.m) + ' e q = ' + nf(q.q) + ', quindi <b>' + eqText({ type:'retta', p:{ m:q.m, q:q.q } }) + '</b>'; renderQuiz(); }
+    else el('qmsg').innerHTML = !okm && !okq ? 'Controlla sia m sia q' : !okm ? 'q va bene. Controlla m: Δy diviso Δx (attento al segno)' : 'm va bene. Controlla q: dove la retta taglia l’asse y?';
+    return;
+  }
+  var all = true, par = q.type === 'parabola';
+  var bad = { x:0, y:0, x2:0, k:0 };
+  [].forEach.call(el('quiz').querySelectorAll('input[data-p]'), function(inp){
+    var p = q.pts[+inp.dataset.p], f = inp.dataset.f, v = pnum(inp.value);
+    var want = f === 'x' ? p[0] : f === 'y' ? p[1] : f === 'x2' ? p[0] * p[0] : q.k, ok = Math.abs(v - want) < 1e-9;
+    inp.className = ok ? 'ok' : 'no'; if (!ok){ all = false; bad[f]++; }
+  });
+  if (all){
+    q.ok = true; qScore++; qRounds++;
+    q.okMsg = '🎯 <b>Esatto!</b> k è sempre uguale a <b>' + nf(q.k) + '</b>: ' + (par ? 'y : x² è costante' : 'il prodotto x · y è costante') + '. La funzione è <b>' + (par ? eqText({ type:'parabola', p:{ a:q.k, b:0, c:0 } }) : 'y = ' + nf(q.k) + '/x') + '</b>';
+    renderQuiz();
+  } else el('qmsg').innerHTML = bad.x || bad.y ? 'Alcune coordinate non tornano: rileggi sul grafico x (in orizzontale) e y (in verticale), con il segno' : bad.x2 ? 'Ricontrolla x²: il quadrato di un numero negativo è positivo' : 'Alcuni valori di k non tornano: ricontrolla ' + (par ? 'la divisione y : x²' : 'la moltiplicazione x · y (attento ai segni)');
+});
+el('quiz').addEventListener('input', function(e){ var t = e.target; if (t.dataset.p !== undefined){ var a = quiz.ans[t.dataset.p] || (quiz.ans[t.dataset.p] = {}); a[t.dataset.f] = t.value; t.className = ''; } });
+function drawQuiz(){
+  var s = DPR, q = quiz, W = '#ffffff', OR = '#e8862a', VI = '#b48cff';
+  var f = q.type === 'retta' ? { type:'retta', p:{ m:q.m, q:q.q } } : q.type === 'parabola' ? { type:'parabola', p:{ a:q.k, b:0, c:0 } } : { type:'inversa', p:{ k:q.k } };
+  f.col = W; plot(f);
+  ctx.font = 'bold ' + (13 * s) + 'px Roboto Mono, monospace';
+  if (q.type === 'retta'){
+    var r = q.run, y0 = q.q, y1 = q.q + q.m * r;
+    ctx.fillStyle = 'rgba(232,134,42,.18)'; ctx.beginPath(); ctx.moveTo(SX(0), SY(y0)); ctx.lineTo(SX(r), SY(y0)); ctx.lineTo(SX(r), SY(y1)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = OR; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(SX(0), SY(y0)); ctx.lineTo(SX(r), SY(y0)); ctx.lineTo(SX(r), SY(y1)); ctx.stroke();
+    ctx.fillStyle = OR; ctx.textAlign = 'center'; ctx.fillText('Δx = ' + r, SX(r / 2), SY(y0) + (y1 >= y0 ? 20 : -10) * s);
+    ctx.textAlign = 'left'; ctx.fillText('Δy = ' + nf(q.m * r), SX(r) + 8 * s, SY((y0 + y1) / 2) + 5 * s);
+    ctx.fillStyle = VI; ctx.beginPath(); ctx.arc(SX(0), SY(q.q), 8 * s, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * s; ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillStyle = VI; ctx.fillText('intercetta', SX(0) - 14 * s, SY(q.q) + (q.m > 0 ? -12 : 22) * s); ctx.textAlign = 'left';
+    return;
+  }
+  q.pts.forEach(function(p, i){
+    var on = q.sel.indexOf(i) >= 0, x = SX(p[0]), y = SY(p[1]);
+    ctx.beginPath(); ctx.arc(x, y, (on ? 11 : 7) * s, 0, 7); ctx.fillStyle = on ? VI : '#0b111b'; ctx.fill(); ctx.strokeStyle = on ? '#fff' : VI; ctx.lineWidth = 2.5 * s; ctx.stroke();
+    if (on){ ctx.fillStyle = '#0b111b'; ctx.font = 'bold ' + (12 * s) + 'px Roboto Mono, monospace'; ctx.textAlign = 'center'; ctx.fillText(String(q.sel.indexOf(i) + 1), x, y + 4 * s); ctx.textAlign = 'left'; }
+
+  });
+}
+function endQuiz(){ quiz = null; el('quiz').hidden = true; el('qz').textContent = '🔍 Trova l’equazione'; F = []; view = { cx:0, cy:0, u:40 }; add('retta'); }
+function lockBar(){ var busy = !!game || !!quiz; el('add').hidden = busy; el('tri').hidden = busy; el('play').hidden = !!quiz; el('qz').hidden = !!game; }
+el('qz').onclick = function(){ if (quiz){ endQuiz(); lockBar(); return; } qScore = 0; qRounds = 0; this.textContent = '✕ Esci dal gioco'; el('quiz').hidden = false; newQuiz(); lockBar(); };
+var _play = el('play').onclick; el('play').onclick = function(){ _play.call(this); lockBar(); };
+window.addEventListener('resize', resize);
+add('retta'); resize();
+})();
+</script>
+</body>
+</html>

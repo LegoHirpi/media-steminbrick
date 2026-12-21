@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulatore di terremoti – STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --mint:#00e49a; --orange:#e8862a; --blue:#3d8bff; --red:#ff4d5e; --yel:#f2c230; --txt:#dfe8e6; --muted:#8ba0a0; --card:#111926; --line:rgba(0,228,154,.18); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:transparent;color:var(--txt);font-family:'Roboto Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1050px;margin:0 auto;padding:22px 14px 40px}
+  header.top{text-align:center;margin-bottom:16px}
+  .logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px}
+  .logo .mk{width:40px;height:26px}
+  .logo b{font-size:18px;letter-spacing:1px;color:#fff;font-weight:700}
+  .logo b span{color:var(--mint)}
+  header.top h1{margin:4px 0 6px;font-size:clamp(21px,3.6vw,30px);font-weight:700;color:#fff}
+  header.top h1 .dot{color:var(--orange)}
+  header.top p{margin:0 auto;max-width:720px;color:var(--muted);font-size:13px;line-height:1.55}
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+  .bar{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;align-items:center;margin-top:12px}
+  .brick{position:relative;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;margin-top:5px;padding:8px 13px;border-radius:6px;
+    border:1.4px solid var(--c,#00e49a);background:var(--c,#00e49a);color:#08110c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .brick::before{content:"";position:absolute;top:-5px;left:4px;right:4px;height:5px;
+    background-image:linear-gradient(90deg,transparent 7px,var(--c,#00e49a) 7px 23px,transparent 23px);background-size:30px 5px;background-repeat:round no-repeat;border-radius:2px 2px 0 0}
+  .brick.ghost{background:transparent;color:var(--c,#00e49a)}
+  .brick:disabled{opacity:.35;cursor:not-allowed}
+  .brick:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .seg{display:inline-flex;border:1.4px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{font-family:inherit;font-size:12.5px;font-weight:700;background:transparent;color:var(--muted);border:0;padding:8px 11px;cursor:pointer}
+  .seg button.on{background:var(--mint);color:#08110c}
+  .sl{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .sl b{color:#fff;min-width:2.6em;display:inline-block}
+  input[type=range]{accent-color:var(--mint);width:150px}
+  .steps{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .step{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.65}
+  .step h3{margin:0 0 4px;font-size:14px;color:#fff}
+  .step h3 b{color:var(--orange)}
+  .fm{display:block;text-align:center;font-size:15px;font-weight:700;color:#fff;margin:6px 0}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+  footer .made{color:#fff}
+  footer .made b{color:var(--mint)}
+
+  .stage{position:relative;width:100%;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:#0b111b;border:1px solid rgba(255,255,255,.06)}
+  #map{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+  .clock{position:absolute;left:8px;top:8px;font-size:13px;font-weight:700;color:#fff;background:rgba(11,17,27,.82);padding:4px 9px;border-radius:7px;pointer-events:none;font-variant-numeric:tabular-nums}
+  .legend{position:absolute;right:8px;top:8px;font-size:11.5px;background:rgba(11,17,27,.82);padding:5px 9px;border-radius:7px;pointer-events:none;line-height:1.5}
+  .msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:12.5px;color:#fff;background:rgba(0,228,154,.16);border:1px solid var(--line);padding:5px 12px;border-radius:20px;pointer-events:none;text-align:center;max-width:92%}
+  .seis{margin-top:12px}
+  #seis{display:block;width:100%;height:240px;border-radius:10px;background:#0b111b;border:1px solid rgba(255,255,255,.06)}
+  .tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  .tbl th{color:var(--muted);font-weight:500;text-align:center;padding:6px;border-bottom:1px solid var(--line)}
+  .tbl td{text-align:center;padding:7px;border-bottom:1px solid rgba(255,255,255,.05);color:#fff;font-weight:700}
+  .res{margin-top:12px;background:#0d1420;border:2px solid #fff;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.7;text-align:center}
+  .data{margin-top:12px;background:#0d1420;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.75;text-align:center}
+  .data b{color:#fff}
+  .sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+  .stc{background:#0d1420;border:1.5px solid var(--sc);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}
+  .stc h4{margin:0 0 4px;font-size:15px;color:var(--sc)}
+  .stc ol{margin:0;padding-left:20px}
+  .stc b{color:#fff}
+  .stc .fin{margin-top:6px;font-weight:700;color:#fff;font-size:14px}
+  .met{margin-top:12px;text-align:center}
+  #race{display:block;width:100%;height:170px;margin-top:10px;border-radius:10px;background:#0b111b;border:1px solid rgba(255,255,255,.06)}
+  .mtxt{margin:12px auto 0;max-width:760px;background:#0d1420;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.75;text-align:left;min-height:92px}
+  .mtxt b{color:#fff}.mtxt .p{color:#4fd8ff;font-weight:700}.mtxt .s{color:#ff8a4a;font-weight:700}
+  .mcnt{font-size:12.5px;color:var(--muted);min-width:4em}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <svg class="mk" viewBox="0 0 40 26" aria-hidden="true">
+        <rect x="7" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="22" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#0a1f19" opacity=".22"/>
+      </svg>
+      <b>STEM in <span>brick</span></b>
+    </div>
+    <h1>Simulatore di terremoti<span class="dot">.</span></h1>
+    <p>Scegli dove avviene il terremoto e quanto è forte, poi guarda le onde P e S partire dall’epicentro e arrivare alle stazioni sismiche. Nella modalità «Trova l’epicentro» il terremoto è nascosto: usa i sismogrammi per scoprire dov’è.</p>
+  </header>
+
+  <div class="panel">
+    <div class="bar" style="margin-top:0;margin-bottom:12px">
+      <div class="seg" role="group" aria-label="Modalità"><button type="button" id="mExp" class="on">Esplora</button><button type="button" id="mMet">Il metodo</button><button type="button" id="mFind">Trova l’epicentro</button></div>
+      <label class="sl">magnitudo <input type="range" id="mag" min="2" max="7.5" step="0.1" value="5"> <b id="magv">5,0</b></label>
+    </div>
+    <div class="stage">
+      <canvas id="map" aria-label="Mappa della regione con le stazioni sismiche"></canvas>
+      <div class="clock" id="clock">t = 0,0 s</div>
+      <div class="legend"><span style="color:#4fd8ff">━ onde P · 6 km/s</span><br><span style="color:#ff8a4a">━ onde S · 3,5 km/s</span></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="bar">
+      <button type="button" class="brick" id="go">💥 Scatena il terremoto</button>
+      <button type="button" class="brick ghost" id="circles" style="--c:#4fd8ff" hidden>◯ Disegna i cerchi</button>
+      <button type="button" class="brick ghost" id="reveal" style="--c:#e8862a" hidden>📍 Mostra l’epicentro</button>
+      <button type="button" class="brick ghost" id="reset" style="--c:#8ba0a0">↺ Ricomincia</button>
+    </div>
+    <div class="met" id="met" hidden>
+      <div class="seg" role="group" aria-label="Stazione" id="metSt"><button type="button" data-s="0" class="on">Stazione A</button><button type="button" data-s="1">Stazione B</button><button type="button" data-s="2">Stazione C</button></div>
+      <canvas id="race" aria-label="Gara tra le onde P e le onde S dall'epicentro alla stazione"></canvas>
+      <div class="mtxt" id="mtxt"></div>
+      <div class="bar"><button type="button" class="brick ghost" id="mPrev" style="--c:#8ba0a0">◀ Indietro</button><span class="mcnt" id="mcnt"></span><button type="button" class="brick" id="mNext">Avanti ▶</button><button type="button" class="brick ghost" id="mAgain" style="--c:#4fd8ff">↻ Rifai la gara</button></div>
+    </div>
+    <div class="seis" id="seisBox"><canvas id="seis" aria-label="Sismogrammi delle tre stazioni"></canvas></div>
+    <div class="data" id="data" hidden>
+      <b>La regola del sismologo</b><br>
+      Le onde P corrono a <span style="color:#4fd8ff">6 km/s</span>, le onde S più piano, a <span style="color:#ff8a4a">3,5 km/s</span>: più la strada è lunga, più le S restano indietro.<br>
+      Con queste velocità, <b>ogni secondo di ritardo delle onde S vuol dire circa 8,4 km di distanza</b>.
+    </div>
+    <div class="sts" id="tbl" hidden></div>
+    <div class="res" id="res" hidden></div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><h3>Le onde <b>P</b> (prime)</h3>Sono onde di <b>compressione</b>: le rocce si schiacciano e si allungano nella direzione in cui viaggia l’onda. Sono le più veloci, circa <b>6 km/s</b> nella crosta, e attraversano solidi, liquidi e gas.</div>
+    <div class="step"><h3>Le onde <b>S</b> (seconde)</h3>Sono onde di <b>taglio</b>: le rocce oscillano di lato. Sono più lente, circa <b>3,5 km/s</b>, ma più ampie e distruttive. Non attraversano i liquidi.</div>
+    <div class="step"><h3>Come si trova l’<b>epicentro</b> <span style="color:#8ba0a0;font-weight:400">(vedi «Il metodo»)</span></h3>Più la stazione è lontana, più aumenta il ritardo tra le onde P e le onde S. Con le velocità di questo simulatore:<span class="fm">distanza ≈ (S − P) × 8,4 km/s</span>Con la distanza da <b>tre stazioni</b> si tracciano tre cerchi: si incontrano nell’epicentro.</div>
+    <div class="step"><h3>Magnitudo e <b>intensità</b></h3>La <b>magnitudo</b> misura l’energia liberata: ogni punto in più vuol dire onde 10 volte più ampie e circa 32 volte più energia. L’<b>intensità</b> (scala Mercalli) descrive invece gli <b>effetti</b> in un luogo, e diminuisce allontanandosi dall’epicentro.</div>
+  </div>
+
+  <footer><p class="made">Realizzato da <b>Andrea Gramazio</b> per STEM in Brick</p><p>Simulazione semplificata: velocità costanti, crosta uniforme, onde superficiali non rappresentate.</p></footer>
+</div>
+<script>
+(function(){
+var VP = 6, VS = 3.5, K = VP * VS / (VP - VS), KW = 300, KH = 200, SPEED = 5;
+var ST_GAME = [{ n:'A', x:50, y:40 }, { n:'B', x:255, y:62 }, { n:'C', x:150, y:178 }];
+// «Il metodo»: epicentro fisso e stazioni a distanze multiple di 42 km (tempi in secondi interi)
+var MET_EPI = { x:30, y:150 };
+function polar(n, d, deg){ var a = deg * Math.PI / 180; return { n:n, x:MET_EPI.x + d * Math.cos(a), y:MET_EPI.y + d * Math.sin(a) }; }
+var ST_MET = [polar('A', 84, -75), polar('B', 126, 15), polar('C', 210, -25)];
+var ST = ST_GAME;
+var TOWNS = [{ n:'Pietralta', x:110, y:85 }, { n:'Valfonda', x:205, y:125 }, { n:'Castelmare', x:62, y:150 }, { n:'Roccabianca', x:240, y:170 }, { n:'Serravalle', x:165, y:30 }];
+var cv = document.getElementById('map'), ctx = cv.getContext('2d'), sc = document.getElementById('seis'), sx = sc.getContext('2d');
+var rc = document.getElementById('race'), rx = rc.getContext('2d'), mst = 0, mstep = 0, raceT = 0, raceLen = 0, raceRun = false;
+var mode = 'exp', epi = { x:140, y:100 }, guess = null, M = 5, t = 0, running = false, done = false, circ = 0, revealed = false, last = 0, DPR = 1;
+var el = function(id){ return document.getElementById(id); };
+function fmt(v, d){ return v.toFixed(d === undefined ? 1 : d).replace('.', ','); }
+function dist(s){ return Math.hypot(s.x - epi.x, s.y - epi.y); }
+function tP(s){ return dist(s) / VP; } function tS(s){ return dist(s) / VS; }
+function rnd(a, b){ return a + Math.random() * (b - a); }
+/* rilievo fisso della regione */
+var hills = []; (function(){ var r = 7; function R(){ r = (r * 9301 + 49297) % 233280; return r / 233280; } for (var i = 0; i < 26; i++) hills.push({ x:R() * KW, y:R() * KH, s:8 + R() * 16 }); })();
+function resize(){
+  rc.width = rc.clientWidth * Math.min(2, window.devicePixelRatio || 1); rc.height = rc.clientHeight * Math.min(2, window.devicePixelRatio || 1);
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  var w = cv.clientWidth, h = cv.clientHeight; cv.width = w * DPR; cv.height = h * DPR;
+  sc.width = sc.clientWidth * DPR; sc.height = sc.clientHeight * DPR; draw(); drawSeis();
+}
+function X(x){ return x / KW * cv.width; } function Y(y){ return y / KH * cv.height; } function Kp(k){ return k / KW * cv.width; }
+function draw(){
+  var W = cv.width, H = cv.height, s = DPR;
+  var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b3d2a'); g.addColorStop(1, '#22331f'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // mare in basso a sinistra
+  ctx.fillStyle = '#16405f'; ctx.beginPath(); ctx.moveTo(0, Y(160)); ctx.bezierCurveTo(X(30), Y(170), X(30), Y(195), X(90), Y(200)); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  hills.forEach(function(h){ ctx.fillStyle = '#3d5236'; ctx.beginPath(); ctx.moveTo(X(h.x - h.s / 2), Y(h.y + h.s / 3)); ctx.lineTo(X(h.x), Y(h.y - h.s / 2)); ctx.lineTo(X(h.x + h.s / 2), Y(h.y + h.s / 3)); ctx.closePath(); ctx.fill(); });
+  // reticolo di 50 km
+  ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = s;
+  for (var k = 50; k < KW; k += 50){ ctx.beginPath(); ctx.moveTo(X(k), 0); ctx.lineTo(X(k), H); ctx.stroke(); }
+  for (k = 50; k < KH; k += 50){ ctx.beginPath(); ctx.moveTo(0, Y(k)); ctx.lineTo(W, Y(k)); ctx.stroke(); }
+  // scala
+  ctx.fillStyle = '#fff'; ctx.fillRect(X(10), Y(190), Kp(50), 4 * s); ctx.font = (11 * s) + 'px Roboto Mono, monospace'; ctx.fillText('50 km', X(10), Y(186));
+  // paesi che tremano al passaggio delle onde S
+  TOWNS.forEach(function(tw){
+    var d = Math.hypot(tw.x - epi.x, tw.y - epi.y), ts = d / VS, sh = 0;
+    if ((running || done) && mode === 'exp' && t > ts){ var a = Math.pow(10, .45 * (M - 4)) * 40 / (d + 15); sh = Math.min(6, a) * Math.exp(-(t - ts) / 6) * Math.sin((t - ts) * 25); }
+    var x = X(tw.x) + sh * s, y = Y(tw.y);
+    ctx.fillStyle = '#e8d9b0'; ctx.fillRect(x - 7 * s, y - 6 * s, 14 * s, 10 * s); ctx.fillStyle = '#c8453b'; ctx.beginPath(); ctx.moveTo(x - 9 * s, y - 6 * s); ctx.lineTo(x, y - 13 * s); ctx.lineTo(x + 9 * s, y - 6 * s); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = (10.5 * s) + 'px Roboto Mono, monospace'; ctx.textAlign = 'center'; ctx.fillText(tw.n, x, y + 16 * s); ctx.textAlign = 'left';
+  });
+  var showEpi = mode !== 'find' || revealed;
+  // fronti d'onda
+  if (running || done){
+    var showWaves = mode === 'exp' || revealed;
+    if (showWaves || true){
+      [[VP, '#4fd8ff'], [VS, '#ff8a4a']].forEach(function(w){
+        var r = Kp(w[0] * t); if (r > Kp(500)) return;
+        ctx.strokeStyle = w[1]; ctx.globalAlpha = mode === 'exp' || revealed ? .9 : .0; ctx.lineWidth = 3 * s;
+        ctx.beginPath(); ctx.arc(X(epi.x), Y(epi.y), r, 0, 7); ctx.stroke();
+        ctx.globalAlpha = (mode === 'exp' || revealed ? .25 : 0); ctx.lineWidth = 10 * s; ctx.beginPath(); ctx.arc(X(epi.x), Y(epi.y), Math.max(0, r - 6 * s), 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+      });
+    }
+  }
+  // cerchi di distanza (trova l'epicentro)
+  if (circ > 0) ST.forEach(function(st, i){
+    var d = (tS(st) - tP(st)) * K, r = Kp(d) * Math.min(1, circ);
+    ctx.strokeStyle = ['#b48cff', '#f2c230', '#00e49a'][i]; ctx.lineWidth = 2.5 * s; ctx.setLineDash([8 * s, 6 * s]); ctx.beginPath(); ctx.arc(X(st.x), Y(st.y), r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  });
+  // metodo: linea epicentro-stazione
+  if (mode === 'met'){ var ms = ST[mst], dm = Math.round(dist(ms)); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * s; ctx.setLineDash([7 * s, 5 * s]); ctx.beginPath(); ctx.moveTo(X(epi.x), Y(epi.y)); ctx.lineTo(X(ms.x), Y(ms.y)); ctx.stroke(); ctx.setLineDash([]);
+    var lx = (X(epi.x) + X(ms.x)) / 2, ly = (Y(epi.y) + Y(ms.y)) / 2, lb = 'd = ' + dm + ' km'; ctx.font = 'bold ' + (13 * s) + 'px Roboto Mono, monospace'; var lw = ctx.measureText(lb).width;
+    ctx.fillStyle = 'rgba(11,17,27,.9)'; ctx.fillRect(lx - lw / 2 - 6 * s, ly - 13 * s, lw + 12 * s, 19 * s); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(lb, lx, ly + 1 * s); ctx.textAlign = 'left'; }
+  // stazioni
+  ST.forEach(function(st, i){
+    var x = X(st.x), y = Y(st.y), hit = (running || done) && t >= tP(st);
+    ctx.fillStyle = hit ? '#fff' : '#9fb9ae'; ctx.beginPath(); ctx.moveTo(x, y - 12 * s); ctx.lineTo(x - 10 * s, y + 8 * s); ctx.lineTo(x + 10 * s, y + 8 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = ['#b48cff', '#f2c230', '#00e49a'][i]; ctx.font = 'bold ' + (13 * s) + 'px Roboto Mono, monospace'; ctx.fillText(st.n, x + 12 * s, y + 4 * s);
+  });
+  // ipotesi dello studente
+  if (guess){ var gx = X(guess.x), gy = Y(guess.y); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(gx - 9 * s, gy - 9 * s); ctx.lineTo(gx + 9 * s, gy + 9 * s); ctx.moveTo(gx + 9 * s, gy - 9 * s); ctx.lineTo(gx - 9 * s, gy + 9 * s); ctx.stroke(); }
+  // epicentro
+  if (showEpi){ var ex = X(epi.x), ey = Y(epi.y); ctx.fillStyle = '#ff4d5e'; star(ex, ey, 11 * s, 5 * s); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * s; ctx.stroke(); }
+}
+function star(x, y, R, r){ ctx.beginPath(); for (var i = 0; i < 10; i++){ var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; ctx.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } ctx.closePath(); ctx.fill(); }
+/* sismogrammi */
+function tmax(){ return Math.max(60, Math.ceil((Math.max.apply(null, ST.map(tS)) + 25) / 10) * 10); }
+function sig(st, tt){
+  var d = dist(st), p = tP(st), q = tS(st), A = Math.pow(10, .9 * (M - 4)) * 60 / (d + 20), v = Math.sin(tt * 37.1) * Math.sin(tt * 11.3) * .22;
+  if (tt > p) v += A * .35 * Math.exp(-(tt - p) / 4) * Math.sin(2 * Math.PI * 4 * (tt - p));
+  if (tt > q) v += A * Math.exp(-(tt - q) / 7) * Math.sin(2 * Math.PI * 1.8 * (tt - q));
+  return v;
+}
+function drawSeis(){
+  var W = sc.width, H = sc.height, s = DPR, L = 44 * s, T = tmax(), rows = 3, rh = (H - 22 * s) / rows;
+  sx.fillStyle = '#0b111b'; sx.fillRect(0, 0, W, H);
+  sx.font = (10.5 * s) + 'px Roboto Mono, monospace'; sx.fillStyle = '#6f8584'; sx.strokeStyle = 'rgba(255,255,255,.06)'; sx.lineWidth = s;
+  for (var k = 0; k <= T; k += 10){ var x = L + (W - L - 8 * s) * k / T; sx.beginPath(); sx.moveTo(x, 0); sx.lineTo(x, H - 18 * s); sx.stroke(); sx.textAlign = 'center'; sx.fillText(k + ' s', x, H - 5 * s); }
+  sx.textAlign = 'left';
+  ST.forEach(function(st, i){
+    var y0 = rh * (i + .5), col = ['#b48cff', '#f2c230', '#00e49a'][i];
+    sx.fillStyle = col; sx.font = 'bold ' + (13 * s) + 'px Roboto Mono, monospace'; sx.fillText(st.n, 12 * s, y0 + 5 * s);
+    if (!(running || done)){ sx.strokeStyle = 'rgba(255,255,255,.25)'; sx.beginPath(); sx.moveTo(L, y0); sx.lineTo(W - 8 * s, y0); sx.stroke(); return; }
+    sx.strokeStyle = col; sx.lineWidth = 1.4 * s; sx.beginPath();
+    var tEnd = Math.min(t, T), amp = rh * .45;
+    for (var tt = 0; tt <= tEnd; tt += .05){
+      var x = L + (W - L - 8 * s) * tt / T, v = sig(st, tt) * 6 * s; v = Math.max(-amp, Math.min(amp, v));
+      if (tt === 0) sx.moveTo(x, y0 - v); else sx.lineTo(x, y0 - v);
+    }
+    sx.stroke();
+    // segni degli arrivi
+    if (t >= tS(st)){
+      var xp = L + (W - L - 8 * s) * tP(st) / T, xs = L + (W - L - 8 * s) * tS(st) / T, yb = y0 + rh * .4;
+      sx.strokeStyle = '#fff'; sx.lineWidth = 1.5 * s; sx.beginPath(); sx.moveTo(xp, yb); sx.lineTo(xs, yb); sx.moveTo(xp, yb - 4 * s); sx.lineTo(xp, yb + 4 * s); sx.moveTo(xs, yb - 4 * s); sx.lineTo(xs, yb + 4 * s); sx.stroke();
+      var lbl = 'Δt = ' + fmt(tS(st) - tP(st)) + ' s', tw = sx.measureText(lbl).width;
+      sx.font = 'bold ' + (11.5 * s) + 'px Roboto Mono, monospace'; tw = sx.measureText(lbl).width;
+      var lx = Math.max(xp, (xp + xs) / 2 - tw / 2 - 4 * s);
+      sx.fillStyle = 'rgba(11,17,27,.9)'; sx.fillRect(lx, yb - 15 * s, tw + 8 * s, 14 * s); sx.fillStyle = '#fff'; sx.fillText(lbl, lx + 4 * s, yb - 4 * s);
+    }
+    [[tP(st), '#4fd8ff', 'P'], [tS(st), '#ff8a4a', 'S']].forEach(function(a){
+      if (t < a[0]) return; var x = L + (W - L - 8 * s) * a[0] / T;
+      sx.strokeStyle = a[1]; sx.setLineDash([3 * s, 3 * s]); sx.beginPath(); sx.moveTo(x, y0 - rh * .48); sx.lineTo(x, y0 + rh * .48); sx.stroke(); sx.setLineDash([]);
+      sx.fillStyle = a[1]; sx.font = 'bold ' + (11 * s) + 'px Roboto Mono, monospace'; sx.fillText(a[2], x + 3 * s, y0 - rh * .32);
+    });
+  });
+}
+function table(){
+  el('tbl').innerHTML = ST.map(function(st, i){
+    var p = Math.round(tP(st) * 10) / 10, q = Math.round(tS(st) * 10) / 10, d = Math.round((q - p) * 10) / 10, c = ['#b48cff', '#f2c230', '#00e49a'][i];
+    return '<div class="stc" style="--sc:' + c + '"><h4>Stazione ' + st.n + '</h4><ol>'
+      + '<li>Le onde <span style="color:#4fd8ff">P</span> sono arrivate a <b>' + fmt(p) + ' s</b>.</li>'
+      + '<li>Le onde <span style="color:#ff8a4a">S</span> sono arrivate a <b>' + fmt(q) + ' s</b>.</li>'
+      + '<li>Quindi le onde S sono arrivate <b>' + fmt(q) + ' − ' + fmt(p) + ' = ' + fmt(d) + ' s</b> dopo le onde P.</li>'
+      + '<li>Ogni secondo di ritardo vale circa 8,4 km: <b>' + fmt(d) + ' × 8,4 ≈ ' + fmt(d * 8.4, 0) + ' km</b>.</li></ol>'
+      + '<div class="fin">➜ L’epicentro è a circa ' + fmt(d * 8.4, 0) + ' km dalla stazione ' + st.n + '.</div></div>';
+  }).join('');
+}
+
+/* ---------- il metodo, passo per passo ---------- */
+function nums(){
+  var d = Math.round(dist(ST[mst])), p = Math.round(d / VP), q = Math.round(d / VS), dt = q - p;
+  return { d:d, p:p, q:q, dt:dt, n:ST[mst].n };
+}
+var MSTEPS = 6;
+function metText(){
+  var v = nums(), t = '';
+  if (mstep === 0) t = 'Ecco il nostro esempio: l’epicentro (la stella rossa) è a <b>' + v.d + ' km</b> dalla stazione <b>' + v.n + '</b>. Qui la distanza la conosciamo, perché l’abbiamo scelta noi: vediamo che cosa «vede» il sismografo.<br><span style="color:#8ba0a0">Le tre stazioni sono a 84, 126 e 210 km: prova anche le altre, i tempi vengono sempre in secondi interi.</span>';
+  if (mstep === 1) t = 'Le onde <span class="p">P</span> viaggiano a <b>6 km/s</b>. Per percorrere ' + v.d + ' km impiegano<br><b>' + v.d + ' : 6 ≈ ' + fmt(v.p, 0) + ' s</b>.';
+  if (mstep === 2) t = 'Le onde <span class="s">S</span> sono più lente: <b>3,5 km/s</b>. Per gli stessi ' + v.d + ' km impiegano<br><b>' + v.d + ' : 3,5 ≈ ' + fmt(v.q, 0) + ' s</b>.';
+  if (mstep === 3) t = 'Il sismografo vede arrivare prima le <span class="p">P</span> e poi le <span class="s">S</span>. Il ritardo tra i due arrivi è<br><b>Δt = ' + fmt(v.q, 0) + ' − ' + fmt(v.p, 0) + ' = ' + fmt(v.dt, 0) + ' s</b>.';
+  if (mstep === 4) t = '<b>Da dove viene 8,4?</b> Guardiamo un solo chilometro.<br>Le onde <span class="p">P</span> impiegano 1 : 6 ≈ <b>0,167 s</b>, le onde <span class="s">S</span> 1 : 3,5 ≈ <b>0,286 s</b>.<br>In un chilometro, il ritardo delle onde S è di 0,286 − 0,167 ≈ <b>0,119 s</b>. In due chilometri raddoppia e vale <b>0,238 s</b>, in tre triplica e vale <b>0,357 s</b>, e così via.<br>Distanza in chilometri e Δt in secondi sono <b>grandezze direttamente proporzionali</b>.<br>Per perdere 1 secondo intero servono:<br><span style="display:block;text-align:center;margin:6px 0;font-size:1.08em"><b>1 km : 0,119 s = x : 1 s</b></span><span style="display:block;text-align:center;font-size:1.08em"><b>x = (1 × 1) : 0,119 ≈ 8,4 km</b></span>';
+  if (mstep === 5) t = '<b>La verifica.</b> Ogni secondo di ritardo vale 8,4 km, quindi<br><b>' + fmt(v.dt, 0) + ' × 8,4 ≈ ' + fmt(v.dt * 8.4, 0) + ' km</b>: proprio la distanza della stazione ' + v.n + ' (' + v.d + ' km) ✓<br>Nel gioco «Trova l’epicentro» fai il contrario: leggi il ritardo sul sismogramma e ricavi la distanza.';
+  el('mtxt').innerHTML = t; el('mcnt').textContent = (mstep + 1) + ' / ' + MSTEPS;
+  el('mPrev').disabled = mstep === 0; el('mNext').disabled = mstep === MSTEPS - 1;
+  raceLen = mstep === 4 ? 1 : v.d; raceT = 0; raceRun = mstep >= 1;
+}
+function drawRace(dt){
+  var W = rc.width, H = rc.height, s = W / rc.clientWidth, L = 60 * s, Rr = W - 60 * s, y = H * .42, v = nums(), d = raceLen;
+  var tp = d / VP, ts = d / VS, tEnd = ts * 1.15;
+  if (raceRun){ raceT += dt * Math.max(tEnd / 5, .05); if (raceT > tEnd + tEnd * .6) raceT = tEnd + tEnd * .6; }
+  rx.fillStyle = '#0b111b'; rx.fillRect(0, 0, W, H);
+  rx.strokeStyle = '#3a4c58'; rx.lineWidth = 8 * s; rx.lineCap = 'round'; rx.beginPath(); rx.moveTo(L, y); rx.lineTo(Rr, y); rx.stroke();
+  rx.font = (11 * s) + 'px Roboto Mono, monospace'; rx.fillStyle = '#6f8584'; rx.textAlign = 'center';
+  var stepK = d === 1 ? .25 : d > 150 ? 50 : d > 60 ? 20 : 10;
+  for (var k = 0; k <= d + 1e-9; k += stepK){ var x = L + (Rr - L) * k / d; rx.fillRect(x - s, y + 8 * s, 2 * s, 7 * s); rx.fillText((d === 1 ? fmt(k, 2) : Math.round(k)) + ' km', x, y + 28 * s); }
+  rx.fillStyle = '#ff4d5e'; rx.font = 'bold ' + (13 * s) + 'px Roboto Mono, monospace'; rx.fillText('★ epicentro', L, y - 26 * s);
+  rx.fillStyle = ['#b48cff', '#f2c230', '#00e49a'][mst]; rx.fillText('▲ stazione ' + v.n, Rr, y - 26 * s);
+  function runner(tt, vel, col, lbl, row){
+    var pos = Math.min(d, vel * raceT), x = L + (Rr - L) * pos / d, yy = y + row * 9 * s;
+    rx.fillStyle = col; rx.beginPath(); rx.arc(x, yy, 9 * s, 0, 7); rx.fill(); rx.fillStyle = '#08110c'; rx.font = 'bold ' + (11 * s) + 'px Roboto Mono, monospace'; rx.fillText(lbl, x, yy + 4 * s);
+    if (raceT >= tt){ rx.fillStyle = col; rx.font = 'bold ' + (12.5 * s) + 'px Roboto Mono, monospace'; rx.fillText('arrivo: ' + fmt(d === 1 ? Math.round(tt * 1000) / 1000 : Math.round(tt), d === 1 ? 3 : 0) + ' s', Rr - 120 * s, y + (row < 0 ? -48 : 52) * s); }
+  }
+  if (mstep >= 1) runner(tp, VP, '#4fd8ff', 'P', -1);
+  if (mstep >= 2) runner(ts, VS, '#ff8a4a', 'S', 1);
+  rx.fillStyle = '#fff'; rx.textAlign = 'left'; rx.font = 'bold ' + (13 * s) + 'px Roboto Mono, monospace';
+  if (mstep >= 1) rx.fillText('t = ' + fmt(d === 1 ? Math.round(Math.min(raceT, tEnd) * 1000) / 1000 : Math.min(raceT, tEnd), d === 1 ? 3 : 1) + ' s', 10 * s, 18 * s);
+  if (mstep >= 3 && raceT >= ts){ rx.textAlign = 'center'; rx.fillStyle = '#fff'; rx.fillText(d === 1 ? 'ritardo su 1 km ≈ 0,119 s' : 'ritardo Δt = ' + fmt(v.dt, 0) + ' s', (L + Rr) / 2, H - 12 * s); }
+  rx.textAlign = 'left';
+}
+function msg(t){ el('msg').textContent = t; el('msg').hidden = !t; }
+function setup(){
+  running = false; done = false; t = 0; circ = 0; revealed = false; guess = null;
+  el('tbl').hidden = true; el('res').hidden = true; el('data').hidden = mode !== 'find';
+  el('met').hidden = mode !== 'met'; el('seisBox').hidden = mode === 'met'; el('go').hidden = mode === 'met'; el('circles').hidden = true; el('reveal').hidden = true; el('go').disabled = false;
+  ST = mode === 'met' ? ST_MET : ST_GAME;
+  if (mode === 'met'){ epi = { x:MET_EPI.x, y:MET_EPI.y }; mstep = 0; metText(); msg('Esempio guidato: epicentro e stazioni li abbiamo scelti noi'); }
+  else if (mode === 'find'){ epi = { x:rnd(60, 240), y:rnd(45, 160) }; msg('Il terremoto è nascosto: premi «Scatena il terremoto» e guarda i sismogrammi'); }
+  else msg('Tocca la mappa per scegliere l’epicentro');
+  el('clock').textContent = 't = 0,0 s'; draw(); drawSeis();
+}
+function frame(now){
+  var dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (running){
+    t += dt * SPEED; el('clock').textContent = 't = ' + fmt(t) + ' s';
+    if (t >= tmax()){ t = tmax(); running = false; done = true; finish(); }
+  }
+  if (circ > 0 && circ < 1) circ = Math.min(1, circ + dt * .6);
+  draw(); if (mode === 'met') drawRace(dt); else drawSeis();
+  requestAnimationFrame(frame);
+}
+function finish(){
+  if (mode === 'find'){ table(); el('tbl').hidden = false; el('circles').hidden = false; msg('Leggi sotto il ragionamento per ogni stazione, poi tocca la mappa dove pensi sia l’epicentro'); }
+  else msg('Le onde S arrivano sempre dopo le onde P, e il ritardo cresce con la distanza');
+}
+el('go').onclick = function(){ if (running) return; t = 0; done = false; running = true; circ = 0; this.disabled = true; msg(mode === 'exp' ? 'Le onde P (azzurre) corrono più veloci delle onde S (arancioni)' : 'Ascolta le stazioni…'); };
+el('reset').onclick = setup;
+el('circles').onclick = function(){ circ = .01; el('reveal').hidden = false; msg('I tre cerchi si incontrano in un punto: è l’epicentro!'); };
+el('reveal').onclick = function(){
+  revealed = true; el('res').hidden = false;
+  var txt = 'L’epicentro era nel punto indicato dalla stella rossa.';
+  if (guess){ var e = Math.hypot(guess.x - epi.x, guess.y - epi.y); txt = 'La tua ipotesi era a <b>' + fmt(e, 0) + ' km</b> dall’epicentro. ' + (e < 15 ? '🎯 Ottimo lavoro da sismologo!' : e < 40 ? 'Ci sei andato vicino!' : 'Riprova: usa i cerchi.'); }
+  el('res').innerHTML = txt;
+};
+cv.addEventListener('click', function(ev){
+  var r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * KW, y = (ev.clientY - r.top) / r.height * KH;
+  if (mode === 'met') return;
+  if (mode === 'exp'){ if (running) return; epi = { x:x, y:y }; done = false; t = 0; el('go').disabled = false; msg('Epicentro scelto: ora premi «Scatena il terremoto»'); }
+  else if (done && !revealed){ guess = { x:x, y:y }; msg('Ipotesi segnata con la ×: ora disegna i cerchi o mostra l’epicentro'); }
+});
+el('mag').oninput = function(){ M = +this.value; el('magv').textContent = fmt(M); };
+function setMode(m){ mode = m; el('mExp').classList.toggle('on', m === 'exp'); el('mMet').classList.toggle('on', m === 'met'); el('mFind').classList.toggle('on', m === 'find'); setup(); }
+el('mMet').onclick = function(){ setMode('met'); };
+el('mNext').onclick = function(){ if (mstep < MSTEPS - 1){ mstep++; metText(); } };
+el('mPrev').onclick = function(){ if (mstep > 0){ mstep--; metText(); } };
+el('mAgain').onclick = function(){ raceT = 0; };
+el('metSt').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; mst = +b.dataset.s; [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); }); metText(); });
+el('mExp').onclick = function(){ setMode('exp'); }; el('mFind').onclick = function(){ setMode('find'); };
+window.addEventListener('resize', resize);
+resize(); setup(); requestAnimationFrame(function(n){ last = n; frame(n); });
+})();
+</script>
+</body>
+</html>
