@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frazioni e proporzioni | STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Roboto+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint:#00e49a; --orange:#e8862a; --yellow:#f2c230; --red:#e2453c; --blue:#2fb5e8; --green:#53c24a;
+    --ink:#e9f2ee; --soft:#9fb9ae; --cyan:#4fd8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:transparent;font-family:"Roboto Mono",ui-monospace,monospace;color:var(--ink)}
+  /* ---------- palco 16:9 ---------- */
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;
+    background:#000;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #12271f, 0 20px 60px rgba(0,0,0,.6)}
+  #sky{position:absolute;inset:0}
+  .glow{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 20% 115%, rgba(0,228,154,.16), transparent 70%),
+               radial-gradient(ellipse 55% 50% at 90% 110%, rgba(120,70,200,.22), transparent 70%)}
+
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease, visibility 0s linear .9s}
+  .slide.active{opacity:1;visibility:visible;transition:opacity .9s ease, visibility 0s}
+  .slide .in-r{transform:translateX(120px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .25s, opacity 1s ease .25s}
+  .slide .in-l{transform:translateX(-120px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .25s, opacity 1s ease .25s}
+  .slide .in-up{transform:translateY(40px);opacity:0;transition:transform 1s cubic-bezier(.2,.8,.2,1) .15s, opacity .9s ease .15s}
+  .slide.active .in-r,.slide.active .in-l,.slide.active .in-up{transform:none;opacity:1}
+
+  .abs{position:absolute}
+  h1,h2{font-weight:700;letter-spacing:-.5px;line-height:1.12;color:#fff}
+  h1{font-size:58px}
+  h2{font-size:50px}
+  h2 .bar{display:block;width:90px;height:6px;background:var(--orange);border-radius:3px;margin-top:14px}
+  p{font-size:22px;line-height:1.5;color:var(--ink)}
+  .small{font-size:18px}
+  .center{text-align:center}
+  .mint{color:var(--mint)} .orange{color:var(--orange)} .yel{color:var(--yellow)}
+  .hl{background:#fff;color:#000;padding:0 8px;border-radius:4px;font-weight:700}
+
+  /* comparse a clic */
+  .f{opacity:0;transform:translateY(16px);transition:opacity .6s ease, transform .6s ease}
+  .f.on{opacity:1;transform:none}
+  svg .f{transform:none}
+  path.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease-in-out}
+  .on path.draw, path.draw.on, .slide.active path.draw.auto{stroke-dashoffset:0}
+  .dot{opacity:0;transition:opacity .15s}
+  .on .dot{opacity:1}
+
+  /* logo mattoncino */
+  .brick{position:absolute;right:22px;bottom:18px;width:46px;height:46px;z-index:5}
+  .author{position:absolute;right:80px;bottom:28px;font-weight:700;font-size:16px;color:#fff}
+  .red{color:var(--red)} .cyan{color:var(--cyan)} .blue{color:var(--blue)} .soft{color:var(--soft)} .grn{color:var(--green)}
+  sub,sup{font-size:.68em;line-height:0;position:relative;vertical-align:baseline}
+  sub{bottom:-.28em} sup{top:-.5em}
+  .nw{white-space:nowrap}
+
+  /* ---------- animazioni dei disegni ---------- */
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}
+  .spin.r{animation-direction:reverse;animation-duration:44s}
+  .spin.s{animation-duration:60s}
+  /* orbite degli elettroni: ruotano attorno al centro dell'atomo (impostato in linea) */
+  .orb{transform-box:view-box;animation:spin 14s linear infinite}
+  .orb.o2{animation-duration:22s}.orb.o3{animation-duration:32s}
+  @keyframes legA{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.62)}}
+  @keyframes legB{0%,100%{transform:scaleY(.62)}50%{transform:scaleY(1)}}
+  .legA{transform-box:fill-box;transform-origin:50% 0;animation:legA .5s ease-in-out infinite}
+  .legB{transform-box:fill-box;transform-origin:50% 0;animation:legB .5s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .bob{animation:bob .25s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.35) rotate(25deg)}}
+  .twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite}
+  @keyframes pulseGlow{0%,100%{opacity:.75}50%{opacity:1}}
+  .pglow{animation:pulseGlow 3s ease-in-out infinite}
+  @keyframes bubble{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+  .bubble{animation:bubble 2.2s ease-in infinite}
+  @keyframes flicker{0%,100%{transform:scale(1,1)}25%{transform:scale(.92,1.08)}50%{transform:scale(1.06,.94)}75%{transform:scale(.96,1.05)}}
+  .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .35s ease-in-out infinite}
+  @keyframes steam{0%{transform:translateY(0) scale(.7);opacity:0}30%{opacity:.75}100%{transform:translateY(-60px) scale(1.25);opacity:0}}
+  .steam{transform-box:fill-box;transform-origin:center;animation:steam 2.6s ease-out infinite}
+  @keyframes drift{0%,100%{transform:translate(0,0)}25%{transform:translate(38px,-22px)}50%{transform:translate(64px,10px)}75%{transform:translate(22px,34px)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0)}25%{transform:translate(-34px,28px)}50%{transform:translate(-62px,-8px)}75%{transform:translate(-24px,-36px)}}
+  .drift{animation:drift 6s ease-in-out infinite}.drift.b{animation-name:drift2;animation-duration:7.4s}
+  @keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+  .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite}
+  @keyframes rays{0%,100%{opacity:.35}50%{opacity:1}}
+  .rays{animation:rays 1.6s ease-in-out infinite}
+  @keyframes snap{0%,12%{transform:translateY(-70px)}40%,78%{transform:translateY(0)}100%{transform:translateY(-70px)}}
+  .snap{animation:snap 4s cubic-bezier(.5,0,.3,1) infinite}
+  @keyframes trackmove{from{transform:translateY(0)}to{transform:translateY(50px)}}
+  .trackmove{animation:trackmove .45s linear infinite}
+  @keyframes wobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  .wobble{transform-box:fill-box;transform-origin:50% 0;animation:wobble 3s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){
+    .spin,.orb,.legA,.legB,.bob,.twinkle,.pglow,.bubble,.flame,.steam,.drift,.ring,.rays,.snap,.wobble,.trackmove{animation:none}
+  }
+  /* ---------- comandi: barra a mattoncini ---------- */
+  .controls{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;width:min(1180px,96vw);
+    background:rgba(10,14,18,.9);border:2px solid #1f3b31;border-radius:16px;padding:9px 16px;backdrop-filter:blur(4px);transition:opacity .4s}
+  .controls.hide{opacity:0}
+  .controls:hover{opacity:1}
+  .stud{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;
+    background:var(--mint);color:#04140e;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),0 4px 0 #00a26d}
+  .stud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .stud.sec{background:#26343b;color:var(--mint);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 4px 0 #111b20}
+  .stud:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
+  .stud:disabled{opacity:.35;cursor:default;filter:none}
+  /* mattoncini rettangolari con due bottoncini sopra */
+  .bricks{flex:1 1 auto;min-width:0;height:36px;display:flex;align-items:flex-end;justify-content:center;gap:5px;padding-bottom:4px}
+  .pb{position:relative;flex:1 1 0;min-width:9px;max-width:38px;height:19px;margin-top:6px;padding:0;
+    border:2px solid var(--c,#00e49a);border-radius:3px;background:#fff;cursor:pointer;transition:transform .16s ease}
+  .pb::before,.pb::after{content:"";position:absolute;top:-5px;width:20%;height:5px;
+    border:2px solid var(--c,#00e49a);border-bottom:0;border-radius:2px 2px 0 0;background:#fff}
+  .pb::before{left:12%}
+  .pb::after{right:12%}
+  .pb.done{background:var(--c,#00e49a)}
+  .pb.done::before,.pb.done::after{background:var(--c,#00e49a)}
+  .pb.now{transform:translateY(-6px);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+  .count{flex:none;min-width:4.2em;text-align:center;font:700 15px/1 "Roboto Mono",ui-monospace,monospace;color:#cfe;font-variant-numeric:tabular-nums}
+  @media (max-width:640px){ .stud{width:38px;height:38px} .stud svg{width:19px;height:19px} .count{min-width:3.4em;font-size:12px} .pb{min-width:6px} .bricks{gap:3px} }
+  /* ---------- componenti ---------- */
+  .tag{display:inline-block;background:var(--orange);color:#111;font-weight:700;font-size:16px;padding:3px 12px;border-radius:6px}
+  .tag.fis{background:var(--cyan)}
+  .chip{font-weight:700;font-size:20px;color:#111;background:var(--mint);border-radius:8px;padding:8px 14px;margin-bottom:14px;text-align:center}
+  .tbl{border-collapse:collapse;font-size:20px;border-radius:10px;overflow:hidden}
+  .tbl th{background:#2f5fb8;color:#fff;padding:8px 20px}
+  .tbl td{padding:7px 20px;text-align:center;border-top:1px solid #1d3a5f;color:#fff}
+  .tbl tr:nth-child(odd) td{background:rgba(47,95,184,.18)}
+  .tbl tr:nth-child(even) td{background:rgba(47,95,184,.32)}
+  .tbl td:first-child{text-align:left;color:#cfe}
+  .formula-box{display:inline-flex;align-items:center;gap:14px;font-size:30px;font-weight:700;color:#fff;
+    padding:14px 30px;border:3px solid var(--mint);border-radius:14px;background:rgba(0,228,154,.08)}
+  .formula-box.eq{display:inline-block;line-height:1.3}
+  .key{border-left:6px solid var(--orange);padding:6px 0 6px 18px}
+  .stag > *{opacity:0;transition:opacity .45s ease}
+  .stag.on > *{opacity:1}
+  svg text{font-family:"Roboto Mono",ui-monospace,monospace}
+
+  /* schede (stesso disegno del riepilogo delle formule) */
+  .card{background:rgba(255,255,255,.04);border:2px solid var(--cc);border-radius:16px;padding:20px 24px;box-shadow:0 7px 0 rgba(0,0,0,.35)}
+  .card-h{font-size:24px;font-weight:700;color:var(--cc);line-height:1.15}
+  .card-sub{font-size:16px;color:var(--soft);margin-top:4px}
+  .card p{font-size:18px;line-height:1.45}
+
+
+  /* ---------- fumetto del Mago Algebrick ---------- */
+  .say{position:absolute;background:#fff;color:#111;border-radius:18px;padding:12px 18px;font-size:18px;font-weight:700;line-height:1.4;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  .say::after{content:"";position:absolute;left:var(--tail,36px);bottom:-16px;border:16px solid transparent;border-top-color:#fff;border-bottom:0}
+  .say.r::after{left:auto;right:var(--tail,36px)}
+  .say b{color:#c25a00}
+  .note{font-size:15px;color:var(--soft)}
+  .big{font-size:26px}
+  ul.dots{list-style:none;padding:0}
+  ul.dots li{position:relative;padding-left:26px;font-size:21px;line-height:1.45;margin-bottom:8px}
+  ul.dots li::before{content:"";position:absolute;left:4px;top:.55em;width:11px;height:11px;border-radius:2px;background:var(--orange)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinR{to{transform:rotate(-360deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .spin{transform-box:view-box;animation:spin var(--d,20s) linear infinite}
+  .bob{animation:bob 3s ease-in-out infinite}
+  .pulse{animation:pulse 2.4s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){ .spin,.bob,.pulse{animation:none} }
+
+  .tight p,.tight li{font-size:19px;line-height:1.45}
+  .tight p.small{font-size:16px}
+
+  /* ---------- frazioni ---------- */
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 4px}
+  .fr span:first-child{border-bottom:3px solid currentColor;padding:0 6px}
+  .fr span{padding:0 6px}
+  .bigfr{font-size:64px;font-weight:700;color:#fff}
+  .eqline{font-size:30px;font-weight:700;color:#fff;line-height:1.9}
+  .cardrow{display:flex;gap:22px}
+  .cardrow .card{flex:1}
+
+</style>
+<body>
+<div id="wrap">
+<div id="stage">
+  <canvas id="sky" width="1280" height="720"></canvas>
+  <div class="glow"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="blurMap" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+      <radialGradient id="ballShade" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+      <radialGradient id="nucG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8862a"/></radialGradient>
+      <linearGradient id="fadeL" x1="0" x2="1"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
+    </defs>
+  </svg>
+
+
+
+  <!-- =================== 1. COPERTINA =================== -->
+  <section class="slide" data-steps="0" data-lesson="1">
+    <h1 class="abs in-l" style="left:60px;top:70px;font-size:54px;width:700px">Frazioni<br>e proporzioni<br><span class="mint" style="font-size:30px">Dividere, confrontare e ingrandire con i mattoncini</span></h1>
+    <div class="abs in-r" style="left:820px;top:70px;width:420px">
+      <p class="small"><b class="orange">Le frazioni</b><br>Numeratore, denominatore, tipi, equivalenze</p>
+      <p class="small" style="margin-top:16px"><b class="orange">Calcolare con le frazioni</b><br>Semplificare, confrontare, le 4 operazioni</p>
+      <p class="small" style="margin-top:16px"><b class="orange">Rapporti e proporzioni</b><br>Scale, ricette, termine incognito</p>
+      <p class="small" style="margin-top:16px"><b class="orange">Grandezze proporzionali</b><br>Dirette e inverse, con i grafici</p>
+    </div>
+    <svg class="abs" style="left:30px;top:300px" width="760" height="410" viewBox="0 0 760 410" id="coverArt" role="img" aria-label="Un mattoncino diviso in parti colorate e il Mago Algebrick"></svg>
+    <div class="author">Andrea Gramazio</div>
+  </section>
+
+  <!-- =================== 2. CHE COS'È =================== -->
+  <section class="slide" data-steps="3" data-lesson="1">
+    <h2 class="abs in-l" style="left:50px;top:40px">Che cos’è una frazione?<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:560px">
+      <p class="f" data-f="1">Prendiamo un <b>intero</b>: un mattoncino 2 × 4.</p>
+      <p class="f" data-f="2" style="margin-top:14px">Lo dividiamo in <b class="cyan">8 parti uguali</b>, una per bottoncino. Ne coloriamo <b class="orange">3</b>.</p>
+      <div class="f" data-f="3" style="margin-top:26px;display:flex;align-items:center;gap:26px">
+        <span class="bigfr"><span class="fr "><span><span class="orange">3</span></span><span><span class="cyan">8</span></span></span></span>
+        <div><p class="small"><b class="orange">numeratore</b>: quante parti prendo</p><p class="small" style="margin-top:8px"><b class="cyan">denominatore</b>: in quante parti divido l’intero</p></div>
+      </div>
+    </div>
+    <svg class="abs in-r" style="left:660px;top:150px" width="560" height="440" viewBox="0 0 560 440" id="whole" role="img" aria-label="Un mattoncino 2 per 4 visto dall'alto, diviso in 8 parti, con 3 parti arancioni"></svg>
+  </section>
+
+  <!-- =================== 3. TIPI =================== -->
+  <section class="slide" data-steps="3" data-lesson="1">
+    <h2 class="abs in-l" style="left:50px;top:40px">Proprie, improprie, apparenti<span class="bar"></span></h2>
+    <div class="abs cardrow" style="left:50px;top:160px;width:1180px">
+      <div class="card f" data-f="1" style="--cc:var(--mint)"><div class="card-h">Propria <span class="fr "><span>3</span><span>4</span></span></div><div class="card-sub">numeratore &lt; denominatore</div><p style="margin-top:10px">È <b>minore</b> di un intero.</p><svg width="300" height="150" viewBox="0 0 300 150" class="tyA"></svg></div>
+      <div class="card f" data-f="2" style="--cc:var(--orange)"><div class="card-h">Impropria <span class="fr "><span>5</span><span>4</span></span></div><div class="card-sub">numeratore &gt; denominatore</div><p style="margin-top:10px">È <b>maggiore</b> di un intero.</p><svg width="300" height="150" viewBox="0 0 300 150" class="tyB"></svg></div>
+      <div class="card f" data-f="3" style="--cc:var(--cyan)"><div class="card-h">Apparente <span class="fr "><span>8</span><span>4</span></span></div><div class="card-sub">il numeratore è multiplo del denominatore</div><p style="margin-top:10px">È un numero <b>intero</b>: 8/4 = 2.</p><svg width="300" height="150" viewBox="0 0 300 150" class="tyC"></svg></div>
+    </div>
+  </section>
+
+  <!-- =================== 4. EQUIVALENTI =================== -->
+  <section class="slide" data-steps="3" data-lesson="1">
+    <h2 class="abs in-l" style="left:50px;top:40px">Frazioni equivalenti<span class="bar"></span></h2>
+    <svg class="abs" style="left:50px;top:150px" width="660" height="400" viewBox="0 0 660 400" id="equiv" role="img" aria-label="Tre barre di mattoncini della stessa lunghezza: un mezzo, due quarti e quattro ottavi coprono la stessa parte"></svg>
+    <div class="abs" style="left:760px;top:170px;width:470px">
+      <p class="f" data-f="2">Le tre frazioni coprono <b>la stessa parte</b> dell’intero: sono <b class="mint">equivalenti</b>.</p>
+      <div class="f key" data-f="3" style="margin-top:24px"><p><b class="orange">Proprietà invariantiva</b>: se moltiplico o divido numeratore e denominatore per lo <b>stesso numero</b> (diverso da 0), ottengo una frazione equivalente.</p></div>
+      <div class="f eqline" data-f="3" style="margin-top:12px"><span class="fr "><span>1</span><span>2</span></span> = <span class="fr "><span>1 × 4</span><span>2 × 4</span></span> = <span class="fr "><span>4</span><span>8</span></span></div>
+    </div>
+  </section>
+
+  <!-- =================== 5. SEMPLIFICARE =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Semplificare una frazione<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:600px">
+      <p class="f" data-f="1">Semplificare vuol dire trovare la frazione equivalente con i numeri <b>più piccoli</b>: si divide per un divisore comune.</p>
+      <div class="f eqline" data-f="2" style="margin-top:14px"><span class="fr "><span>12</span><span>18</span></span> <span class="soft" style="font-size:20px">÷2</span> → <span class="fr "><span>6</span><span>9</span></span> <span class="soft" style="font-size:20px">÷3</span> → <span class="fr mint"><span>2</span><span>3</span></span></div>
+      <p class="f" data-f="3" style="margin-top:14px">Più veloce: dividere subito per il <b class="orange">M.C.D.</b> M.C.D.(12, 18) = 6 e ottengo la frazione <b>ridotta ai minimi termini</b>.</p>
+    </div>
+    <svg class="abs in-r" style="left:690px;top:170px" width="540" height="360" viewBox="0 0 540 360" id="simpl" role="img" aria-label="Una barra divisa in 18 parti con 12 colorate e una divisa in 3 parti con 2 colorate: sono lunghe uguali"></svg>
+  </section>
+
+  <!-- =================== 6. CONFRONTARE =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Confrontare le frazioni<span class="bar"></span></h2>
+    <div class="abs tight" style="left:50px;top:150px;width:560px">
+      <p class="f" data-f="1"><b class="orange">Stesso denominatore</b>: è maggiore quella con il numeratore più grande. <span class="fr "><span>5</span><span>7</span></span> &gt; <span class="fr "><span>3</span><span>7</span></span></p>
+      <p class="f" data-f="2" style="margin-top:14px"><b class="orange">Denominatori diversi</b>: le trasformo in frazioni equivalenti con lo stesso denominatore, il <b>m.c.m.</b> dei denominatori.</p>
+      <div class="f eqline" data-f="3"><span class="fr "><span>2</span><span>3</span></span> = <span class="fr "><span>8</span><span>12</span></span> &nbsp;&nbsp; <span class="fr "><span>3</span><span>4</span></span> = <span class="fr "><span>9</span><span>12</span></span></div>
+      <div class="f eqline" data-f="3">quindi <span class="fr mint"><span>3</span><span>4</span></span> &gt; <span class="fr "><span>2</span><span>3</span></span></div>
+    </div>
+    <svg class="abs in-r" style="left:660px;top:150px" width="580" height="460" viewBox="0 0 580 460" id="compare" role="img" aria-label="Barre di mattoncini che confrontano cinque settimi e tre settimi, due terzi e tre quarti"></svg>
+  </section>
+
+  <!-- =================== 7. ADDIZIONE =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Addizione e sottrazione<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:600px">
+      <p class="f" data-f="1">Si possono sommare solo parti <b>della stessa misura</b>: prima si porta tutto allo stesso denominatore.</p>
+      <div class="f eqline" data-f="2" style="margin-top:14px"><span class="fr cyan"><span>1</span><span>4</span></span> + <span class="fr orange"><span>3</span><span>8</span></span> = <span class="fr cyan"><span>2</span><span>8</span></span> + <span class="fr orange"><span>3</span><span>8</span></span> = <span class="fr mint"><span>5</span><span>8</span></span></div>
+      <div class="f eqline" data-f="3"><span class="fr "><span>3</span><span>4</span></span> − <span class="fr "><span>1</span><span>6</span></span> = <span class="fr "><span>9</span><span>12</span></span> − <span class="fr "><span>2</span><span>12</span></span> = <span class="fr mint"><span>7</span><span>12</span></span></div>
+    </div>
+    <svg class="abs in-r" style="left:680px;top:170px" width="560" height="400" viewBox="0 0 560 400" id="addBars" role="img" aria-label="Un quarto diventa due ottavi e si unisce a tre ottavi: cinque ottavi"></svg>
+  </section>
+
+  <!-- =================== 8. MOLTIPLICAZIONE =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Moltiplicazione e divisione<span class="bar"></span></h2>
+    <div class="abs tight" style="left:50px;top:150px;width:600px">
+      <p class="f" data-f="1"><b class="orange">Moltiplicazione</b>: numeratore per numeratore, denominatore per denominatore. «I <b>2/3</b> dei <b>3/4</b>»:</p>
+      <div class="f eqline" data-f="1"><span class="fr "><span>2</span><span>3</span></span> × <span class="fr "><span>3</span><span>4</span></span> = <span class="fr "><span>6</span><span>12</span></span> = <span class="fr mint"><span>1</span><span>2</span></span></div>
+      <p class="f" data-f="2" style="margin-top:10px">Nella griglia: <b>3 × 4 = 12</b> quadretti in tutto, quelli colorati due volte sono <b>6</b>.</p>
+      <p class="f" data-f="3" style="margin-top:16px"><b class="orange">Divisione</b>: si moltiplica per l’<b>inversa</b> della seconda frazione.</p>
+      <div class="f eqline" data-f="3"><span class="fr "><span>3</span><span>5</span></span> : <span class="fr "><span>2</span><span>3</span></span> = <span class="fr "><span>3</span><span>5</span></span> × <span class="fr "><span>3</span><span>2</span></span> = <span class="fr mint"><span>9</span><span>10</span></span></div>
+    </div>
+    <svg class="abs in-r" style="left:700px;top:150px" width="520" height="460" viewBox="0 0 520 460" id="areaMod" role="img" aria-label="Griglia di 3 per 4 mattoncini: tre quarti in blu, i due terzi di questi in arancione"></svg>
+  </section>
+
+  <!-- =================== 9. FRAZIONE DI UN NUMERO =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">La frazione di un numero<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:560px">
+      <p class="f" data-f="1">Abbiamo <b>24 mattoncini</b>. Quanti sono i <b class="orange">3/4</b>?</p>
+      <p class="f" data-f="2" style="margin-top:16px">Divido per il <b class="cyan">denominatore</b>: 24 : 4 = 6 (una parte).</p>
+      <p class="f" data-f="3" style="margin-top:12px">Moltiplico per il <b class="orange">numeratore</b>: 6 × 3 = <b class="mint">18 mattoncini</b>.</p>
+      <div class="f formula-box eq" data-f="3" style="margin-top:20px"><span class="fr "><span>3</span><span>4</span></span> di 24 = 24 : 4 × 3 = 18</div>
+    </div>
+    <svg class="abs in-r" style="left:660px;top:150px" width="560" height="440" viewBox="0 0 560 440" id="of24" role="img" aria-label="24 mattoncini in 4 file da 6; 3 file sono colorate: 18 mattoncini"></svg>
+  </section>
+
+  <!-- =================== 10. RAPPORTO =================== -->
+  <section class="slide" data-steps="3" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Il rapporto<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:600px">
+      <p class="f" data-f="1">Il <b class="mint">rapporto</b> tra due numeri è il loro quoziente: si scrive <b>a : b</b> oppure <b>a/b</b>.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Nella torre ci sono <b class="red">4 mattoncini rossi</b> e <b class="blue">6 blu</b>: il rapporto rossi : blu è 4 : 6 = <b>2 : 3</b>. Per ogni 2 rossi ci sono 3 blu.</p>
+      <p class="f" data-f="3" style="margin-top:16px">La <b class="orange">scala</b> di una carta o di un modellino è un rapporto: in scala <b>1 : 100</b>, 1 cm sul modellino corrisponde a 100 cm (1 m) nella realtà.</p>
+    </div>
+    <svg class="abs in-r" style="left:700px;top:130px" width="520" height="500" viewBox="0 0 520 500" id="ratio" role="img" aria-label="Una torre con mattoncini rossi e blu e una casetta con il suo modellino in scala"></svg>
+  </section>
+
+  <!-- =================== 11. PROPORZIONI =================== -->
+  <section class="slide" data-steps="3" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Le proporzioni<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:660px">
+      <p class="f" data-f="1">Una <b class="mint">proporzione</b> è un’uguaglianza tra due rapporti.</p>
+      <svg class="f" data-f="2" width="640" height="190" viewBox="0 0 640 190" id="propLbl" style="margin-top:10px"></svg>
+      <p class="f" data-f="3"><b class="orange">Proprietà fondamentale</b>: il prodotto dei <b class="cyan">medi</b> è uguale al prodotto degli <b class="orange">estremi</b>. 3 × 6 = 2 × 9 = 18.</p>
+    </div>
+    <svg class="abs in-r" style="left:780px;top:220px" width="440" height="400" viewBox="0 0 440 400" id="magoProp" role="img" aria-label="Il Mago Algebrick"></svg>
+    <div class="abs f say r" data-f="3" style="left:770px;top:130px;width:430px;--tail:150px">Con questa proprietà controllo subito se una proporzione è <b>vera</b>!</div>
+  </section>
+
+  <!-- =================== 12. TERMINE INCOGNITO =================== -->
+  <section class="slide" data-steps="4" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Trovare il termine incognito<span class="bar"></span></h2>
+    <div class="abs tight" style="left:50px;top:150px;width:620px">
+      <p class="f" data-f="1">Un <b class="orange">estremo</b> incognito: prodotto dei medi diviso l’altro estremo.</p>
+      <div class="f eqline" data-f="1" style="font-size:24px">x : 6 = 4 : 3 → x = <span class="nw">6 × 4 : 3</span> = <span class="mint">8</span></div>
+      <p class="f" data-f="2" style="margin-top:8px">Un <b class="cyan">medio</b> incognito: prodotto degli estremi diviso l’altro medio.</p>
+      <div class="f eqline" data-f="2" style="font-size:24px">5 : x = 10 : 8 → x = <span class="nw">5 × 8 : 10</span> = <span class="mint">4</span></div>
+      <p class="f" data-f="3" style="margin-top:8px"><b class="orange">La ricetta</b>: per 4 persone servono 300 g di pasta. E per 6?</p>
+      <div class="f eqline" data-f="4" style="font-size:24px">4 : 300 = 6 : x → x = <span class="nw">300 × 6 : 4</span> = <span class="mint">450 g</span></div>
+    </div>
+    <svg class="abs in-r" style="left:720px;top:160px" width="500" height="440" viewBox="0 0 500 440" id="recipe" role="img" aria-label="Quattro omini a tavola e poi sei omini con piatti di pasta"></svg>
+  </section>
+
+  <!-- =================== 13. GRANDEZZE PROPORZIONALI =================== -->
+  <section class="slide" data-steps="3" data-lesson="4">
+    <h2 class="abs in-l" style="left:50px;top:40px">Grandezze proporzionali<span class="bar"></span></h2>
+    <div class="abs cardrow" style="left:50px;top:150px;width:1180px">
+      <div class="card f" data-f="1" style="--cc:var(--mint)"><div class="card-h">Direttamente proporzionali</div><div class="card-sub">se una raddoppia, anche l’altra raddoppia</div>
+        <p style="margin-top:8px">Mattoncini e costo: il <b>rapporto</b> resta costante (y/x = k). Il grafico è una <b>retta</b> che passa per l’origine.</p><svg width="520" height="210" viewBox="0 0 520 250" id="gDir"></svg></div>
+      <div class="card f" data-f="2" style="--cc:var(--orange)"><div class="card-h">Inversamente proporzionali</div><div class="card-sub">se una raddoppia, l’altra si dimezza</div>
+        <p style="margin-top:8px">Costruttori e ore per finire il castello: il <b>prodotto</b> resta costante (x · y = k). Il grafico è un <b>ramo di iperbole</b>.</p><svg width="520" height="210" viewBox="0 0 520 250" id="gInv"></svg></div>
+    </div>
+    <p class="abs f small soft" data-f="3" style="left:50px;top:600px;width:1100px">Esempio inverso: 1 costruttore impiega 12 ore, 2 costruttori 6 ore, 3 costruttori 4 ore, 4 costruttori 3 ore: sempre 12 «ore di lavoro».</p>
+  </section>
+
+  <!-- =================== 14. FINE =================== -->
+  <section class="slide" data-steps="0" data-lesson="4">
+    <h1 class="abs in-l" style="left:60px;top:70px;font-size:52px;width:640px">Grazie<br><span class="mint">dell’attenzione!</span></h1>
+    <div class="abs in-l" style="left:62px;top:260px;width:600px">
+      <p class="small"><b class="orange">Da ricordare</b></p>
+      <ul class="dots" style="margin-top:10px">
+        <li>il denominatore divide, il numeratore prende</li>
+        <li>per sommare: stesso denominatore (m.c.m.)</li>
+        <li>per dividere: moltiplico per l’inversa</li>
+        <li>nelle proporzioni: medi × medi = estremi × estremi</li>
+      </ul>
+    </div>
+    <svg class="abs in-r" style="left:780px;top:70px" width="440" height="580" viewBox="0 0 440 580" id="magoEnd" role="img" aria-label="Il Mago Algebrick saluta con il bastone e il grimorio"></svg>
+  </section>
+
+<svg class="brick" viewBox="0 0 46 46" aria-hidden="true">
+    <rect x="9" y="1" width="10" height="7" rx="2" fill="#c8453b"/><rect x="27" y="1" width="10" height="7" rx="2" fill="#c8453b"/>
+    <rect x="2" y="6" width="42" height="38" rx="6" fill="#e2534a"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" opacity=".9">
+      <ellipse cx="23" cy="25" rx="13" ry="5"/><ellipse cx="23" cy="25" rx="13" ry="5" transform="rotate(60 23 25)"/><ellipse cx="23" cy="25" rx="13" ry="5" transform="rotate(-60 23 25)"/>
+    </g><circle cx="23" cy="25" r="2.5" fill="#fff"/>
+  </svg>
+</div>
+</div>
+
+<div class="controls" id="controls">
+  <button class="stud sec" id="restart" title="Ricomincia" aria-label="Torna all'inizio"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2-5.3M4 4v4h4"/></svg></button>
+  <button class="stud" id="prev" title="Slide precedente" aria-label="Slide precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="bricks" id="bricks" aria-label="Avanzamento slide"></div>
+  <div class="count" id="counter"></div>
+  <button class="stud" id="next" title="Slide successiva" aria-label="Slide successiva"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="stud sec" id="fs" title="Schermo intero" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+
+<script>
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- omino LEGO (minifigure) ---------- */
+/* Omino in stile minifigure: testa cilindrica con perno, busto trapezoidale,
+   braccia inclinate con mani a "C", fianchi e gambe separate.
+   opts: run, seated, hair (colore), style ('short'|'long'|'cap'|'ponytail'|'helmet'), print ('jacket'|'tie'|'zip'|'number'|'stripe'), face ('smile'|'grin'|'glasses') */
+function fig(x, y, s, torso, legs, opts={}){
+  const run = opts.run, seated = opts.seated, H = opts.hair, style = opts.style || 'short';
+  const Y = '#f6c42c', Yd = '#d9a514', ink = '#1d1d1d';
+  const dark = 'rgba(0,0,0,.18)', light = 'rgba(255,255,255,.22)';
+  // capelli / copricapo
+  let hair = '';
+  if (H){
+    if (style==='short')    hair = `<path d="M-17,-2 L-17,-17 Q-17,-29 -5,-29 L5,-29 Q17,-29 17,-17 L17,-4 L14,-12 Q0,-17 -14,-12 L-14,-2 Z" fill="${H}"/>`;
+    if (style==='long')     hair = `<path d="M-18,-4 L-18,-17 Q-18,-30 -5,-30 L5,-30 Q18,-30 18,-17 L18,-4 L19,26 L12,24 L13,-10 C6,-16 -6,-16 -13,-10 L-12,24 L-19,26 Z" fill="${H}"/>`;
+    if (style==='ponytail') hair = `<path d="M-17,-2 L-17,-17 Q-17,-29 -5,-29 L5,-29 Q17,-29 17,-17 L17,-4 L14,-12 Q0,-17 -14,-12 L-14,-2 Z" fill="${H}"/><path d="M14,-20 C30,-18 30,6 22,20 C20,8 20,-6 12,-14 Z" fill="${H}"/>`;
+    if (style==='cap')      hair = `<path d="M-17,-8 L-17,-18 Q-17,-31 -5,-31 L5,-31 Q17,-31 17,-18 L17,-8 Z" fill="${H}"/><path d="M-19,-9 L26,-9 C26,-4 -19,-4 -19,-9 Z" fill="${H}"/><rect x="-17" y="-11" width="34" height="3" fill="${dark}"/>`;
+    if (style==='wizard')   hair = `<path d="M-17,-2 L-17,-16 L17,-16 L17,-2 L14,-10 L-14,-10 Z" fill="#e9e9e9"/>
+      <ellipse cx="0" cy="-17" rx="31" ry="7" fill="${H}"/><ellipse cx="0" cy="-18.5" rx="31" ry="5" fill="rgba(255,255,255,.12)"/>
+      <path d="M-17,-19 C-14,-40 -4,-60 6,-80 C9,-84 12,-82 11,-78 C9,-58 14,-36 17,-19 Z" fill="${H}"/>
+      <path d="M-17,-21 L17,-21 L16.5,-26 L-16,-26 Z" fill="rgba(0,0,0,.25)"/>
+      <path d="M2,-48 l2,4 4,.5 -3,3 1,4 -4,-2 -4,2 1,-4 -3,-3 4,-.5 Z" fill="#f2c230"/>
+      <path d="M8,-66 l1.4,2.6 2.8,.3 -2,2 .6,2.8 -2.8,-1.4 -2.8,1.4 .6,-2.8 -2,-2 2.8,-.3 Z" fill="#f2c230"/>`;
+    if (style==='chef')     hair = `<path d="M-16,-22 C-27,-25 -27,-45 -14,-44 C-12,-57 5,-59 8,-48 C21,-55 31,-39 17,-31 L16,-22 Z" fill="#fff"/><rect x="-17" y="-26" width="34" height="9" rx="2" fill="#f1f1f1"/><rect x="-17" y="-19" width="34" height="2" fill="rgba(0,0,0,.08)"/>`;
+    if (style==='wig')      hair = `<path d="M-17,-4 L-17,-18 Q-17,-31 -5,-31 L5,-31 Q17,-31 17,-18 L17,-4 L14,-13 Q0,-18 -14,-13 L-14,-4 Z" fill="${H}"/><circle cx="-19" cy="-7" r="5.5" fill="${H}"/><circle cx="-19" cy="3" r="5.5" fill="${H}"/><circle cx="19" cy="-7" r="5.5" fill="${H}"/><circle cx="19" cy="3" r="5.5" fill="${H}"/><path d="M-9,-26 Q0,-31 9,-26" stroke="rgba(0,0,0,.12)" stroke-width="1.5" fill="none"/>`;
+    if (style==='grimorio') hair = `<path d="M-17,-2 L-17,-15 L17,-15 L17,-2 L14,-10 L-14,-10 Z" fill="#f4f4f4"/>
+      <ellipse cx="0" cy="-19" rx="30" ry="6" fill="${H}"/><ellipse cx="0" cy="-20.5" rx="30" ry="4" fill="rgba(255,255,255,.1)"/>
+      <path d="M-15,-21 C-12,-42 -6,-60 2,-80 C4,-84 7,-83 7,-79 C6,-62 11,-40 15,-21 Z" fill="${H}"/>
+      <path d="M-15.3,-23 L15.3,-23 L14.4,-30 L-14.4,-30 Z" fill="#7a4a1e"/>`;
+    if (style==='helmet')   hair = `<path d="M-19,-2 C-22,-36 22,-36 19,-2 L19,6 L14,6 L14,-6 L-14,-6 L-14,6 L-19,6 Z" fill="${H}"/><rect x="-3" y="-34" width="6" height="22" rx="2" fill="${light}"/>`;
+  }
+  // stampa sul busto
+  const pr = opts.print || '';
+  let print = '';
+  if (pr==='jacket') print = `<path d="M-4,13 L0,30 L4,13 Z" fill="#fff"/><path d="M-14,13 L-4,13 L-2,58 L-21,58 Z" fill="${dark}"/><path d="M14,13 L4,13 L2,58 L21,58 Z" fill="${dark}"/><circle cx="0" cy="38" r="1.6" fill="${ink}"/><circle cx="0" cy="47" r="1.6" fill="${ink}"/>`;
+  if (pr==='tie')    print = `<path d="M-6,13 L0,20 L6,13 Z" fill="#fff"/><path d="M-2.5,18 L2.5,18 L4,42 L0,47 L-4,42 Z" fill="#e2453c"/>`;
+  if (pr==='zip')    print = `<line x1="0" y1="13" x2="0" y2="58" stroke="${ink}" stroke-width="1.6"/><rect x="-11" y="40" width="7" height="2" fill="${ink}"/><rect x="4" y="40" width="7" height="2" fill="${ink}"/><path d="M-6,13 Q0,19 6,13" stroke="${ink}" stroke-width="1.6" fill="none"/>`;
+  if (pr==='number') print = `<text x="0" y="44" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Roboto Mono, monospace">${opts.num||7}</text><path d="M-8,13 Q0,20 8,13" stroke="#fff" stroke-width="2" fill="none"/>`;
+  if (pr==='stars')  print = `<path d="M-14,12 L14,12 L20,58 L-20,58 Z" fill="rgba(0,0,0,.12)"/><rect x="-19" y="50" width="38" height="5" fill="#f2c230"/>
+      <path d="M-11,22 l1.5,3 3,.4 -2.2,2.1 .5,3 -2.8,-1.5 -2.8,1.5 .5,-3 -2.2,-2.1 3,-.4 Z" fill="#f2c230"/>
+      <path d="M10,32 l1.2,2.4 2.6,.3 -1.9,1.8 .5,2.6 -2.4,-1.3 -2.4,1.3 .5,-2.6 -1.9,-1.8 2.6,-.3 Z" fill="#f2c230"/>
+      <path d="M-6,40 a5,5 0 1,0 5,-6 a4,4 0 1,1 -5,6 Z" fill="#f2c230"/>`;
+  if (pr==='robe')   print = `<path d="M-2,13 L-4,58 M2,13 L4,58" stroke="rgba(255,255,255,.28)" stroke-width="2.4"/><rect x="-18.5" y="44" width="37" height="5" fill="#6b4a2b"/><rect x="-3.5" y="43" width="7" height="7" rx="1.2" fill="#e9c46a"/>`;
+  if (pr==='stripe') print = `<rect x="-17" y="28" width="34" height="6" fill="#fff" opacity=".85"/><rect x="-18" y="40" width="36" height="6" fill="#fff" opacity=".85"/>`;
+  // faccia
+  const fc = opts.face || 'smile';
+  let face = `<ellipse cx="-6" cy="-6" rx="2" ry="2.6" fill="${ink}"/><ellipse cx="6" cy="-6" rx="2" ry="2.6" fill="${ink}"/>
+    <circle cx="-5.4" cy="-6.8" r=".7" fill="#fff"/><circle cx="6.6" cy="-6.8" r=".7" fill="#fff"/>
+    <path d="M-9,-11 L-3,-12" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/><path d="M3,-12 L9,-11" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
+  if (fc==='grin')    face += `<path d="M-7,0 Q0,7 7,0 Z" fill="${ink}"/><path d="M-5.5,1 L5.5,1 L5,2.2 L-5,2.2 Z" fill="#fff"/>`;
+  else if (fc==='glasses') face += `<circle cx="-6" cy="-6" r="4.5" fill="none" stroke="${ink}" stroke-width="1.3"/><circle cx="6" cy="-6" r="4.5" fill="none" stroke="${ink}" stroke-width="1.3"/><path d="M-1.5,-6 L1.5,-6" stroke="${ink}" stroke-width="1.3"/><path d="M-5,1 Q0,5 5,1" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  else if (fc==='goggles') face += `<rect x="-16" y="-10" width="32" height="3" fill="${ink}" opacity=".75"/><rect x="-14" y="-13" width="12" height="10" rx="3.5" fill="rgba(170,235,255,.5)" stroke="${ink}" stroke-width="1.4"/><rect x="2" y="-13" width="12" height="10" rx="3.5" fill="rgba(170,235,255,.5)" stroke="${ink}" stroke-width="1.4"/><path d="M-6,1 Q0,6.5 6,1" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+  else face += `<path d="M-6,0 Q0,5.5 6,0" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+  if (opts.blush) face += `<ellipse cx="-11" cy="-1" rx="2.5" ry="1.4" fill="#f08a6a" opacity=".6"/><ellipse cx="11" cy="-1" rx="2.5" ry="1.4" fill="#f08a6a" opacity=".6"/>`;
+  // braccio: dalla spalla verso il basso con mano a C
+  const arm = (side, ang) => {
+    const sx = side*15;
+    const wave = side===1 && opts.wave ? `<animateTransform attributeName="transform" type="rotate" values="${ang} ${sx} 16;${ang+22} ${sx} 16;${ang} ${sx} 16" dur="1.1s" repeatCount="indefinite"/>` : '';
+    return `<g transform="rotate(${ang} ${sx} 16)">${wave}
+      <path d="M${sx-side*1},13 C${sx+side*8},12 ${sx+side*11},18 ${sx+side*12},26 L${sx+side*13},42 L${sx+side*4},43 L${sx+side*3},26 Z" fill="${torso}"/>
+      <path d="M${sx+side*1},40 L${sx+side*10},40 L${sx+side*9.5},45 L${sx+side*1.5},45 Z" fill="${Y}"/>
+      <circle cx="${sx+side*6}" cy="50" r="6" fill="${Y}"/><circle cx="${sx+side*6}" cy="52" r="2.6" fill="${Yd}"/>
+    </g>`;
+  };
+  const leg = (side, cls) => `<g class="${cls}"><path d="M${side>0?1:-19},66 L${side>0?19:-1},66 L${side>0?19:-1},104 L${side>0?1:-19},104 Z" fill="${legs}"/>
+      <rect x="${side>0?1:-19}" y="100" width="18" height="6" rx="1.5" fill="${dark}"/><rect x="${side>0?1:-19}" y="66" width="18" height="4" fill="${light}"/></g>`;
+  return `<g transform="translate(${x},${y}) scale(${s})"><g class="${run?'bob':''}">
+    ${seated ? `<path d="M-19,66 L19,66 L19,80 L-19,80 Z" fill="${legs}"/><rect x="-19" y="76" width="38" height="4" fill="${dark}"/>`
+             : `${leg(-1, run?'legA':'')}${leg(1, run?'legB':'')}`}
+    <rect x="-20" y="57" width="40" height="10" rx="1.5" fill="${legs}"/><rect x="-3" y="58" width="6" height="9" fill="${dark}"/>
+    ${arm(-1, opts.armL ?? (run?28:6))}
+    <path d="M-14,12 L14,12 L20,58 L-20,58 Z" fill="${torso}"/>
+    <path d="M-14,12 L-10,12 L-15,58 L-20,58 Z" fill="${light}"/>
+    ${print}
+    ${arm(1, opts.armR ?? (opts.wave ? -150 : (run?-28:-6)))}
+    <rect x="-6" y="6" width="12" height="7" fill="${Yd}"/>
+    ${H ? '' : `<rect x="-7" y="-31" width="14" height="7" rx="2" fill="${Y}"/><rect x="-7" y="-31" width="14" height="2" rx="1" fill="${light}"/>`}
+    <rect x="-15" y="-25" width="30" height="32" rx="7" fill="${Y}"/>
+    <rect x="5" y="-25" width="10" height="32" rx="6" fill="${dark}" opacity=".45"/>
+    ${face}
+    ${opts.beard ? `<path d="M-15,-3 C-13,4 -7,6 0,4 C7,6 13,4 15,-3 C17,8 14,22 9,34 C6,42 3,48 0,52 C-3,48 -6,42 -9,34 C-14,22 -17,8 -15,-3 Z" fill="${opts.beard}"/>
+      <path d="M0,-1 C-5,-3 -11,-1 -15,5 C-18,10 -18,17 -15,24 C-14,16 -10,8 -4,5 C-2,4 -1,4 0,4 C1,4 2,4 4,5 C10,8 14,16 15,24 C18,17 18,10 15,5 C11,-1 5,-3 0,-1 Z" fill="${opts.beard}" stroke="rgba(0,0,0,.18)" stroke-width="1"/>
+      <path d="M-4,14 C-3,24 -2,34 0,46 M4,14 C3,24 2,34 0,46 M-9,10 C-8,20 -6,28 -4,36 M9,10 C8,20 6,28 4,36" stroke="rgba(0,0,0,.1)" stroke-width="1.2" fill="none"/>` : ''}
+    ${opts.beardLong ? `<path d="M-15,-6 C-18,6 -17,14 -14,20 C-16,26 -13,32 -10,36 C-11,42 -6,46 -4,50 C-2,54 2,54 4,50 C6,46 11,42 10,36 C13,32 16,26 14,20 C17,14 18,6 15,-6 C11,0 6,3 0,2 C-6,3 -11,0 -15,-6 Z" fill="${opts.beardLong}"/>
+      <path d="M-6,12 C-5,22 -3,32 -1,44 M5,12 C4,24 3,32 1,42" stroke="rgba(0,0,0,.1)" stroke-width="1.3" fill="none"/>
+      <path d="M-1,0 C-5,-4 -11,-2 -13,3 C-9,1 -5,2 -1,3 Z M1,0 C5,-4 11,-2 13,3 C9,1 5,2 1,3 Z" fill="${opts.beardLong}" stroke="rgba(0,0,0,.15)" stroke-width="1"/>` : ''}
+    ${opts.wand ? `<g><line x1="${-21}" y1="50" x2="${-36}" y2="8" stroke="#6b4a2b" stroke-width="3.5" stroke-linecap="round"/>
+      <g class="twinkle" style="transform-box:fill-box;transform-origin:center"><path d="M-37,-6 l3.2,6.5 7,1 -5.1,5 1.2,7 -6.3,-3.3 -6.3,3.3 1.2,-7 -5.1,-5 7,-1 Z" fill="#fff6a8"/></g></g>` : ''}
+    ${hair}
+    ${opts.brows ? `<path d="M-12,-11 C-9,-15 -3,-15 -1,-11 C-4,-12.5 -8,-12 -12,-9.5 Z M12,-11 C9,-15 3,-15 1,-11 C4,-12.5 8,-12 12,-9.5 Z" fill="${opts.brows}"/>` : ''}
+  </g></g>`;
+}
+function tree(x, y, s=1){ return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-5" y="0" width="10" height="34" fill="#6b4a2b"/><circle cx="0" cy="-12" r="26" fill="#2f9e5a"/><circle cx="-14" cy="0" r="18" fill="#35b064"/><circle cx="14" cy="-2" r="19" fill="#2a8f50"/></g>`; }
+
+/* =========================================================
+   STRUMENTI DI DISEGNO
+   ========================================================= */
+const $id = id => document.getElementById(id);
+const R2 = n => Math.round(n * 100) / 100;
+const RAD = a => a * Math.PI / 180;
+const MONO = 'font-family="Roboto Mono, monospace"';
+const HW = 'font-family="Patrick Hand, Roboto Mono, cursive"';
+const COL = { mint:'#00e49a', orange:'#e8862a', yellow:'#f2c230', red:'#e2453c', blue:'#2fb5e8', green:'#53c24a', cyan:'#4fd8ff', ink:'#e9f2ee', soft:'#9fb9ae' };
+
+/* mattoncino tondo visto dall'alto: gli atomi delle molecole */
+function ball(cx, cy, r, fill, label, txt){
+  const sw = Math.max(1.5, r * .07);
+  return `<g><circle cx="${R2(cx)}" cy="${R2(cy)}" r="${r}" fill="${fill}"/>
+    <circle cx="${R2(cx)}" cy="${R2(cy)}" r="${r}" fill="url(#ballShade)"/>
+    <circle cx="${R2(cx)}" cy="${R2(cy)}" r="${R2(r * .62)}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="${R2(sw)}"/>
+    <path d="M${R2(cx - r * .42)},${R2(cy - r * .12)} A${R2(r * .45)},${R2(r * .45)} 0 0 1 ${R2(cx - r * .1)},${R2(cy - r * .45)}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="${R2(sw * 1.4)}" stroke-linecap="round"/>
+    ${label ? `<text x="${R2(cx)}" y="${R2(cy)}" fill="${txt || '#fff'}" font-size="${R2(r * .66)}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>${label}</text>` : ''}</g>`;
+}
+
+/* mattoncino visto di lato: (x, y) è l'angolo in alto a sinistra del corpo */
+function brickS(x, y, w, h, fill, n){
+  n = n || Math.max(1, Math.round(w / 46));
+  const sw = Math.min(w / n * .46, 24), sh = Math.max(6, h * .2);
+  let s = '';
+  for (let i = 0; i < n; i++){ const cx = x + w * (i + .5) / n; s += `<rect x="${R2(cx - sw / 2)}" y="${R2(y - sh + 2)}" width="${R2(sw)}" height="${R2(sh)}" rx="2.5" fill="${fill}"/>`; }
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${R2(Math.max(6, h * .18))}" rx="4" fill="rgba(255,255,255,.2)"/>
+    <rect x="${x}" y="${R2(y + h - Math.max(4, h * .1))}" width="${w}" height="${R2(Math.max(4, h * .1))}" rx="3" fill="rgba(0,0,0,.14)"/>`;
+  return s;
+}
+
+/* nucleo fatto di palline: protoni rossi con il +, neutroni grigi */
+function nucleusBalls(x, y, p, n, br){
+  const total = p + n, pts = [];
+  for (let k = 0; k < total; k++){ const r = total === 1 ? 0 : br * 1.05 * Math.sqrt(k + .5), a = k * 2.399963; pts.push([r * Math.cos(a), r * Math.sin(a)]); }
+  const mx = pts.reduce((a, q) => a + q[0], 0) / total, my = pts.reduce((a, q) => a + q[1], 0) / total;
+  const types = []; let pp = p, nn = n;
+  for (let k = 0; k < total; k++){ if (pp > 0 && (k % 2 === 0 || nn === 0)) { types.push('p'); pp--; } else { types.push('n'); nn--; } }
+  let s = '';
+  for (let k = total - 1; k >= 0; k--){
+    const cx = x + pts[k][0] - mx, cy = y + pts[k][1] - my, isP = types[k] === 'p';
+    s += `<circle cx="${R2(cx)}" cy="${R2(cy)}" r="${br}" fill="${isP ? COL.red : '#9aa5b1'}" stroke="#0a0f14" stroke-width="1.2"/>`;
+    s += `<circle cx="${R2(cx - br * .32)}" cy="${R2(cy - br * .32)}" r="${R2(br * .3)}" fill="rgba(255,255,255,.35)"/>`;
+    if (isP && br >= 8) s += `<text x="${R2(cx)}" y="${R2(cy + 1)}" fill="#fff" font-size="${R2(br * 1.3)}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>+</text>`;
+  }
+  return s;
+}
+
+/* posizione di un elettrone su un guscio */
+const slotXY = (x, y, R, start, slots, j) => { const a = RAD(start + j * 360 / slots); return [x + R * Math.cos(a), y + R * Math.sin(a)]; };
+
+/* atomo luminoso a gusci
+   o = {x, y, shells:[2,8,1], r0, gap, er, sym, spin, slots:[], start:[], skip:[[]], steps:[], ringCol:[], dimRing:[], balls, p, n, ball} */
+function atomN(o){
+  const x = o.x, y = o.y, r0 = o.r0 || 26, gap = o.gap || 32, er = o.er || 7;
+  let s = '';
+  (o.shells || []).forEach((n, i) => {
+    const R = r0 + gap * (i + 1);
+    const slots = (o.slots && o.slots[i]) || Math.max(n, 1);
+    const start = (o.start && o.start[i] != null) ? o.start[i] : -90;
+    const skip = (o.skip && o.skip[i]) || [];
+    const stepF = o.steps && o.steps[i];
+    const ringCol = (o.ringCol && o.ringCol[i]) || COL.cyan;
+    const dim = o.dimRing && o.dimRing.includes(i);
+    let g = `<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${ringCol}" stroke-width="2.2" opacity="${dim ? .3 : .75}"${dim ? ' stroke-dasharray="6 6"' : ''}/>`;
+    let placed = 0;
+    for (let j = 0; j < slots && placed < n; j++){
+      if (skip.includes(j)) continue;
+      const [ex, ey] = slotXY(x, y, R, start, slots, j);
+      g += `<circle cx="${R2(ex)}" cy="${R2(ey)}" r="${er}" fill="${(o.eCol && o.eCol[i]) || '#bff3ff'}"${stepF ? ` style="transition-delay:${(.25 + placed * .16).toFixed(2)}s"` : ''}/>`;
+      placed++;
+    }
+    const inner = stepF ? `<g class="f stag" data-f="${stepF}" filter="url(#neon)">${g}</g>` : `<g filter="url(#neon)">${g}</g>`;
+    s += o.spin ? `<g class="orb o${i + 1}" style="transform-origin:${x}px ${y}px">${inner}</g>` : inner;
+  });
+  if (o.balls) s += nucleusBalls(x, y, o.p, o.n, o.ball || 9);
+  else if (o.sym != null){
+    s += `<circle cx="${x}" cy="${y}" r="${r0 + 6}" fill="none" stroke="${COL.orange}" stroke-width="2" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r0}" fill="url(#nucG)"/>`;
+    if (o.sym) s += `<text x="${x}" y="${y + 1}" fill="#3a1d00" font-size="${R2(r0 * (o.sym.length > 1 ? .74 : .92))}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>${o.sym}</text>`;
+  }
+  return s;
+}
+/* elettrone singolo (per quelli che si spostano) */
+const elec = (x, y, r, col) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${r}" fill="${col || '#bff3ff'}" filter="url(#neon)"/>`;
+/* etichetta su fondo scuro, come quelle della cinematica */
+function pill(cx, cy, text, col, fs){
+  fs = fs || 17;
+  const w = Math.round(text.replace(/<[^>]+>/g, '').length * fs * .62 + 26);
+  return `<rect x="${R2(cx - w / 2)}" y="${R2(cy - fs * .95)}" width="${w}" height="${R2(fs * 1.9)}" rx="7" fill="rgba(0,0,0,.78)" stroke="${col || 'none'}" stroke-width="2"/>
+    <text x="${cx}" y="${R2(cy + fs * .34)}" fill="#fff" font-size="${fs}" font-weight="700" text-anchor="middle" ${MONO}>${text}</text>`;
+}
+/* piccole molecole */
+const MOL = {
+  co2: (x, y, r) => ball(x - r * 1.55, y, r * .9, COL.red) + ball(x + r * 1.55, y, r * .9, COL.red) + ball(x, y, r, '#3a3f45'),
+  o2: (x, y, r) => ball(x - r * .85, y, r, COL.red) + ball(x + r * .85, y, r, COL.red),
+  h2o: (x, y, r) => ball(x - r * .95, y + r * .8, r * .62, '#f4f4f4') + ball(x + r * .95, y + r * .8, r * .62, '#f4f4f4') + ball(x, y, r, COL.red)
+};
+
+
+
+/* il mago mascotte di STEM in brick: bastone con la sfera luminosa nella destra, grimorio nella sinistra */
+function mago(x, y, s){
+  const hr = [x + 32.27 * s, y + 45.9 * s], hl = [x - 41.45 * s, y + 38.2 * s], k = s / 1.9;
+  const staff = `<line x1="${R2(hr[0])}" y1="${R2(y - 66.3 * s)}" x2="${R2(hr[0] + 3.2 * s)}" y2="${R2(y + 66.3 * s)}" stroke="#7a4a1e" stroke-width="${R2(4.2 * s)}" stroke-linecap="round"/>
+    <g class="pglow"><circle cx="${R2(hr[0])}" cy="${R2(y - 75 * s)}" r="${R2(14.2 * s)}" fill="#4fd8ff" opacity=".45" filter="url(#soft)"/></g>
+    <circle cx="${R2(hr[0])}" cy="${R2(y - 75 * s)}" r="${R2(7.4 * s)}" fill="#2fb5e8"/>
+    <g transform="translate(${R2(hr[0])},${R2(y - 75 * s)}) scale(${R2(k)})"><path d="M-7,0 a7,7 0 1,1 7,7 a4,4 0 1,1 -4,-4" fill="none" stroke="#dff7ff" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g transform="translate(${R2(hr[0])},${R2(y - 67 * s)}) scale(${R2(k)})"><path d="M-10,0 C-6,-5 6,-5 10,0" fill="none" stroke="#7a4a1e" stroke-width="5" stroke-linecap="round"/></g>`;
+  const book = `<g transform="translate(${R2(hl[0])},${R2(hl[1])}) scale(${R2(k)}) rotate(-8 -3 -9)">
+      <path d="M-39,-31 L-3,-23 L33,-31 L33,7 L-3,15 L-39,7 Z" fill="#7a3b1e"/>
+      <path d="M-35,-29 L-5,-22 L-5,10 L-35,4 Z" fill="#f6ecd2"/><path d="M29,-29 L-1,-22 L-1,10 L29,4 Z" fill="#fbf4e2"/>
+      <g stroke="#b9a988" stroke-width="1.6"><line x1="-30" y1="-18" x2="-11" y2="-14"/><line x1="-30" y1="-11" x2="-11" y2="-7"/><line x1="-30" y1="-4" x2="-15" y2="-1"/><line x1="5" y1="-14" x2="24" y2="-18"/><line x1="5" y1="-7" x2="24" y2="-11"/></g>
+      <circle cx="15" cy="-1" r="4" fill="none" stroke="#2fb5e8" stroke-width="1.6"/></g>`;
+  return staff + fig(x, y, s, '#3462b5', '#3462b5', {hair:'#2b4ea2', style:'grimorio', print:'robe', beardLong:'#f4f4f4', brows:'#f4f4f4', armL:40, armR:-20}) + book;
+}
+
+/* casetta di mattoncini vista di fronte: (x, y) è l'angolo in basso a sinistra */
+function house(x, y, w, h, wall, roof){
+  const rh = h * .55;
+  let s = `<rect x="${x}" y="${R2(y - h)}" width="${w}" height="${h}" fill="${wall}"/>`;
+  for (let r = 1; r < 4; r++) s += `<line x1="${x}" y1="${R2(y - h * r / 4)}" x2="${x + w}" y2="${R2(y - h * r / 4)}" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>`;
+  s += `<path d="M${x - 6},${R2(y - h)} L${R2(x + w / 2)},${R2(y - h - rh)} L${x + w + 6},${R2(y - h)} Z" fill="${roof}"/>
+    <rect x="${R2(x + w * .4)}" y="${R2(y - h * .55)}" width="${R2(w * .2)}" height="${R2(h * .55)}" fill="#6b4a2b"/>
+    <rect x="${R2(x + w * .1)}" y="${R2(y - h * .82)}" width="${R2(w * .2)}" height="${R2(h * .25)}" fill="#9fd8ff"/>
+    <rect x="${R2(x + w * .7)}" y="${R2(y - h * .82)}" width="${R2(w * .2)}" height="${R2(h * .25)}" fill="#9fd8ff"/>`;
+  return s;
+}
+
+
+function plate(x, y, w){
+  let s = ''; const n = Math.round(w / 38);
+  for (let i = 0; i < n; i++) s += `<rect x="${x + 12 + i * 38}" y="${y - 7}" width="22" height="9" rx="2.5" fill="#2f9e5a"/>`;
+  return s + `<rect x="${x}" y="${y}" width="${w}" height="24" rx="5" fill="#2f9e5a"/><rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="rgba(255,255,255,.2)"/>`;
+}
+const isActive = el => el.closest('.slide').classList.contains('active');
+
+
+/* =========================================================
+   FRAZIONI
+   ========================================================= */
+/* barra di mattoncini vista dall'alto: n parti, le prime k colorate */
+function fbar(x, y, w, h, n, k, col, off){
+  const pw = w / n; let s = '';
+  for (let i = 0; i < n; i++){
+    const on = i < k, c = on ? col : '#2a3440', X = x + i * pw;
+    s += `<rect x="${R2(X + 1)}" y="${y}" width="${R2(pw - 2)}" height="${h}" rx="4" fill="${c}" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/>`;
+    const studs = Math.max(1, Math.round(pw / (h * .9))), sr = Math.min(pw / studs, h) * .28;
+    for (let j = 0; j < studs; j++) s += `<circle cx="${R2(X + pw * (j + .5) / studs)}" cy="${R2(y + h / 2)}" r="${R2(sr)}" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1.4"/>`;
+  }
+  return s;
+}
+/* mattoncino visto dall'alto: cols × rows bottoncini; colored = indici colorati */
+function topBrick(x, y, cols, rows, u, base, colored, col, grid){
+  let s = `<rect x="${x}" y="${y}" width="${cols * u}" height="${rows * u}" rx="10" fill="${base}" stroke="rgba(0,0,0,.4)" stroke-width="2"/>`;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++){
+    const i = r * cols + c, on = colored.includes(i), X = x + c * u, Y = y + r * u;
+    if (on) s += `<rect x="${X + 3}" y="${Y + 3}" width="${u - 6}" height="${u - 6}" rx="7" fill="${col}" class="f" data-f="2" style="transition-delay:${(.3 + colored.indexOf(i) * .25).toFixed(2)}s"/>`;
+    s += `<circle cx="${X + u / 2}" cy="${Y + u / 2}" r="${u * .3}" fill="${on ? col : base}" stroke="rgba(0,0,0,.28)" stroke-width="2"/><circle cx="${X + u * .43}" cy="${Y + u * .43}" r="${u * .1}" fill="rgba(255,255,255,.3)"/>`;
+  }
+  if (grid){
+    let g = '';
+    for (let c = 1; c < cols; c++) g += `<line x1="${x + c * u}" y1="${y}" x2="${x + c * u}" y2="${y + rows * u}" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>`;
+    for (let r = 1; r < rows; r++) g += `<line x1="${x}" y1="${y + r * u}" x2="${x + cols * u}" y2="${y + r * u}" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>`;
+    s += `<g class="f" data-f="${grid}">${g}</g>`;
+  }
+  return s;
+}
+function fbarC(x, y, w, h, cols){ return cols.map((c, i) => `<g transform="translate(${R2(i * w / cols.length)},0)">${fbar(x, y, w / cols.length, h, 1, c ? 1 : 0, c || '#2a3440')}</g>`).join(''); }
+const T = (x, y, t, c, fs, an) => `<text x="${x}" y="${y}" fill="${c || '#fff'}" font-size="${fs || 20}" font-weight="700" text-anchor="${an || 'middle'}" ${MONO}>${t}</text>`;
+
+/* 1. copertina */
+(function(){
+  let g = '';
+  [[60, 120, 8, 3, COL.orange], [60, 200, 4, 1, COL.cyan], [60, 280, 2, 1, COL.green]].forEach(([x, y, n, k, c]) => { g += fbar(x, y, 440, 56, n, k, c); });
+  g += T(530, 158, '3/8', COL.orange, 30, 'start') + T(530, 238, '1/4', COL.cyan, 30, 'start') + T(530, 318, '1/2', COL.green, 30, 'start');
+  $id('coverArt').innerHTML = `<g class="bob" style="animation-duration:5s">${g}</g>` + plate(560, 384, 190) + mago(650, 286, 1.15);
+})();
+
+/* 2. il mattoncino 2×4 */
+$id('whole').innerHTML = topBrick(80, 90, 4, 2, 100, '#5a6672', [0, 1, 5], COL.orange, 2) + `<g class="f" data-f="1">${T(280, 340, '1 intero = 8 parti', '#cfe', 20)}</g>`;
+
+/* 3. tipi di frazioni */
+(function(){
+  const one = (x, k, c) => fbar(x, 40, 120, 44, 4, k, c);
+  document.querySelector('.tyA').innerHTML = one(10, 3, COL.mint);
+  document.querySelector('.tyB').innerHTML = one(10, 4, COL.orange) + one(150, 1, COL.orange) + T(70, 115, '1 intero', '#cfe', 15) + T(210, 115, '+ 1/4', '#cfe', 15);
+  document.querySelector('.tyC').innerHTML = one(10, 4, COL.cyan) + one(150, 4, COL.cyan) + T(140, 115, '2 interi', '#cfe', 15);
+})();
+
+/* 4. equivalenti */
+(function(){
+  let g = '';
+  [[2, 1, COL.mint, '1/2'], [4, 2, COL.orange, '2/4'], [8, 4, COL.cyan, '4/8']].forEach(([n, k, c, l], i) => {
+    g += `<g class="f" data-f="1" style="transition-delay:${i * .35}s">${fbar(20, 30 + i * 110, 480, 66, n, k, c)}${T(560, 75 + i * 110, l, c, 30)}</g>`;
+  });
+  g += `<g class="f" data-f="2"><line x1="260" y1="12" x2="260" y2="330" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/></g>`;
+  $id('equiv').innerHTML = g;
+})();
+
+/* 5. semplificare */
+$id('simpl').innerHTML = `<g class="f" data-f="2">${fbar(20, 40, 480, 60, 18, 12, COL.orange)}${T(260, 140, '12/18', COL.orange, 26)}</g>
+  <g class="f" data-f="3">${fbar(20, 190, 480, 60, 3, 2, COL.mint)}${T(260, 290, '2/3', COL.mint, 26)}<line x1="340" y1="30" x2="340" y2="262" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/></g>`;
+
+/* 6. confrontare */
+$id('compare').innerHTML = `<g class="f" data-f="1">${fbar(20, 20, 420, 50, 7, 5, COL.mint)}${T(490, 55, '5/7', COL.mint, 24)}${fbar(20, 85, 420, 50, 7, 3, COL.cyan)}${T(490, 120, '3/7', COL.cyan, 24)}</g>
+  <g class="f" data-f="3">${fbar(20, 210, 420, 50, 3, 2, COL.orange)}${T(490, 245, '2/3', COL.orange, 24)}${fbar(20, 275, 420, 50, 12, 8, COL.orange)}${T(490, 310, '8/12', COL.orange, 24)}
+  ${fbar(20, 350, 420, 50, 4, 3, COL.yellow)}${T(490, 385, '3/4', COL.yellow, 24)}${fbar(20, 415, 420, 40, 12, 9, COL.yellow)}${T(490, 445, '9/12', COL.yellow, 24)}</g>`;
+
+/* 7. addizione */
+$id('addBars').innerHTML = `<g class="f" data-f="2">${fbar(20, 30, 480, 56, 4, 1, COL.cyan)}${T(540, 68, '1/4', COL.cyan, 24)}
+  ${fbar(20, 110, 480, 56, 8, 2, COL.cyan)}${T(540, 148, '2/8', COL.cyan, 24)}${fbar(20, 190, 480, 56, 8, 3, COL.orange)}${T(540, 228, '3/8', COL.orange, 24)}</g>
+  <g class="f" data-f="2" style="transition-delay:.8s">${fbarC(20, 290, 480, 56, [COL.cyan, COL.cyan, COL.orange, COL.orange, COL.orange, 0, 0, 0])}${T(540, 328, '5/8', COL.mint, 24)}</g>`;
+
+/* 8. modello ad area */
+(function(){
+  const u = 100, x0 = 50, y0 = 30; let g = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++){
+    const inB = c < 3, inO = r < 2 && c < 3, X = x0 + c * u, Y = y0 + r * u;
+    g += `<rect x="${X + 2}" y="${Y + 2}" width="${u - 4}" height="${u - 4}" rx="8" fill="#2a3440"/>`;
+    if (inB) g += `<rect x="${X + 2}" y="${Y + 2}" width="${u - 4}" height="${u - 4}" rx="8" fill="${COL.blue}" class="f" data-f="1" opacity=".75"/>`;
+    if (inO) g += `<rect x="${X + 14}" y="${Y + 14}" width="${u - 28}" height="${u - 28}" rx="6" fill="${COL.orange}" class="f" data-f="2"/>`;
+    g += `<circle cx="${X + u / 2}" cy="${Y + u / 2}" r="22" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`;
+  }
+  g += T(x0 + 150, y0 + 335, '3/4 (colonne blu)', COL.blue, 18) + `<g class="f" data-f="2">${T(x0 + 430, y0 + 105, '2/3', COL.orange, 22)}${T(x0 + 430, y0 + 130, 'righe', COL.orange, 15)}</g>`;
+  $id('areaMod').innerHTML = g;
+})();
+
+/* 9. 3/4 di 24 */
+(function(){
+  let g = '';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++){
+    const on = r < 3, x = 30 + c * 80, y = 40 + r * 80;
+    g += `<g ${on ? `class="f" data-f="3" style="transition-delay:${(r * .3).toFixed(1)}s"` : ''}>${brickS(x, y + 16, 64, 44, on ? COL.orange : '#5a6672', 2)}</g>`;
+    if (on) g += `<g class="f" data-f="2" style="opacity:1">${''}</g>`;
+  }
+  g = `<g>${Array.from({length:24}, (_, i) => brickS(30 + (i % 6) * 80, 56 + Math.floor(i / 6) * 80, 64, 44, '#5a6672', 2)).join('')}</g>` + g;
+  g += `<g class="f" data-f="2">${[0, 1, 2, 3].map(r => `<rect x="20" y="${36 + r * 80}" width="480" height="74" rx="10" fill="none" stroke="${COL.cyan}" stroke-width="3" stroke-dasharray="10 6"/>`).join('')}${T(520, 80, '6', COL.cyan, 24)}${T(520, 160, '6', COL.cyan, 24)}${T(520, 240, '6', COL.cyan, 24)}${T(520, 320, '6', COL.cyan, 24)}</g>`;
+  g += `<g class="f" data-f="3">${T(260, 400, '18 mattoncini', COL.orange, 26)}</g>`;
+  $id('of24').innerHTML = g;
+})();
+
+/* 10. rapporto e scala */
+(function(){
+  let g = '';
+  const cols = ['#e2453c', '#2f6fd0', '#2f6fd0', '#e2453c', '#2f6fd0', '#2f6fd0', '#e2453c', '#2f6fd0', '#e2453c', '#2f6fd0'];
+  cols.forEach((c, i) => { g += `<g class="f" data-f="2" style="transition-delay:${(i * .12).toFixed(2)}s">${brickS(40, 420 - i * 38, 120, 34, c, 2)}</g>`; });
+  g += `<g class="f" data-f="2">${T(100, 470, '4 : 6 = 2 : 3', '#fff', 20)}</g>`;
+  g += `<g class="f" data-f="3">${house(240, 330, 200, 130, '#f2c230', '#c8453b')}${house(450, 330, 40, 26, '#f2c230', '#c8453b')}${T(340, 370, 'realtà', '#cfe', 17)}${T(470, 370, 'modellino', '#cfe', 15)}
+    <path d="M300,410 L470,410" stroke="${COL.orange}" stroke-width="3" marker-end="url(#arrO)"/>${T(380, 440, 'scala 1 : 5', COL.orange, 17)}</g>`;
+  $id('ratio').innerHTML = `<defs><marker id="arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="${COL.orange}"/></marker></defs>` + g;
+})();
+
+/* 11. proporzione con medi ed estremi */
+$id('propLbl').innerHTML = T(80, 100, '2', COL.orange, 54) + T(170, 100, ':', '#fff', 54) + T(250, 100, '3', COL.cyan, 54) + T(330, 100, '=', '#fff', 54) + T(410, 100, '6', COL.cyan, 54) + T(490, 100, ':', '#fff', 54) + T(570, 100, '9', COL.orange, 54)
+  + `<path d="M250,120 Q330,170 410,120" stroke="${COL.cyan}" stroke-width="3" fill="none"/>${T(330, 172, 'medi', COL.cyan, 18)}<path d="M80,46 Q325,-10 570,46" stroke="${COL.orange}" stroke-width="3" fill="none"/>${T(325, 22, 'estremi', COL.orange, 18)}`;
+$id('magoProp').innerHTML = plate(110, 360, 230) + mago(220, 250, 1.2);
+
+/* 12. la ricetta */
+(function(){
+  let g = `<rect x="20" y="150" width="460" height="18" rx="6" fill="#8a6a3a"/><rect x="20" y="360" width="460" height="18" rx="6" fill="#8a6a3a"/>`;
+  const people = (n, y, fd) => { let s = ''; for (let i = 0; i < n; i++){ const x = 60 + i * 75; s += `<g ${fd ? `class="f" data-f="${fd}"` : ''}>${fig(x, y, .5, ['#e2453c', '#2fb5e8', '#53c24a', '#f2c230', '#b48cff', '#e8862a'][i], '#3462b5', {hair:['#2b1a10', '#c8a06a', '#6b4a2b'][i % 3], style:i % 2 ? 'long' : 'short', seated:true})}<ellipse cx="${x}" cy="${y + 50}" rx="22" ry="7" fill="#fff"/><ellipse cx="${x}" cy="${y + 46}" rx="14" ry="5" fill="#f2c230"/></g>`; } return s; };
+  g += `<g class="f" data-f="3">${people(4, 100, 0)}${T(420, 130, '300 g', COL.orange, 22)}</g>`;
+  g += `<g class="f" data-f="4">${people(6, 310, 0)}${T(250, 420, '450 g', COL.mint, 26)}</g>`;
+  $id('recipe').innerHTML = g;
+})();
+
+/* 13. grafici */
+(function(){
+  const axes = (lx, ly) => `<line x1="50" y1="210" x2="500" y2="210" stroke="#cfe" stroke-width="2"/><line x1="50" y1="210" x2="50" y2="10" stroke="#cfe" stroke-width="2"/>${T(480, 235, lx, '#9fb9ae', 14)}${T(60, 20, ly, '#9fb9ae', 14, 'start')}`;
+  let d = axes('mattoncini', 'costo €');
+  for (let i = 1; i <= 5; i++) d += `<circle cx="${50 + i * 80}" cy="${210 - i * 36}" r="7" fill="${COL.mint}"/>`;
+  d += `<path class="draw auto" pathLength="1" d="M50,210 L450,30" stroke="${COL.mint}" stroke-width="3" style="transition-duration:2s"/>`;
+  $id('gDir').innerHTML = d;
+  let v = axes('costruttori', 'ore'), p = '';
+  for (let x = 1; x <= 6; x += .1){ const X = 50 + x * 72, Y = 210 - 12 / x * 15; p += (p ? 'L' : 'M') + R2(X) + ',' + R2(Y); }
+  v += `<path class="draw auto" pathLength="1" d="${p}" stroke="${COL.orange}" stroke-width="3" fill="none" style="transition-duration:2s"/>`;
+  [1, 2, 3, 4, 6].forEach(x => { v += `<circle cx="${50 + x * 72}" cy="${210 - 12 / x * 15}" r="7" fill="${COL.orange}"/>`; });
+  $id('gInv').innerHTML = v;
+})();
+
+$id('magoEnd').innerHTML = `<ellipse cx="220" cy="300" rx="190" ry="230" fill="${COL.orange}" opacity=".08" filter="url(#soft)"/>${plate(24, 473, 392)}${mago(220, 278, 1.9)}`;
+
+/* =========================================================
+   NAVIGAZIONE: slide e comparse a clic
+   ========================================================= */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0, step = 0;
+const counter = document.getElementById('counter');
+
+// barra di avanzamento fatta di mattoncini: uno per slide, colorato per lezione
+const bricksEl = document.getElementById('bricks');
+const LESSON = { 1:'#5a9be8', 2:'#f2c230', 3:'#53c24a', 4:'#e8862a' };
+const pbs = slides.map(function(s, i){
+  const b = document.createElement('button');
+  b.className = 'pb'; b.type = 'button'; b.title = 'Slide ' + (i + 1);
+  b.style.setProperty('--c', LESSON[s.dataset.lesson] || '#00e49a');
+  b.onclick = function(){ cur = i; step = 0; render(); };
+  bricksEl.appendChild(b);
+  return b;
+});
+
+function render(){
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  const s = slides[cur];
+  s.querySelectorAll('[data-f]').forEach(el => {
+    const f = +el.dataset.f, out = el.dataset.out ? +el.dataset.out : Infinity;
+    el.classList.toggle('on', step >= f && step < out);
+  });
+  counter.textContent = `${cur + 1} / ${slides.length}`;
+  pbs.forEach(function(b, i){ b.classList.toggle('done', i <= cur); b.classList.toggle('now', i === cur); });
+  document.getElementById('prev').disabled = cur === 0 && step === 0;
+  document.getElementById('next').disabled = cur === slides.length - 1 && step >= +slides[cur].dataset.steps;
+}
+function next(){
+  if (step < +slides[cur].dataset.steps) step++;
+  else if (cur < slides.length - 1){ cur++; step = 0; }
+  render();
+}
+function prev(){
+  if (step > 0) step--;
+  else if (cur > 0){ cur--; step = +slides[cur].dataset.steps; }
+  render();
+}
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+document.getElementById('restart').onclick = () => { cur = 0; step = 0; render(); };
+document.getElementById('fs').onclick = () => {
+  if (document.fullscreenElement || document.webkitFullscreenElement){
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    return;
+  }
+  const el = document.documentElement, rfs = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+  const ok = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if (rfs && ok){ try { const r = rfs.call(el); if (r && r.catch) r.catch(function(){}); } catch(e){} }
+  else if (window.top !== window) window.open(location.href, '_blank', 'noopener');   // iframe senza permesso per lo schermo intero
+};
+document.getElementById('stage').addEventListener('click', e => { if (!e.target.closest('a, .rot3d')) next(); });   // link e blocchi da ruotare non cambiano slide
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)){ e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace', 'ArrowUp'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if (e.key === 'Home'){ cur = 0; step = 0; render(); }
+});
+// scorrimento con le dita
+let tx = null;
+addEventListener('touchstart', e => { tx = e.target.closest && e.target.closest('.rot3d') ? null : e.touches[0].clientX; }, {passive:true});
+addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50){ dx < 0 ? next() : prev(); } tx = null; });
+
+/* adatta il palco alla finestra */
+function fit(){
+  const s = Math.min(innerWidth / 1280, (innerHeight - 70) / 720);
+  document.getElementById('stage').style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* nasconde i comandi quando il mouse è fermo */
+let hideT; const ctr = document.getElementById('controls');
+addEventListener('mousemove', () => { ctr.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => ctr.classList.add('hide'), 2500); });
+
+/* cielo stellato */
+const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+const stars = Array.from({length:260}, () => ({x:Math.random() * 1280, y:Math.random() * 720, r:Math.random() < .9 ? 1 : 2, p:Math.random() * 6.28, sp:.4 + Math.random() * 1.4}));
+(function tick(t){
+  cx.clearRect(0, 0, 1280, 720);
+  for (const s of stars){ cx.fillStyle = `rgba(255,255,255,${.3 + .7 * Math.abs(Math.sin(s.p + t / 1000 * s.sp * .6))})`; cx.fillRect(s.x, s.y, s.r, s.r); }
+  requestAnimationFrame(tick);
+})(0);
+
+// la copertina entra con la sua animazione
+requestAnimationFrame(() => requestAnimationFrame(render));
+</script>
+</body>
+</html>

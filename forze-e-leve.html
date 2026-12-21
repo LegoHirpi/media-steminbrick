@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forze e leve | STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Roboto+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint:#00e49a; --orange:#e8862a; --yellow:#f2c230; --red:#e2453c; --blue:#2fb5e8; --green:#53c24a;
+    --ink:#e9f2ee; --soft:#9fb9ae; --cyan:#4fd8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:transparent;font-family:"Roboto Mono",ui-monospace,monospace;color:var(--ink)}
+  /* ---------- palco 16:9 ---------- */
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;
+    background:#000;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #12271f, 0 20px 60px rgba(0,0,0,.6)}
+  #sky{position:absolute;inset:0}
+  .glow{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 50% at 20% 115%, rgba(0,228,154,.16), transparent 70%),
+               radial-gradient(ellipse 55% 50% at 90% 110%, rgba(120,70,200,.22), transparent 70%)}
+
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease, visibility 0s linear .9s}
+  .slide.active{opacity:1;visibility:visible;transition:opacity .9s ease, visibility 0s}
+  .slide .in-r{transform:translateX(120px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .25s, opacity 1s ease .25s}
+  .slide .in-l{transform:translateX(-120px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .25s, opacity 1s ease .25s}
+  .slide .in-up{transform:translateY(40px);opacity:0;transition:transform 1s cubic-bezier(.2,.8,.2,1) .15s, opacity .9s ease .15s}
+  .slide.active .in-r,.slide.active .in-l,.slide.active .in-up{transform:none;opacity:1}
+
+  .abs{position:absolute}
+  h1,h2{font-weight:700;letter-spacing:-.5px;line-height:1.12;color:#fff}
+  h1{font-size:58px}
+  h2{font-size:50px}
+  h2 .bar{display:block;width:90px;height:6px;background:var(--orange);border-radius:3px;margin-top:14px}
+  p{font-size:22px;line-height:1.5;color:var(--ink)}
+  .small{font-size:18px}
+  .center{text-align:center}
+  .mint{color:var(--mint)} .orange{color:var(--orange)} .yel{color:var(--yellow)}
+  .hl{background:#fff;color:#000;padding:0 8px;border-radius:4px;font-weight:700}
+
+  /* comparse a clic */
+  .f{opacity:0;transform:translateY(16px);transition:opacity .6s ease, transform .6s ease}
+  .f.on{opacity:1;transform:none}
+  svg .f{transform:none}
+  path.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease-in-out}
+  .on path.draw, path.draw.on, .slide.active path.draw.auto{stroke-dashoffset:0}
+  .dot{opacity:0;transition:opacity .15s}
+  .on .dot{opacity:1}
+
+  /* logo mattoncino */
+  .brick{position:absolute;right:22px;bottom:18px;width:46px;height:46px;z-index:5}
+  .author{position:absolute;right:80px;bottom:28px;font-weight:700;font-size:16px;color:#fff}
+  .red{color:var(--red)} .cyan{color:var(--cyan)} .blue{color:var(--blue)} .soft{color:var(--soft)} .grn{color:var(--green)}
+  sub,sup{font-size:.68em;line-height:0;position:relative;vertical-align:baseline}
+  sub{bottom:-.28em} sup{top:-.5em}
+  .nw{white-space:nowrap}
+
+  /* ---------- animazioni dei disegni ---------- */
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}
+  .spin.r{animation-direction:reverse;animation-duration:44s}
+  .spin.s{animation-duration:60s}
+  /* orbite degli elettroni: ruotano attorno al centro dell'atomo (impostato in linea) */
+  .orb{transform-box:view-box;animation:spin 14s linear infinite}
+  .orb.o2{animation-duration:22s}.orb.o3{animation-duration:32s}
+  @keyframes legA{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.62)}}
+  @keyframes legB{0%,100%{transform:scaleY(.62)}50%{transform:scaleY(1)}}
+  .legA{transform-box:fill-box;transform-origin:50% 0;animation:legA .5s ease-in-out infinite}
+  .legB{transform-box:fill-box;transform-origin:50% 0;animation:legB .5s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .bob{animation:bob .25s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.35) rotate(25deg)}}
+  .twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite}
+  @keyframes pulseGlow{0%,100%{opacity:.75}50%{opacity:1}}
+  .pglow{animation:pulseGlow 3s ease-in-out infinite}
+  @keyframes bubble{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+  .bubble{animation:bubble 2.2s ease-in infinite}
+  @keyframes flicker{0%,100%{transform:scale(1,1)}25%{transform:scale(.92,1.08)}50%{transform:scale(1.06,.94)}75%{transform:scale(.96,1.05)}}
+  .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .35s ease-in-out infinite}
+  @keyframes steam{0%{transform:translateY(0) scale(.7);opacity:0}30%{opacity:.75}100%{transform:translateY(-60px) scale(1.25);opacity:0}}
+  .steam{transform-box:fill-box;transform-origin:center;animation:steam 2.6s ease-out infinite}
+  @keyframes drift{0%,100%{transform:translate(0,0)}25%{transform:translate(38px,-22px)}50%{transform:translate(64px,10px)}75%{transform:translate(22px,34px)}}
+  @keyframes drift2{0%,100%{transform:translate(0,0)}25%{transform:translate(-34px,28px)}50%{transform:translate(-62px,-8px)}75%{transform:translate(-24px,-36px)}}
+  .drift{animation:drift 6s ease-in-out infinite}.drift.b{animation-name:drift2;animation-duration:7.4s}
+  @keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+  .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite}
+  @keyframes rays{0%,100%{opacity:.35}50%{opacity:1}}
+  .rays{animation:rays 1.6s ease-in-out infinite}
+  @keyframes snap{0%,12%{transform:translateY(-70px)}40%,78%{transform:translateY(0)}100%{transform:translateY(-70px)}}
+  .snap{animation:snap 4s cubic-bezier(.5,0,.3,1) infinite}
+  @keyframes trackmove{from{transform:translateY(0)}to{transform:translateY(50px)}}
+  .trackmove{animation:trackmove .45s linear infinite}
+  @keyframes wobble{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  .wobble{transform-box:fill-box;transform-origin:50% 0;animation:wobble 3s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){
+    .spin,.orb,.legA,.legB,.bob,.twinkle,.pglow,.bubble,.flame,.steam,.drift,.ring,.rays,.snap,.wobble,.trackmove{animation:none}
+  }
+  /* ---------- comandi: barra a mattoncini ---------- */
+  .controls{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:12px;width:min(1180px,96vw);
+    background:rgba(10,14,18,.9);border:2px solid #1f3b31;border-radius:16px;padding:9px 16px;backdrop-filter:blur(4px);transition:opacity .4s}
+  .controls.hide{opacity:0}
+  .controls:hover{opacity:1}
+  .stud{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;
+    background:var(--mint);color:#04140e;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),0 4px 0 #00a26d}
+  .stud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .stud.sec{background:#26343b;color:var(--mint);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 4px 0 #111b20}
+  .stud:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
+  .stud:disabled{opacity:.35;cursor:default;filter:none}
+  /* mattoncini rettangolari con due bottoncini sopra */
+  .bricks{flex:1 1 auto;min-width:0;height:36px;display:flex;align-items:flex-end;justify-content:center;gap:5px;padding-bottom:4px}
+  .pb{position:relative;flex:1 1 0;min-width:9px;max-width:38px;height:19px;margin-top:6px;padding:0;
+    border:2px solid var(--c,#00e49a);border-radius:3px;background:#fff;cursor:pointer;transition:transform .16s ease}
+  .pb::before,.pb::after{content:"";position:absolute;top:-5px;width:20%;height:5px;
+    border:2px solid var(--c,#00e49a);border-bottom:0;border-radius:2px 2px 0 0;background:#fff}
+  .pb::before{left:12%}
+  .pb::after{right:12%}
+  .pb.done{background:var(--c,#00e49a)}
+  .pb.done::before,.pb.done::after{background:var(--c,#00e49a)}
+  .pb.now{transform:translateY(-6px);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+  .count{flex:none;min-width:4.2em;text-align:center;font:700 15px/1 "Roboto Mono",ui-monospace,monospace;color:#cfe;font-variant-numeric:tabular-nums}
+  @media (max-width:640px){ .stud{width:38px;height:38px} .stud svg{width:19px;height:19px} .count{min-width:3.4em;font-size:12px} .pb{min-width:6px} .bricks{gap:3px} }
+  /* ---------- componenti ---------- */
+  .tag{display:inline-block;background:var(--orange);color:#111;font-weight:700;font-size:16px;padding:3px 12px;border-radius:6px}
+  .tag.fis{background:var(--cyan)}
+  .chip{font-weight:700;font-size:20px;color:#111;background:var(--mint);border-radius:8px;padding:8px 14px;margin-bottom:14px;text-align:center}
+  .tbl{border-collapse:collapse;font-size:20px;border-radius:10px;overflow:hidden}
+  .tbl th{background:#2f5fb8;color:#fff;padding:8px 20px}
+  .tbl td{padding:7px 20px;text-align:center;border-top:1px solid #1d3a5f;color:#fff}
+  .tbl tr:nth-child(odd) td{background:rgba(47,95,184,.18)}
+  .tbl tr:nth-child(even) td{background:rgba(47,95,184,.32)}
+  .tbl td:first-child{text-align:left;color:#cfe}
+  .formula-box{display:inline-flex;align-items:center;gap:14px;font-size:30px;font-weight:700;color:#fff;
+    padding:14px 30px;border:3px solid var(--mint);border-radius:14px;background:rgba(0,228,154,.08)}
+  .formula-box.eq{display:inline-block;line-height:1.3}
+  .key{border-left:6px solid var(--orange);padding:6px 0 6px 18px}
+  .stag > *{opacity:0;transition:opacity .45s ease}
+  .stag.on > *{opacity:1}
+  svg text{font-family:"Roboto Mono",ui-monospace,monospace}
+
+  /* schede (stesso disegno del riepilogo delle formule) */
+  .card{background:rgba(255,255,255,.04);border:2px solid var(--cc);border-radius:16px;padding:20px 24px;box-shadow:0 7px 0 rgba(0,0,0,.35)}
+  .card-h{font-size:24px;font-weight:700;color:var(--cc);line-height:1.15}
+  .card-sub{font-size:16px;color:var(--soft);margin-top:4px}
+  .card p{font-size:18px;line-height:1.45}
+
+
+  /* ---------- fumetto del Mago Algebrick ---------- */
+  .say{position:absolute;background:#fff;color:#111;border-radius:18px;padding:12px 18px;font-size:18px;font-weight:700;line-height:1.4;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  .say::after{content:"";position:absolute;left:var(--tail,36px);bottom:-16px;border:16px solid transparent;border-top-color:#fff;border-bottom:0}
+  .say.r::after{left:auto;right:var(--tail,36px)}
+  .say b{color:#c25a00}
+  .note{font-size:15px;color:var(--soft)}
+  .big{font-size:26px}
+  ul.dots{list-style:none;padding:0}
+  ul.dots li{position:relative;padding-left:26px;font-size:21px;line-height:1.45;margin-bottom:8px}
+  ul.dots li::before{content:"";position:absolute;left:4px;top:.55em;width:11px;height:11px;border-radius:2px;background:var(--orange)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinR{to{transform:rotate(-360deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .spin{transform-box:view-box;animation:spin var(--d,20s) linear infinite}
+  .bob{animation:bob 3s ease-in-out infinite}
+  .pulse{animation:pulse 2.4s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){ .spin,.bob,.pulse{animation:none} }
+
+  .tight p,.tight li{font-size:19px;line-height:1.45}
+  .tight p.small{font-size:16px}
+
+  /* ---------- forze e leve ---------- */
+  .eqline{font-size:28px;font-weight:700;color:#fff;line-height:1.8}
+  .cardrow{display:flex;gap:20px}
+  .cardrow .card{flex:1}
+  .cardrow .card svg{display:block;margin:8px auto 0}
+  #lever .beam{transition:transform 1.6s cubic-bezier(.4,1.5,.5,1)}
+
+</style>
+<body>
+<div id="wrap">
+<div id="stage">
+  <canvas id="sky" width="1280" height="720"></canvas>
+  <div class="glow"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="blurMap" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+      <radialGradient id="ballShade" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+      <radialGradient id="nucG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e8862a"/></radialGradient>
+      <linearGradient id="fadeL" x1="0" x2="1"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
+    </defs>
+  </svg>
+
+
+
+  <!-- =================== 1. COPERTINA =================== -->
+  <section class="slide" data-steps="0" data-lesson="1">
+    <h1 class="abs in-l" style="left:60px;top:70px;font-size:56px;width:700px">Forze e leve<br><span class="mint" style="font-size:30px">Spingere, tirare e sollevare con poca fatica</span></h1>
+    <div class="abs in-r" style="left:820px;top:70px;width:420px">
+      <p class="small"><b class="orange">Le forze</b><br>Che cosa sono e come si misurano</p>
+      <p class="small" style="margin-top:16px"><b class="orange">L’equilibrio</b><br>Forze che si sommano e si annullano</p>
+      <p class="small" style="margin-top:16px"><b class="orange">Le leve</b><br>La legge di equilibrio e i tre generi</p>
+      <p class="small" style="margin-top:16px"><b class="orange">Leve intorno a noi</b><br>Attrezzi, corpo umano e Archimede</p>
+    </div>
+    <svg class="abs" style="left:30px;top:290px" width="760" height="420" viewBox="0 0 760 420" id="coverArt" role="img" aria-label="Un'altalena di mattoncini in equilibrio e il Mago Algebrick"></svg>
+    <div class="author">Andrea Gramazio</div>
+  </section>
+
+  <!-- =================== 2. CHE COS'È UNA FORZA =================== -->
+  <section class="slide" data-steps="3" data-lesson="1">
+    <h2 class="abs in-l" style="left:50px;top:40px">Che cos’è una forza?<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:560px">
+      <p class="f" data-f="1">Una <b class="mint">forza</b> è un’azione che può <b>mettere in moto</b> un corpo, <b>fermarlo</b>, <b>cambiarne la direzione</b> o <b>deformarlo</b>.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Si rappresenta con un <b class="orange">vettore</b>, una freccia che ha:</p>
+      <ul class="dots f" data-f="2" style="margin-top:8px"><li><b>punto di applicazione</b>, dove agisce</li><li><b>direzione</b> e <b>verso</b>, dove spinge</li><li><b>intensità</b>, la lunghezza della freccia</li></ul>
+      <p class="f" data-f="3" style="margin-top:10px">L’intensità si misura in <b class="cyan">newton</b> (N).</p>
+    </div>
+    <svg class="abs in-r" style="left:660px;top:170px" width="560" height="420" viewBox="0 0 560 420" id="push" role="img" aria-label="Un omino spinge un grosso mattoncino; la freccia rappresenta la forza"></svg>
+  </section>
+
+  <!-- =================== 3. PESO E DINAMOMETRO =================== -->
+  <section class="slide" data-steps="3" data-lesson="1">
+    <h2 class="abs in-l" style="left:50px;top:40px">Misurare le forze: il peso<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:600px">
+      <p class="f" data-f="1">Il <b class="mint">dinamometro</b> misura le forze con una molla: più forza, più la molla si allunga.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Il <b class="orange">peso</b> è la forza con cui la Terra attira un corpo. Non è la massa!</p>
+      <div class="f formula-box eq" data-f="2" style="margin-top:12px">peso = massa × g &nbsp; <span class="soft" style="font-size:20px">g ≈ 9,8 N/kg</span></div>
+      <p class="f" data-f="3" style="margin-top:18px">Un oggetto di <b>1 kg</b> pesa circa <b>9,8 N</b> sulla Terra, ma solo circa <b>1,6 N</b> sulla Luna. La sua massa resta 1 kg.</p>
+    </div>
+    <svg class="abs in-r" style="left:720px;top:120px" width="500" height="520" viewBox="0 0 500 520" id="spring" role="img" aria-label="Un dinamometro a molla che si allunga quando si appendono mattoncini"></svg>
+  </section>
+
+  <!-- =================== 4. TIPI DI FORZE =================== -->
+  <section class="slide" data-steps="4" data-lesson="1">
+    <h2 class="abs in-l" style="left:50px;top:40px">Forze di tutti i giorni<span class="bar"></span></h2>
+    <div class="abs cardrow" style="left:50px;top:160px;width:1180px">
+      <div class="card f" data-f="1" style="--cc:var(--orange)"><div class="card-h">Peso</div><p>Attira tutto verso il centro della Terra.</p><svg width="220" height="190" viewBox="0 0 220 190" class="k1"></svg></div>
+      <div class="card f" data-f="2" style="--cc:var(--cyan)"><div class="card-h">Attrito</div><p>Si oppone allo scivolamento tra due superfici.</p><svg width="220" height="190" viewBox="0 0 220 190" class="k2"></svg></div>
+      <div class="card f" data-f="3" style="--cc:var(--mint)"><div class="card-h">Forza elastica</div><p>Molle ed elastici tornano alla forma iniziale.</p><svg width="220" height="190" viewBox="0 0 220 190" class="k3"></svg></div>
+      <div class="card f" data-f="4" style="--cc:var(--red)"><div class="card-h">Forza magnetica</div><p>Agisce anche a distanza, senza contatto.</p><svg width="220" height="190" viewBox="0 0 220 190" class="k4"></svg></div>
+    </div>
+  </section>
+
+  <!-- =================== 5. EQUILIBRIO =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Forze in equilibrio<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:560px">
+      <p class="f" data-f="1">Se più forze agiscono su un corpo, si sommano nella <b class="mint">risultante</b>.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Due squadre tirano con <b>forze uguali e opposte</b>: la risultante è <b>zero</b> e la corda resta ferma. È l’<b class="orange">equilibrio</b>.</p>
+      <p class="f" data-f="3" style="margin-top:16px">Se una squadra tira più forte, la risultante è la <b>differenza</b> e ha il verso della squadra più forte: la corda si sposta.</p>
+    </div>
+    <svg class="abs in-r" style="left:640px;top:180px" width="600" height="420" viewBox="0 0 600 420" id="tug" role="img" aria-label="Tiro alla fune tra due squadre di omini con le frecce delle forze"></svg>
+  </section>
+
+  <!-- =================== 6. MACCHINE SEMPLICI =================== -->
+  <section class="slide" data-steps="3" data-lesson="2">
+    <h2 class="abs in-l" style="left:50px;top:40px">Le macchine semplici<span class="bar"></span></h2>
+    <p class="abs f" data-f="1" style="left:50px;top:140px;width:1100px">Sono attrezzi che ci permettono di vincere una forza grande, la <b class="orange">resistenza</b>, usando una forza più piccola, la <b class="mint">potenza</b>.</p>
+    <div class="abs cardrow" style="left:50px;top:230px;width:1180px">
+      <div class="card f" data-f="2" style="--cc:var(--orange)"><div class="card-h">Leva</div><p>Un’asta rigida che ruota intorno a un punto fisso.</p><svg width="300" height="180" viewBox="0 0 300 180" class="m1"></svg></div>
+      <div class="card f" data-f="2" style="--cc:var(--cyan)"><div class="card-h">Carrucola</div><p>Una ruota con una corda: cambia la direzione della forza.</p><svg width="300" height="180" viewBox="0 0 300 180" class="m2"></svg></div>
+      <div class="card f" data-f="2" style="--cc:var(--mint)"><div class="card-h">Piano inclinato</div><p>Una rampa: meno forza, ma più strada da fare.</p><svg width="300" height="180" viewBox="0 0 300 180" class="m3"></svg></div>
+    </div>
+    <p class="abs f small soft" data-f="3" style="left:50px;top:600px;width:1100px">Non c’è magia: quello che si risparmia in forza si «paga» in spostamento. Per sollevare con metà forza bisogna muovere il doppio.</p>
+  </section>
+
+  <!-- =================== 7. LA LEVA =================== -->
+  <section class="slide" data-steps="4" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">La leva e la sua legge<span class="bar"></span></h2>
+    <div class="abs tight" style="left:50px;top:150px;width:520px">
+      <p class="f" data-f="1">Il <b class="cyan">fulcro</b> è il punto su cui la leva ruota. Il <b>braccio</b> è la distanza di una forza dal fulcro.</p>
+      <p class="f" data-f="2" style="margin-top:12px">A sinistra 3 mattoncini a 2 bottoncini dal fulcro, a destra 2 mattoncini a 3 bottoncini.</p>
+      <p class="f" data-f="3" style="margin-top:12px">3 × 2 = 2 × 3: la leva è in <b class="mint">equilibrio</b>!</p>
+      <div class="f formula-box eq" data-f="4" style="margin-top:14px">P × b<sub>P</sub> = R × b<sub>R</sub></div>
+      <p class="f small soft" data-f="4" style="margin-top:8px">potenza per il suo braccio = resistenza per il suo braccio</p>
+    </div>
+    <svg class="abs" style="left:600px;top:150px" width="640" height="460" viewBox="0 0 640 460" id="lever" role="img" aria-label="Una leva di mattoncini con il fulcro al centro: tre mattoncini a distanza 2 bilanciano due mattoncini a distanza 3"></svg>
+  </section>
+
+  <!-- =================== 8. CALCOLO =================== -->
+  <section class="slide" data-steps="4" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Quanta forza serve?<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:640px">
+      <p class="f" data-f="1">Con un piede di porco vogliamo sollevare un masso che pesa <b class="orange">600 N</b>. Il masso è a <b>0,5 m</b> dal fulcro, noi spingiamo a <b>2 m</b>.</p>
+      <div class="f eqline" data-f="2" style="margin-top:10px">P × 2 = 600 × 0,5</div>
+      <div class="f eqline" data-f="3">P = 300 : 2 = <span class="mint">150 N</span></div>
+      <p class="f" data-f="4" style="margin-top:12px">Il braccio della potenza è <b>più lungo</b>: la leva è <b class="mint">vantaggiosa</b>. Serve un quarto della forza.</p>
+    </div>
+    <svg class="abs in-r" style="left:720px;top:190px" width="500" height="380" viewBox="0 0 500 380" id="crowbar" role="img" aria-label="Un omino solleva un masso con una lunga leva"></svg>
+  </section>
+
+  <!-- =================== 9-11. I TRE GENERI =================== -->
+  <section class="slide" data-steps="2" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Leva di primo genere<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:540px">
+      <p class="f" data-f="1">Il <b class="cyan">fulcro</b> è <b>in mezzo</b>, tra potenza e resistenza.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Può essere <b class="mint">vantaggiosa</b>, <b class="orange">svantaggiosa</b> o <b>indifferente</b>: dipende da dove si trova il fulcro.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Esempi: <b>altalena</b>, <b>forbici</b>, <b>pinze</b>, la bilancia a due piatti.</p>
+    </div>
+    <svg class="abs in-r gen" style="left:640px;top:170px" width="600" height="420" viewBox="0 0 600 420" data-g="1" role="img" aria-label="Schema di leva di primo genere con il fulcro al centro e un'altalena"></svg>
+  </section>
+  <section class="slide" data-steps="2" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Leva di secondo genere<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:540px">
+      <p class="f" data-f="1">La <b class="orange">resistenza</b> è <b>in mezzo</b>, tra fulcro e potenza.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Il braccio della potenza è sempre più lungo: è <b class="mint">sempre vantaggiosa</b>.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Esempi: <b>carriola</b>, <b>schiaccianoci</b>, <b>apribottiglie</b>.</p>
+    </div>
+    <svg class="abs in-r gen" style="left:640px;top:170px" width="600" height="420" viewBox="0 0 600 420" data-g="2" role="img" aria-label="Schema di leva di secondo genere e una carriola"></svg>
+  </section>
+  <section class="slide" data-steps="2" data-lesson="3">
+    <h2 class="abs in-l" style="left:50px;top:40px">Leva di terzo genere<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:540px">
+      <p class="f" data-f="1">La <b class="mint">potenza</b> è <b>in mezzo</b>, tra fulcro e resistenza.</p>
+      <p class="f" data-f="2" style="margin-top:16px">È <b class="orange">sempre svantaggiosa</b>, ma la punta si muove molto e in fretta: serve per la <b>precisione</b> e la <b>velocità</b>.</p>
+      <p class="f" data-f="2" style="margin-top:16px">Esempi: <b>pinzette</b>, <b>canna da pesca</b>, la <b>scopa</b>.</p>
+    </div>
+    <svg class="abs in-r gen" style="left:640px;top:170px" width="600" height="420" viewBox="0 0 600 420" data-g="3" role="img" aria-label="Schema di leva di terzo genere e una pinzetta"></svg>
+  </section>
+
+  <!-- =================== 12. NEL CORPO =================== -->
+  <section class="slide" data-steps="3" data-lesson="4">
+    <h2 class="abs in-l" style="left:50px;top:40px">Le leve nel nostro corpo<span class="bar"></span></h2>
+    <p class="abs f" data-f="1" style="left:50px;top:140px;width:1150px">Le <b>ossa</b> sono le aste, le <b>articolazioni</b> i fulcri e i <b>muscoli</b> danno la potenza.</p>
+    <div class="abs cardrow" style="left:50px;top:220px;width:1180px">
+      <div class="card f" data-f="1" style="--cc:var(--cyan)"><div class="card-h">1° genere: la testa</div><p>Il fulcro è dove il cranio poggia sulla colonna; i muscoli del collo bilanciano il peso del viso.</p></div>
+      <div class="card f" data-f="2" style="--cc:var(--orange)"><div class="card-h">2° genere: in punta di piedi</div><p>Fulcro sulle dita, il peso del corpo nel mezzo, il polpaccio tira il tallone.</p></div>
+      <div class="card f" data-f="3" style="--cc:var(--mint)"><div class="card-h">3° genere: l’avambraccio</div><p>Fulcro nel gomito, il bicipite tira vicino al gomito, il peso è nella mano.</p></div>
+    </div>
+    <svg class="abs f" data-f="3" style="left:350px;top:450px" width="580" height="190" viewBox="0 0 580 190" id="arm" role="img" aria-label="Un braccio piegato con il bicipite, il gomito come fulcro e un mattoncino nella mano"></svg>
+  </section>
+
+  <!-- =================== 13. ARCHIMEDE =================== -->
+  <section class="slide" data-steps="2" data-lesson="4">
+    <h2 class="abs in-l" style="left:50px;top:40px">«Datemi un punto d’appoggio…»<span class="bar"></span></h2>
+    <div class="abs" style="left:50px;top:160px;width:560px">
+      <p class="f" data-f="1"><b class="orange">Archimede</b> di Siracusa (III secolo a.C.) studiò per primo la legge della leva.</p>
+      <p class="f" data-f="1" style="margin-top:16px">Gli si attribuisce la frase: <i>«Datemi un punto d’appoggio e solleverò il mondo»</i>.</p>
+      <p class="f" data-f="2" style="margin-top:16px">In teoria ha ragione: con un braccio abbastanza lungo basta una forza piccolissima. In pratica la leva dovrebbe essere lunghissima… e dove mettere il fulcro?</p>
+    </div>
+    <svg class="abs in-r" style="left:640px;top:150px" width="600" height="460" viewBox="0 0 600 460" id="archi" role="img" aria-label="Un omino con una leva lunghissima che solleva la Terra"></svg>
+  </section>
+
+  <!-- =================== 14. FINE =================== -->
+  <section class="slide" data-steps="0" data-lesson="4">
+    <h1 class="abs in-l" style="left:60px;top:70px;font-size:52px;width:640px">Grazie<br><span class="mint">dell’attenzione!</span></h1>
+    <div class="abs in-l" style="left:62px;top:260px;width:600px">
+      <p class="small"><b class="orange">Da ricordare</b></p>
+      <ul class="dots" style="margin-top:10px">
+        <li>la forza è un vettore e si misura in newton</li>
+        <li>peso = massa × 9,8 N/kg</li>
+        <li>P × b<sub>P</sub> = R × b<sub>R</sub></li>
+        <li>1° fulcro in mezzo, 2° resistenza in mezzo, 3° potenza in mezzo</li>
+      </ul>
+    </div>
+    <svg class="abs in-r" style="left:780px;top:70px" width="440" height="580" viewBox="0 0 440 580" id="magoEnd" role="img" aria-label="Il Mago Algebrick saluta con il bastone e il grimorio"></svg>
+  </section>
+
+<svg class="brick" viewBox="0 0 46 46" aria-hidden="true">
+    <rect x="9" y="1" width="10" height="7" rx="2" fill="#c8453b"/><rect x="27" y="1" width="10" height="7" rx="2" fill="#c8453b"/>
+    <rect x="2" y="6" width="42" height="38" rx="6" fill="#e2534a"/>
+    <g fill="none" stroke="#fff" stroke-width="1.8" opacity=".9">
+      <ellipse cx="23" cy="25" rx="13" ry="5"/><ellipse cx="23" cy="25" rx="13" ry="5" transform="rotate(60 23 25)"/><ellipse cx="23" cy="25" rx="13" ry="5" transform="rotate(-60 23 25)"/>
+    </g><circle cx="23" cy="25" r="2.5" fill="#fff"/>
+  </svg>
+</div>
+</div>
+
+<div class="controls" id="controls">
+  <button class="stud sec" id="restart" title="Ricomincia" aria-label="Torna all'inizio"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2-5.3M4 4v4h4"/></svg></button>
+  <button class="stud" id="prev" title="Slide precedente" aria-label="Slide precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="bricks" id="bricks" aria-label="Avanzamento slide"></div>
+  <div class="count" id="counter"></div>
+  <button class="stud" id="next" title="Slide successiva" aria-label="Slide successiva"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="stud sec" id="fs" title="Schermo intero" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+
+<script>
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- omino LEGO (minifigure) ---------- */
+/* Omino in stile minifigure: testa cilindrica con perno, busto trapezoidale,
+   braccia inclinate con mani a "C", fianchi e gambe separate.
+   opts: run, seated, hair (colore), style ('short'|'long'|'cap'|'ponytail'|'helmet'), print ('jacket'|'tie'|'zip'|'number'|'stripe'), face ('smile'|'grin'|'glasses') */
+function fig(x, y, s, torso, legs, opts={}){
+  const run = opts.run, seated = opts.seated, H = opts.hair, style = opts.style || 'short';
+  const Y = '#f6c42c', Yd = '#d9a514', ink = '#1d1d1d';
+  const dark = 'rgba(0,0,0,.18)', light = 'rgba(255,255,255,.22)';
+  // capelli / copricapo
+  let hair = '';
+  if (H){
+    if (style==='short')    hair = `<path d="M-17,-2 L-17,-17 Q-17,-29 -5,-29 L5,-29 Q17,-29 17,-17 L17,-4 L14,-12 Q0,-17 -14,-12 L-14,-2 Z" fill="${H}"/>`;
+    if (style==='long')     hair = `<path d="M-18,-4 L-18,-17 Q-18,-30 -5,-30 L5,-30 Q18,-30 18,-17 L18,-4 L19,26 L12,24 L13,-10 C6,-16 -6,-16 -13,-10 L-12,24 L-19,26 Z" fill="${H}"/>`;
+    if (style==='ponytail') hair = `<path d="M-17,-2 L-17,-17 Q-17,-29 -5,-29 L5,-29 Q17,-29 17,-17 L17,-4 L14,-12 Q0,-17 -14,-12 L-14,-2 Z" fill="${H}"/><path d="M14,-20 C30,-18 30,6 22,20 C20,8 20,-6 12,-14 Z" fill="${H}"/>`;
+    if (style==='cap')      hair = `<path d="M-17,-8 L-17,-18 Q-17,-31 -5,-31 L5,-31 Q17,-31 17,-18 L17,-8 Z" fill="${H}"/><path d="M-19,-9 L26,-9 C26,-4 -19,-4 -19,-9 Z" fill="${H}"/><rect x="-17" y="-11" width="34" height="3" fill="${dark}"/>`;
+    if (style==='wizard')   hair = `<path d="M-17,-2 L-17,-16 L17,-16 L17,-2 L14,-10 L-14,-10 Z" fill="#e9e9e9"/>
+      <ellipse cx="0" cy="-17" rx="31" ry="7" fill="${H}"/><ellipse cx="0" cy="-18.5" rx="31" ry="5" fill="rgba(255,255,255,.12)"/>
+      <path d="M-17,-19 C-14,-40 -4,-60 6,-80 C9,-84 12,-82 11,-78 C9,-58 14,-36 17,-19 Z" fill="${H}"/>
+      <path d="M-17,-21 L17,-21 L16.5,-26 L-16,-26 Z" fill="rgba(0,0,0,.25)"/>
+      <path d="M2,-48 l2,4 4,.5 -3,3 1,4 -4,-2 -4,2 1,-4 -3,-3 4,-.5 Z" fill="#f2c230"/>
+      <path d="M8,-66 l1.4,2.6 2.8,.3 -2,2 .6,2.8 -2.8,-1.4 -2.8,1.4 .6,-2.8 -2,-2 2.8,-.3 Z" fill="#f2c230"/>`;
+    if (style==='chef')     hair = `<path d="M-16,-22 C-27,-25 -27,-45 -14,-44 C-12,-57 5,-59 8,-48 C21,-55 31,-39 17,-31 L16,-22 Z" fill="#fff"/><rect x="-17" y="-26" width="34" height="9" rx="2" fill="#f1f1f1"/><rect x="-17" y="-19" width="34" height="2" fill="rgba(0,0,0,.08)"/>`;
+    if (style==='wig')      hair = `<path d="M-17,-4 L-17,-18 Q-17,-31 -5,-31 L5,-31 Q17,-31 17,-18 L17,-4 L14,-13 Q0,-18 -14,-13 L-14,-4 Z" fill="${H}"/><circle cx="-19" cy="-7" r="5.5" fill="${H}"/><circle cx="-19" cy="3" r="5.5" fill="${H}"/><circle cx="19" cy="-7" r="5.5" fill="${H}"/><circle cx="19" cy="3" r="5.5" fill="${H}"/><path d="M-9,-26 Q0,-31 9,-26" stroke="rgba(0,0,0,.12)" stroke-width="1.5" fill="none"/>`;
+    if (style==='grimorio') hair = `<path d="M-17,-2 L-17,-15 L17,-15 L17,-2 L14,-10 L-14,-10 Z" fill="#f4f4f4"/>
+      <ellipse cx="0" cy="-19" rx="30" ry="6" fill="${H}"/><ellipse cx="0" cy="-20.5" rx="30" ry="4" fill="rgba(255,255,255,.1)"/>
+      <path d="M-15,-21 C-12,-42 -6,-60 2,-80 C4,-84 7,-83 7,-79 C6,-62 11,-40 15,-21 Z" fill="${H}"/>
+      <path d="M-15.3,-23 L15.3,-23 L14.4,-30 L-14.4,-30 Z" fill="#7a4a1e"/>`;
+    if (style==='helmet')   hair = `<path d="M-19,-2 C-22,-36 22,-36 19,-2 L19,6 L14,6 L14,-6 L-14,-6 L-14,6 L-19,6 Z" fill="${H}"/><rect x="-3" y="-34" width="6" height="22" rx="2" fill="${light}"/>`;
+  }
+  // stampa sul busto
+  const pr = opts.print || '';
+  let print = '';
+  if (pr==='jacket') print = `<path d="M-4,13 L0,30 L4,13 Z" fill="#fff"/><path d="M-14,13 L-4,13 L-2,58 L-21,58 Z" fill="${dark}"/><path d="M14,13 L4,13 L2,58 L21,58 Z" fill="${dark}"/><circle cx="0" cy="38" r="1.6" fill="${ink}"/><circle cx="0" cy="47" r="1.6" fill="${ink}"/>`;
+  if (pr==='tie')    print = `<path d="M-6,13 L0,20 L6,13 Z" fill="#fff"/><path d="M-2.5,18 L2.5,18 L4,42 L0,47 L-4,42 Z" fill="#e2453c"/>`;
+  if (pr==='zip')    print = `<line x1="0" y1="13" x2="0" y2="58" stroke="${ink}" stroke-width="1.6"/><rect x="-11" y="40" width="7" height="2" fill="${ink}"/><rect x="4" y="40" width="7" height="2" fill="${ink}"/><path d="M-6,13 Q0,19 6,13" stroke="${ink}" stroke-width="1.6" fill="none"/>`;
+  if (pr==='number') print = `<text x="0" y="44" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="Roboto Mono, monospace">${opts.num||7}</text><path d="M-8,13 Q0,20 8,13" stroke="#fff" stroke-width="2" fill="none"/>`;
+  if (pr==='stars')  print = `<path d="M-14,12 L14,12 L20,58 L-20,58 Z" fill="rgba(0,0,0,.12)"/><rect x="-19" y="50" width="38" height="5" fill="#f2c230"/>
+      <path d="M-11,22 l1.5,3 3,.4 -2.2,2.1 .5,3 -2.8,-1.5 -2.8,1.5 .5,-3 -2.2,-2.1 3,-.4 Z" fill="#f2c230"/>
+      <path d="M10,32 l1.2,2.4 2.6,.3 -1.9,1.8 .5,2.6 -2.4,-1.3 -2.4,1.3 .5,-2.6 -1.9,-1.8 2.6,-.3 Z" fill="#f2c230"/>
+      <path d="M-6,40 a5,5 0 1,0 5,-6 a4,4 0 1,1 -5,6 Z" fill="#f2c230"/>`;
+  if (pr==='robe')   print = `<path d="M-2,13 L-4,58 M2,13 L4,58" stroke="rgba(255,255,255,.28)" stroke-width="2.4"/><rect x="-18.5" y="44" width="37" height="5" fill="#6b4a2b"/><rect x="-3.5" y="43" width="7" height="7" rx="1.2" fill="#e9c46a"/>`;
+  if (pr==='stripe') print = `<rect x="-17" y="28" width="34" height="6" fill="#fff" opacity=".85"/><rect x="-18" y="40" width="36" height="6" fill="#fff" opacity=".85"/>`;
+  // faccia
+  const fc = opts.face || 'smile';
+  let face = `<ellipse cx="-6" cy="-6" rx="2" ry="2.6" fill="${ink}"/><ellipse cx="6" cy="-6" rx="2" ry="2.6" fill="${ink}"/>
+    <circle cx="-5.4" cy="-6.8" r=".7" fill="#fff"/><circle cx="6.6" cy="-6.8" r=".7" fill="#fff"/>
+    <path d="M-9,-11 L-3,-12" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/><path d="M3,-12 L9,-11" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
+  if (fc==='grin')    face += `<path d="M-7,0 Q0,7 7,0 Z" fill="${ink}"/><path d="M-5.5,1 L5.5,1 L5,2.2 L-5,2.2 Z" fill="#fff"/>`;
+  else if (fc==='glasses') face += `<circle cx="-6" cy="-6" r="4.5" fill="none" stroke="${ink}" stroke-width="1.3"/><circle cx="6" cy="-6" r="4.5" fill="none" stroke="${ink}" stroke-width="1.3"/><path d="M-1.5,-6 L1.5,-6" stroke="${ink}" stroke-width="1.3"/><path d="M-5,1 Q0,5 5,1" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  else if (fc==='goggles') face += `<rect x="-16" y="-10" width="32" height="3" fill="${ink}" opacity=".75"/><rect x="-14" y="-13" width="12" height="10" rx="3.5" fill="rgba(170,235,255,.5)" stroke="${ink}" stroke-width="1.4"/><rect x="2" y="-13" width="12" height="10" rx="3.5" fill="rgba(170,235,255,.5)" stroke="${ink}" stroke-width="1.4"/><path d="M-6,1 Q0,6.5 6,1" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+  else face += `<path d="M-6,0 Q0,5.5 6,0" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+  if (opts.blush) face += `<ellipse cx="-11" cy="-1" rx="2.5" ry="1.4" fill="#f08a6a" opacity=".6"/><ellipse cx="11" cy="-1" rx="2.5" ry="1.4" fill="#f08a6a" opacity=".6"/>`;
+  // braccio: dalla spalla verso il basso con mano a C
+  const arm = (side, ang) => {
+    const sx = side*15;
+    const wave = side===1 && opts.wave ? `<animateTransform attributeName="transform" type="rotate" values="${ang} ${sx} 16;${ang+22} ${sx} 16;${ang} ${sx} 16" dur="1.1s" repeatCount="indefinite"/>` : '';
+    return `<g transform="rotate(${ang} ${sx} 16)">${wave}
+      <path d="M${sx-side*1},13 C${sx+side*8},12 ${sx+side*11},18 ${sx+side*12},26 L${sx+side*13},42 L${sx+side*4},43 L${sx+side*3},26 Z" fill="${torso}"/>
+      <path d="M${sx+side*1},40 L${sx+side*10},40 L${sx+side*9.5},45 L${sx+side*1.5},45 Z" fill="${Y}"/>
+      <circle cx="${sx+side*6}" cy="50" r="6" fill="${Y}"/><circle cx="${sx+side*6}" cy="52" r="2.6" fill="${Yd}"/>
+    </g>`;
+  };
+  const leg = (side, cls) => `<g class="${cls}"><path d="M${side>0?1:-19},66 L${side>0?19:-1},66 L${side>0?19:-1},104 L${side>0?1:-19},104 Z" fill="${legs}"/>
+      <rect x="${side>0?1:-19}" y="100" width="18" height="6" rx="1.5" fill="${dark}"/><rect x="${side>0?1:-19}" y="66" width="18" height="4" fill="${light}"/></g>`;
+  return `<g transform="translate(${x},${y}) scale(${s})"><g class="${run?'bob':''}">
+    ${seated ? `<path d="M-19,66 L19,66 L19,80 L-19,80 Z" fill="${legs}"/><rect x="-19" y="76" width="38" height="4" fill="${dark}"/>`
+             : `${leg(-1, run?'legA':'')}${leg(1, run?'legB':'')}`}
+    <rect x="-20" y="57" width="40" height="10" rx="1.5" fill="${legs}"/><rect x="-3" y="58" width="6" height="9" fill="${dark}"/>
+    ${arm(-1, opts.armL ?? (run?28:6))}
+    <path d="M-14,12 L14,12 L20,58 L-20,58 Z" fill="${torso}"/>
+    <path d="M-14,12 L-10,12 L-15,58 L-20,58 Z" fill="${light}"/>
+    ${print}
+    ${arm(1, opts.armR ?? (opts.wave ? -150 : (run?-28:-6)))}
+    <rect x="-6" y="6" width="12" height="7" fill="${Yd}"/>
+    ${H ? '' : `<rect x="-7" y="-31" width="14" height="7" rx="2" fill="${Y}"/><rect x="-7" y="-31" width="14" height="2" rx="1" fill="${light}"/>`}
+    <rect x="-15" y="-25" width="30" height="32" rx="7" fill="${Y}"/>
+    <rect x="5" y="-25" width="10" height="32" rx="6" fill="${dark}" opacity=".45"/>
+    ${face}
+    ${opts.beard ? `<path d="M-15,-3 C-13,4 -7,6 0,4 C7,6 13,4 15,-3 C17,8 14,22 9,34 C6,42 3,48 0,52 C-3,48 -6,42 -9,34 C-14,22 -17,8 -15,-3 Z" fill="${opts.beard}"/>
+      <path d="M0,-1 C-5,-3 -11,-1 -15,5 C-18,10 -18,17 -15,24 C-14,16 -10,8 -4,5 C-2,4 -1,4 0,4 C1,4 2,4 4,5 C10,8 14,16 15,24 C18,17 18,10 15,5 C11,-1 5,-3 0,-1 Z" fill="${opts.beard}" stroke="rgba(0,0,0,.18)" stroke-width="1"/>
+      <path d="M-4,14 C-3,24 -2,34 0,46 M4,14 C3,24 2,34 0,46 M-9,10 C-8,20 -6,28 -4,36 M9,10 C8,20 6,28 4,36" stroke="rgba(0,0,0,.1)" stroke-width="1.2" fill="none"/>` : ''}
+    ${opts.beardLong ? `<path d="M-15,-6 C-18,6 -17,14 -14,20 C-16,26 -13,32 -10,36 C-11,42 -6,46 -4,50 C-2,54 2,54 4,50 C6,46 11,42 10,36 C13,32 16,26 14,20 C17,14 18,6 15,-6 C11,0 6,3 0,2 C-6,3 -11,0 -15,-6 Z" fill="${opts.beardLong}"/>
+      <path d="M-6,12 C-5,22 -3,32 -1,44 M5,12 C4,24 3,32 1,42" stroke="rgba(0,0,0,.1)" stroke-width="1.3" fill="none"/>
+      <path d="M-1,0 C-5,-4 -11,-2 -13,3 C-9,1 -5,2 -1,3 Z M1,0 C5,-4 11,-2 13,3 C9,1 5,2 1,3 Z" fill="${opts.beardLong}" stroke="rgba(0,0,0,.15)" stroke-width="1"/>` : ''}
+    ${opts.wand ? `<g><line x1="${-21}" y1="50" x2="${-36}" y2="8" stroke="#6b4a2b" stroke-width="3.5" stroke-linecap="round"/>
+      <g class="twinkle" style="transform-box:fill-box;transform-origin:center"><path d="M-37,-6 l3.2,6.5 7,1 -5.1,5 1.2,7 -6.3,-3.3 -6.3,3.3 1.2,-7 -5.1,-5 7,-1 Z" fill="#fff6a8"/></g></g>` : ''}
+    ${hair}
+    ${opts.brows ? `<path d="M-12,-11 C-9,-15 -3,-15 -1,-11 C-4,-12.5 -8,-12 -12,-9.5 Z M12,-11 C9,-15 3,-15 1,-11 C4,-12.5 8,-12 12,-9.5 Z" fill="${opts.brows}"/>` : ''}
+  </g></g>`;
+}
+function tree(x, y, s=1){ return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-5" y="0" width="10" height="34" fill="#6b4a2b"/><circle cx="0" cy="-12" r="26" fill="#2f9e5a"/><circle cx="-14" cy="0" r="18" fill="#35b064"/><circle cx="14" cy="-2" r="19" fill="#2a8f50"/></g>`; }
+
+/* =========================================================
+   STRUMENTI DI DISEGNO
+   ========================================================= */
+const $id = id => document.getElementById(id);
+const R2 = n => Math.round(n * 100) / 100;
+const RAD = a => a * Math.PI / 180;
+const MONO = 'font-family="Roboto Mono, monospace"';
+const HW = 'font-family="Patrick Hand, Roboto Mono, cursive"';
+const COL = { mint:'#00e49a', orange:'#e8862a', yellow:'#f2c230', red:'#e2453c', blue:'#2fb5e8', green:'#53c24a', cyan:'#4fd8ff', ink:'#e9f2ee', soft:'#9fb9ae' };
+
+/* mattoncino tondo visto dall'alto: gli atomi delle molecole */
+function ball(cx, cy, r, fill, label, txt){
+  const sw = Math.max(1.5, r * .07);
+  return `<g><circle cx="${R2(cx)}" cy="${R2(cy)}" r="${r}" fill="${fill}"/>
+    <circle cx="${R2(cx)}" cy="${R2(cy)}" r="${r}" fill="url(#ballShade)"/>
+    <circle cx="${R2(cx)}" cy="${R2(cy)}" r="${R2(r * .62)}" fill="none" stroke="rgba(0,0,0,.16)" stroke-width="${R2(sw)}"/>
+    <path d="M${R2(cx - r * .42)},${R2(cy - r * .12)} A${R2(r * .45)},${R2(r * .45)} 0 0 1 ${R2(cx - r * .1)},${R2(cy - r * .45)}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="${R2(sw * 1.4)}" stroke-linecap="round"/>
+    ${label ? `<text x="${R2(cx)}" y="${R2(cy)}" fill="${txt || '#fff'}" font-size="${R2(r * .66)}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>${label}</text>` : ''}</g>`;
+}
+
+/* mattoncino visto di lato: (x, y) è l'angolo in alto a sinistra del corpo */
+function brickS(x, y, w, h, fill, n){
+  n = n || Math.max(1, Math.round(w / 46));
+  const sw = Math.min(w / n * .46, 24), sh = Math.max(6, h * .2);
+  let s = '';
+  for (let i = 0; i < n; i++){ const cx = x + w * (i + .5) / n; s += `<rect x="${R2(cx - sw / 2)}" y="${R2(y - sh + 2)}" width="${R2(sw)}" height="${R2(sh)}" rx="2.5" fill="${fill}"/>`; }
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${R2(Math.max(6, h * .18))}" rx="4" fill="rgba(255,255,255,.2)"/>
+    <rect x="${x}" y="${R2(y + h - Math.max(4, h * .1))}" width="${w}" height="${R2(Math.max(4, h * .1))}" rx="3" fill="rgba(0,0,0,.14)"/>`;
+  return s;
+}
+
+/* nucleo fatto di palline: protoni rossi con il +, neutroni grigi */
+function nucleusBalls(x, y, p, n, br){
+  const total = p + n, pts = [];
+  for (let k = 0; k < total; k++){ const r = total === 1 ? 0 : br * 1.05 * Math.sqrt(k + .5), a = k * 2.399963; pts.push([r * Math.cos(a), r * Math.sin(a)]); }
+  const mx = pts.reduce((a, q) => a + q[0], 0) / total, my = pts.reduce((a, q) => a + q[1], 0) / total;
+  const types = []; let pp = p, nn = n;
+  for (let k = 0; k < total; k++){ if (pp > 0 && (k % 2 === 0 || nn === 0)) { types.push('p'); pp--; } else { types.push('n'); nn--; } }
+  let s = '';
+  for (let k = total - 1; k >= 0; k--){
+    const cx = x + pts[k][0] - mx, cy = y + pts[k][1] - my, isP = types[k] === 'p';
+    s += `<circle cx="${R2(cx)}" cy="${R2(cy)}" r="${br}" fill="${isP ? COL.red : '#9aa5b1'}" stroke="#0a0f14" stroke-width="1.2"/>`;
+    s += `<circle cx="${R2(cx - br * .32)}" cy="${R2(cy - br * .32)}" r="${R2(br * .3)}" fill="rgba(255,255,255,.35)"/>`;
+    if (isP && br >= 8) s += `<text x="${R2(cx)}" y="${R2(cy + 1)}" fill="#fff" font-size="${R2(br * 1.3)}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>+</text>`;
+  }
+  return s;
+}
+
+/* posizione di un elettrone su un guscio */
+const slotXY = (x, y, R, start, slots, j) => { const a = RAD(start + j * 360 / slots); return [x + R * Math.cos(a), y + R * Math.sin(a)]; };
+
+/* atomo luminoso a gusci
+   o = {x, y, shells:[2,8,1], r0, gap, er, sym, spin, slots:[], start:[], skip:[[]], steps:[], ringCol:[], dimRing:[], balls, p, n, ball} */
+function atomN(o){
+  const x = o.x, y = o.y, r0 = o.r0 || 26, gap = o.gap || 32, er = o.er || 7;
+  let s = '';
+  (o.shells || []).forEach((n, i) => {
+    const R = r0 + gap * (i + 1);
+    const slots = (o.slots && o.slots[i]) || Math.max(n, 1);
+    const start = (o.start && o.start[i] != null) ? o.start[i] : -90;
+    const skip = (o.skip && o.skip[i]) || [];
+    const stepF = o.steps && o.steps[i];
+    const ringCol = (o.ringCol && o.ringCol[i]) || COL.cyan;
+    const dim = o.dimRing && o.dimRing.includes(i);
+    let g = `<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${ringCol}" stroke-width="2.2" opacity="${dim ? .3 : .75}"${dim ? ' stroke-dasharray="6 6"' : ''}/>`;
+    let placed = 0;
+    for (let j = 0; j < slots && placed < n; j++){
+      if (skip.includes(j)) continue;
+      const [ex, ey] = slotXY(x, y, R, start, slots, j);
+      g += `<circle cx="${R2(ex)}" cy="${R2(ey)}" r="${er}" fill="${(o.eCol && o.eCol[i]) || '#bff3ff'}"${stepF ? ` style="transition-delay:${(.25 + placed * .16).toFixed(2)}s"` : ''}/>`;
+      placed++;
+    }
+    const inner = stepF ? `<g class="f stag" data-f="${stepF}" filter="url(#neon)">${g}</g>` : `<g filter="url(#neon)">${g}</g>`;
+    s += o.spin ? `<g class="orb o${i + 1}" style="transform-origin:${x}px ${y}px">${inner}</g>` : inner;
+  });
+  if (o.balls) s += nucleusBalls(x, y, o.p, o.n, o.ball || 9);
+  else if (o.sym != null){
+    s += `<circle cx="${x}" cy="${y}" r="${r0 + 6}" fill="none" stroke="${COL.orange}" stroke-width="2" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r0}" fill="url(#nucG)"/>`;
+    if (o.sym) s += `<text x="${x}" y="${y + 1}" fill="#3a1d00" font-size="${R2(r0 * (o.sym.length > 1 ? .74 : .92))}" font-weight="700" text-anchor="middle" dominant-baseline="central" ${MONO}>${o.sym}</text>`;
+  }
+  return s;
+}
+/* elettrone singolo (per quelli che si spostano) */
+const elec = (x, y, r, col) => `<circle cx="${R2(x)}" cy="${R2(y)}" r="${r}" fill="${col || '#bff3ff'}" filter="url(#neon)"/>`;
+/* etichetta su fondo scuro, come quelle della cinematica */
+function pill(cx, cy, text, col, fs){
+  fs = fs || 17;
+  const w = Math.round(text.replace(/<[^>]+>/g, '').length * fs * .62 + 26);
+  return `<rect x="${R2(cx - w / 2)}" y="${R2(cy - fs * .95)}" width="${w}" height="${R2(fs * 1.9)}" rx="7" fill="rgba(0,0,0,.78)" stroke="${col || 'none'}" stroke-width="2"/>
+    <text x="${cx}" y="${R2(cy + fs * .34)}" fill="#fff" font-size="${fs}" font-weight="700" text-anchor="middle" ${MONO}>${text}</text>`;
+}
+/* piccole molecole */
+const MOL = {
+  co2: (x, y, r) => ball(x - r * 1.55, y, r * .9, COL.red) + ball(x + r * 1.55, y, r * .9, COL.red) + ball(x, y, r, '#3a3f45'),
+  o2: (x, y, r) => ball(x - r * .85, y, r, COL.red) + ball(x + r * .85, y, r, COL.red),
+  h2o: (x, y, r) => ball(x - r * .95, y + r * .8, r * .62, '#f4f4f4') + ball(x + r * .95, y + r * .8, r * .62, '#f4f4f4') + ball(x, y, r, COL.red)
+};
+
+
+
+/* il mago mascotte di STEM in brick: bastone con la sfera luminosa nella destra, grimorio nella sinistra */
+function mago(x, y, s){
+  const hr = [x + 32.27 * s, y + 45.9 * s], hl = [x - 41.45 * s, y + 38.2 * s], k = s / 1.9;
+  const staff = `<line x1="${R2(hr[0])}" y1="${R2(y - 66.3 * s)}" x2="${R2(hr[0] + 3.2 * s)}" y2="${R2(y + 66.3 * s)}" stroke="#7a4a1e" stroke-width="${R2(4.2 * s)}" stroke-linecap="round"/>
+    <g class="pglow"><circle cx="${R2(hr[0])}" cy="${R2(y - 75 * s)}" r="${R2(14.2 * s)}" fill="#4fd8ff" opacity=".45" filter="url(#soft)"/></g>
+    <circle cx="${R2(hr[0])}" cy="${R2(y - 75 * s)}" r="${R2(7.4 * s)}" fill="#2fb5e8"/>
+    <g transform="translate(${R2(hr[0])},${R2(y - 75 * s)}) scale(${R2(k)})"><path d="M-7,0 a7,7 0 1,1 7,7 a4,4 0 1,1 -4,-4" fill="none" stroke="#dff7ff" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g transform="translate(${R2(hr[0])},${R2(y - 67 * s)}) scale(${R2(k)})"><path d="M-10,0 C-6,-5 6,-5 10,0" fill="none" stroke="#7a4a1e" stroke-width="5" stroke-linecap="round"/></g>`;
+  const book = `<g transform="translate(${R2(hl[0])},${R2(hl[1])}) scale(${R2(k)}) rotate(-8 -3 -9)">
+      <path d="M-39,-31 L-3,-23 L33,-31 L33,7 L-3,15 L-39,7 Z" fill="#7a3b1e"/>
+      <path d="M-35,-29 L-5,-22 L-5,10 L-35,4 Z" fill="#f6ecd2"/><path d="M29,-29 L-1,-22 L-1,10 L29,4 Z" fill="#fbf4e2"/>
+      <g stroke="#b9a988" stroke-width="1.6"><line x1="-30" y1="-18" x2="-11" y2="-14"/><line x1="-30" y1="-11" x2="-11" y2="-7"/><line x1="-30" y1="-4" x2="-15" y2="-1"/><line x1="5" y1="-14" x2="24" y2="-18"/><line x1="5" y1="-7" x2="24" y2="-11"/></g>
+      <circle cx="15" cy="-1" r="4" fill="none" stroke="#2fb5e8" stroke-width="1.6"/></g>`;
+  return staff + fig(x, y, s, '#3462b5', '#3462b5', {hair:'#2b4ea2', style:'grimorio', print:'robe', beardLong:'#f4f4f4', brows:'#f4f4f4', armL:40, armR:-20}) + book;
+}
+
+/* casetta di mattoncini vista di fronte: (x, y) è l'angolo in basso a sinistra */
+function house(x, y, w, h, wall, roof){
+  const rh = h * .55;
+  let s = `<rect x="${x}" y="${R2(y - h)}" width="${w}" height="${h}" fill="${wall}"/>`;
+  for (let r = 1; r < 4; r++) s += `<line x1="${x}" y1="${R2(y - h * r / 4)}" x2="${x + w}" y2="${R2(y - h * r / 4)}" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/>`;
+  s += `<path d="M${x - 6},${R2(y - h)} L${R2(x + w / 2)},${R2(y - h - rh)} L${x + w + 6},${R2(y - h)} Z" fill="${roof}"/>
+    <rect x="${R2(x + w * .4)}" y="${R2(y - h * .55)}" width="${R2(w * .2)}" height="${R2(h * .55)}" fill="#6b4a2b"/>
+    <rect x="${R2(x + w * .1)}" y="${R2(y - h * .82)}" width="${R2(w * .2)}" height="${R2(h * .25)}" fill="#9fd8ff"/>
+    <rect x="${R2(x + w * .7)}" y="${R2(y - h * .82)}" width="${R2(w * .2)}" height="${R2(h * .25)}" fill="#9fd8ff"/>`;
+  return s;
+}
+
+
+function plate(x, y, w){
+  let s = ''; const n = Math.round(w / 38);
+  for (let i = 0; i < n; i++) s += `<rect x="${x + 12 + i * 38}" y="${y - 7}" width="22" height="9" rx="2.5" fill="#2f9e5a"/>`;
+  return s + `<rect x="${x}" y="${y}" width="${w}" height="24" rx="5" fill="#2f9e5a"/><rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="rgba(255,255,255,.2)"/>`;
+}
+const isActive = el => el.closest('.slide').classList.contains('active');
+
+
+/* =========================================================
+   FORZE E LEVE
+   ========================================================= */
+const T = (x, y, t, c, fs, an) => `<text x="${x}" y="${y}" fill="${c || '#fff'}" font-size="${fs || 20}" font-weight="700" text-anchor="${an || 'middle'}" ${MONO}>${t}</text>`;
+function arrow(x1, y1, x2, y2, c, w){
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 14 + (w || 6);
+  return `<line x1="${x1}" y1="${y1}" x2="${R2(x2 - Math.cos(a) * L * .7)}" y2="${R2(y2 - Math.sin(a) * L * .7)}" stroke="${c}" stroke-width="${w || 6}" stroke-linecap="round"/>
+    <path d="M${R2(x2)},${R2(y2)} L${R2(x2 - Math.cos(a - .45) * L)},${R2(y2 - Math.sin(a - .45) * L)} L${R2(x2 - Math.cos(a + .45) * L)},${R2(y2 - Math.sin(a + .45) * L)} Z" fill="${c}"/>`;
+}
+const tri = (x, y, s, c) => `<path d="M${x},${y} L${x - s},${y + s * 1.4} L${x + s},${y + s * 1.4} Z" fill="${c || COL.cyan}"/>`;
+/* schema di leva: posizioni (0-1) di fulcro F, potenza P, resistenza R */
+function leverScheme(x, y, w, F, P, R){
+  const X = t => x + w * t;
+  return `<rect x="${x}" y="${y - 8}" width="${w}" height="16" rx="6" fill="#c8a06a"/>${tri(X(F), y + 8, 18)}
+    ${arrow(X(P), y - 110, X(P), y - 14, COL.mint, 7)}${T(X(P), y - 122, 'P', COL.mint, 24)}
+    ${arrow(X(R), y + 14, X(R), y + 104, COL.orange, 7)}${T(X(R), y + 132, 'R', COL.orange, 24)}${T(X(F) + 34, y + 44, 'F', COL.cyan, 22)}`;
+}
+
+/* 1. copertina: altalena */
+(function(){
+  let g = `<g style="transform-origin:330px 300px" class="wobble">${brickS(90, 280, 480, 22, '#c8a06a', 10)}${brickS(120, 236, 92, 40, COL.red, 2)}${brickS(120, 196, 92, 40, COL.red, 2)}${brickS(452, 236, 92, 40, COL.blue, 2)}${brickS(452, 196, 92, 40, COL.blue, 2)}</g>`;
+  g += tri(330, 304, 30, COL.cyan) + plate(80, 352, 520);
+  $id('coverArt').innerHTML = g + plate(560, 394, 190) + mago(650, 296, 1.15);
+})();
+
+/* 2. spinta */
+(function(){
+  let g = `<rect x="0" y="330" width="560" height="14" fill="#2f9e5a"/>${brickS(260, 210, 220, 120, COL.red, 4)}`;
+  g += fig(170, 230, .95, '#2fb5e8', '#3462b5', {hair:'#6b4a2b', style:'short', armL:-70, armR:-80});
+  g += `<g class="f" data-f="2">${arrow(262, 270, 420, 270, COL.yellow, 9)}<circle cx="262" cy="270" r="8" fill="#fff"/>${T(340, 250, 'F', COL.yellow, 26)}${T(262, 300, 'punto di applicazione', '#cfe', 14, 'start')}</g>`;
+  g += `<g class="f" data-f="3">${T(340, 395, 'intensità: 200 N', COL.cyan, 20)}</g>`;
+  $id('push').innerHTML = g;
+})();
+
+/* 3. dinamometro */
+(function(){
+  const sv = $id('spring'); let last = -1;
+  (function tick(){
+    const st = isActive(sv) ? step : -1;
+    if (st !== last){
+      last = st; const n = st >= 3 ? 2 : st >= 1 ? 1 : 0, L = 150 + n * 70;
+      let p = 'M250,90'; for (let i = 0; i < 14; i++) p += ` L${i % 2 ? 220 : 280},${R2(90 + (i + .5) * L / 14)}`; p += ` L250,${90 + L}`;
+      let g = `<rect x="160" y="40" width="180" height="22" rx="6" fill="#5a6672"/><line x1="250" y1="62" x2="250" y2="90" stroke="#cfe" stroke-width="4"/>
+        <rect x="320" y="80" width="40" height="${150 + 2 * 70 + 20}" rx="6" fill="#1b2a33" stroke="#3a4c58"/>`;
+      for (let k = 0; k <= 2; k++) g += `<line x1="320" y1="${253 + k * 70}" x2="340" y2="${253 + k * 70}" stroke="#cfe" stroke-width="3"/>${T(372, 259 + k * 70, k + ' N', '#cfe', 16, 'start')}`;
+      g += `<path d="${p}" fill="none" stroke="#cfe" stroke-width="5" stroke-linejoin="round" style="transition:d .8s"/>`;
+      g += `<line x1="250" y1="${90 + L}" x2="250" y2="${110 + L}" stroke="#cfe" stroke-width="4"/><path d="M236,${110 + L} h28 v6 h-28z" fill="${COL.orange}"/><line x1="264" y1="${113 + L}" x2="330" y2="${113 + L}" stroke="${COL.orange}" stroke-width="3"/>`;
+      for (let i = 0; i < n; i++) g += brickS(200, 130 + L + i * 46, 100, 40, i ? COL.blue : COL.red, 2);
+      g += `<rect x="80" y="${500 - 6}" width="340" height="12" fill="none"/>`;
+      sv.innerHTML = g;
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* 4. tipi di forze */
+(function(){
+  document.querySelector('.k1').innerHTML = `<g class="bob" style="animation-duration:2.4s">${brickS(70, 30, 80, 40, COL.red, 2)}</g>${arrow(110, 80, 110, 160, COL.orange, 7)}<rect x="10" y="172" width="200" height="10" fill="#2f9e5a"/>`;
+  document.querySelector('.k2').innerHTML = `<rect x="10" y="130" width="200" height="12" fill="#8a6a3a"/>${brickS(80, 90, 80, 40, COL.blue, 2)}${arrow(60, 110, 20, 110, COL.cyan, 6)}${arrow(170, 110, 210, 110, COL.yellow, 6)}${T(40, 92, 'attrito', COL.cyan, 13)}${T(190, 92, 'spinta', COL.yellow, 13)}`;
+  let p = 'M20,100'; for (let i = 0; i < 12; i++) p += ` L${R2(30 + i * 11)},${i % 2 ? 80 : 120}`; p += ' L170,100';
+  document.querySelector('.k3').innerHTML = `<rect x="6" y="60" width="12" height="80" fill="#5a6672"/><path d="${p}" fill="none" stroke="${COL.mint}" stroke-width="4"><animateTransform attributeName="transform" type="scale" values="1 1;.8 1;1 1" dur="1.4s" repeatCount="indefinite"/></path>`;
+  document.querySelector('.k4').innerHTML = `<path d="M30,40 h40 v80 a30,30 0 0,0 60,0 v-80 h40 v80 a70,70 0 0,1 -140,0z" fill="${COL.red}"/><rect x="30" y="40" width="40" height="22" fill="#cfe"/><rect x="130" y="40" width="40" height="22" fill="#cfe"/>
+    <g><circle cx="100" cy="20" r="8" fill="#9aa5b1"><animate attributeName="cy" values="10;34;10" dur="1.6s" repeatCount="indefinite"/></circle></g>`;
+})();
+
+/* 5. tiro alla fune */
+(function(){
+  const sv = $id('tug'); let last = -1;
+  (function tick(){
+    const st = isActive(sv) ? step : -1;
+    if (st !== last){
+      last = st; const strong = st >= 3, dx = strong ? 40 : 0;
+      let g = `<rect x="0" y="300" width="600" height="14" fill="#2f9e5a"/><line x1="300" y1="290" x2="300" y2="316" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>`;
+      g += `<g style="transition:transform 1.6s ease;transform:translateX(${dx}px)"><line x1="60" y1="210" x2="540" y2="210" stroke="#c8a06a" stroke-width="6"/><rect x="294" y="198" width="12" height="24" fill="${COL.red}"/>`;
+      [90, 160].forEach((x, i) => { g += fig(x, 170, .7, '#e2453c', '#3462b5', {hair:'#2b1a10', style:i ? 'long' : 'short', armL:-60, armR:-60}); });
+      [440, 510].forEach((x, i) => { g += fig(x, 170, .7, '#2fb5e8', '#3462b5', {hair:'#c8a06a', style:i ? 'cap' : 'short', armL:60, armR:60}); });
+      if (strong) g += fig(580, 170, .7, '#2fb5e8', '#3462b5', {hair:'#6b4a2b', style:'short', armL:60, armR:60});
+      g += `</g>`;
+      if (st >= 2) g += arrow(260, 110, 120, 110, COL.red, 8) + T(190, 92, '300 N', COL.red, 18) + arrow(340, 110, strong ? 520 : 480, 110, COL.blue, 8) + T(420, 92, strong ? '400 N' : '300 N', COL.blue, 18);
+      g += T(300, 370, st >= 3 ? 'risultante: 100 N verso destra' : st >= 2 ? 'risultante: 0 N → equilibrio' : '', st >= 3 ? COL.blue : COL.mint, 20);
+      sv.innerHTML = g;
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* 6. macchine semplici */
+document.querySelector('.m1').innerHTML = `<rect x="20" y="110" width="260" height="12" rx="5" fill="#c8a06a" transform="rotate(-8 150 116)"/>${tri(110, 124, 16)}${brickS(30, 70, 60, 34, COL.red, 2)}${arrow(260, 40, 260, 92, COL.mint, 6)}`;
+document.querySelector('.m2').innerHTML = `<rect x="100" y="6" width="100" height="10" fill="#5a6672"/><line x1="150" y1="16" x2="150" y2="40" stroke="#cfe" stroke-width="4"/><circle cx="150" cy="60" r="24" fill="none" stroke="${COL.cyan}" stroke-width="6"><animateTransform attributeName="transform" type="rotate" from="0 150 60" to="360 150 60" dur="4s" repeatCount="indefinite"/></circle>
+  <line x1="126" y1="60" x2="126" y2="130" stroke="#c8a06a" stroke-width="4"/><line x1="174" y1="60" x2="174" y2="150" stroke="#c8a06a" stroke-width="4"/>${brickS(96, 130, 60, 34, COL.red, 2)}${arrow(174, 140, 174, 172, COL.mint, 5)}`;
+document.querySelector('.m3').innerHTML = `<path d="M20,160 L280,160 L280,50 Z" fill="#8a6a3a"/><g transform="rotate(-23 150 110)">${brickS(120, 70, 60, 34, COL.red, 2)}</g>${arrow(110, 140, 170, 115, COL.mint, 5)}`;
+
+/* 7. la leva in equilibrio */
+(function(){
+  const sv = $id('lever'), u = 52, cx = 320, by = 300;
+  let g = `<g class="beam" id="beam" style="transform-origin:${cx}px ${by}px">${brickS(cx - 6 * u, by - 20, 12 * u, 20, '#c8a06a', 12)}`;
+  for (let k = -5; k <= 5; k++) g += T(cx + k * u, by + 22, Math.abs(k), '#9fb9ae', 13);
+  g += `<g class="f" data-f="2">`;
+  for (let i = 0; i < 3; i++) g += brickS(cx - 2 * u - 36, by - 60 - i * 38, 72, 34, COL.red, 2);
+  for (let i = 0; i < 2; i++) g += brickS(cx + 3 * u - 36, by - 60 - i * 38, 72, 34, COL.blue, 2);
+  g += `</g></g>${tri(cx, by + 30, 26, COL.cyan)}<rect x="${cx - 120}" y="${by + 66}" width="240" height="14" fill="#2f9e5a"/>`;
+  g += `<g class="f" data-f="1">${T(cx, by + 120, 'fulcro', COL.cyan, 18)}</g>`;
+  g += `<g class="f" data-f="2">${T(cx - 2 * u, 120, '3 × 2', COL.red, 24)}${T(cx + 3 * u, 160, '2 × 3', COL.blue, 24)}</g>`;
+  sv.innerHTML = g;
+  const beam = $id('beam'); let last = -1;
+  (function tick(){
+    const st = isActive(sv) ? step : -1;
+    if (st !== last){ last = st; beam.style.transform = st === 2 ? 'rotate(6deg)' : 'rotate(0deg)'; if (st === 2) setTimeout(() => { if (step === 2 && isActive(sv)) beam.style.transform = 'rotate(0deg)'; }, 1400); }
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* 8. piede di porco */
+(function(){
+  let g = `<rect x="0" y="320" width="500" height="14" fill="#2f9e5a"/>`;
+  g += `<path d="M40,300 C40,240 140,230 160,300 Z" fill="#8a8a94"/>`;
+  g += `<g transform="rotate(-14 170 300)"><rect x="110" y="292" width="360" height="12" rx="5" fill="#c8453b"/></g>${tri(170, 310, 12)}`;
+  g += fig(430, 140, .8, '#53c24a', '#3462b5', {hair:'#2b1a10', style:'cap', armL:-20, armR:20});
+  g += `<g class="f" data-f="1">${T(100, 220, '600 N', COL.orange, 20)}${arrow(330, 120, 400, 200, COL.mint, 6)}${T(300, 110, 'P = ?', COL.mint, 20)}${T(140, 360, '0,5 m', COL.cyan, 16)}${T(320, 360, '2 m', COL.cyan, 16)}</g>`;
+  $id('crowbar').innerHTML = g;
+})();
+
+/* 9-11. i tre generi */
+document.querySelectorAll('svg.gen').forEach(sv => {
+  const k = +sv.dataset.g; let g = '';
+  if (k === 1){ g += leverScheme(60, 150, 480, .5, .9, .1);
+    g += `<g class="f" data-f="2"><g class="wobble" style="transform-origin:300px 350px">${brickS(150, 340, 300, 14, '#c8a06a', 6)}</g>${tri(300, 356, 16)}${fig(180, 280, .5, '#e2453c', '#3462b5', {hair:'#2b1a10', style:'short', seated:true})}${fig(420, 280, .5, '#2fb5e8', '#3462b5', {hair:'#c8a06a', style:'long', seated:true})}</g>`; }
+  if (k === 2){ g += leverScheme(60, 150, 480, .05, .95, .45);
+    g += `<g class="f" data-f="2"><circle cx="190" cy="370" r="26" fill="#3a3f45" stroke="#9aa5b1" stroke-width="4"/><path d="M190,360 L400,330 L420,300 L210,330 Z" fill="${COL.red}"/><path d="M220,330 L390,306 L380,280 L240,290 Z" fill="#8a6a3a"/><line x1="410" y1="320" x2="470" y2="300" stroke="#c8a06a" stroke-width="8" stroke-linecap="round"/></g>`; }
+  if (k === 3){ g += leverScheme(60, 150, 480, .05, .4, .95);
+    g += `<g class="f" data-f="2"><path d="M150,350 L470,330 L470,336 L160,362 Z" fill="#9aa5b1"/><path d="M150,350 L470,370 L470,364 L160,340 Z" fill="#b8c2cc"/><circle cx="480" cy="350" r="7" fill="${COL.orange}"/>${arrow(290, 300, 290, 334, COL.mint, 4)}${arrow(290, 400, 290, 366, COL.mint, 4)}</g>`; }
+  sv.innerHTML = g;
+});
+
+/* 12. il braccio */
+$id('arm').innerHTML = `<path d="M40,60 L240,80" stroke="#f6c42c" stroke-width="26" stroke-linecap="round"/><path d="M240,80 L460,40" stroke="#f6c42c" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="240" cy="80" r="16" fill="${COL.cyan}"/>${T(240, 130, 'gomito = fulcro', COL.cyan, 15)}<path d="M150,58 C190,20 260,30 300,58" stroke="${COL.red}" stroke-width="14" fill="none" stroke-linecap="round"/>${T(220, 22, 'bicipite', COL.red, 15)}
+  ${brickS(450, 30, 70, 36, COL.blue, 2)}${arrow(300, 60, 300, 10, COL.mint, 5)}${arrow(485, 70, 485, 150, COL.orange, 5)}${T(485, 175, 'peso', COL.orange, 15)}`;
+
+/* 13. Archimede */
+(function(){
+  let g = `<circle cx="470" cy="150" r="90" fill="#2a6fb0"/><path d="M420,120 q30,-30 60,0 q-10,30 -40,20z M470,190 q30,-10 50,10 q-20,30 -40,0z" fill="#53c24a"/><circle cx="470" cy="150" r="90" fill="url(#ballShade)"/>`;
+  g += `<g transform="rotate(-18 300 330)"><rect x="40" y="324" width="520" height="12" rx="5" fill="#c8a06a"/></g>${tri(400, 300, 16)}`;
+  g += fig(70, 300, .75, '#e8862a', '#6b4a2b', {hair:'#f4f4f4', style:'short', beard:'#f4f4f4', armL:-40, armR:-30, print:'robe'});
+  for (let i = 0; i < 40; i++) g += `<circle cx="${(i * 97) % 600}" cy="${(i * 53) % 250}" r="1.5" fill="#fff" opacity=".6"/>`;
+  $id('archi').innerHTML = g;
+})();
+
+$id('magoEnd').innerHTML = `<ellipse cx="220" cy="300" rx="190" ry="230" fill="${COL.orange}" opacity=".08" filter="url(#soft)"/>${plate(24, 473, 392)}${mago(220, 278, 1.9)}`;
+
+/* =========================================================
+   NAVIGAZIONE: slide e comparse a clic
+   ========================================================= */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0, step = 0;
+const counter = document.getElementById('counter');
+
+// barra di avanzamento fatta di mattoncini: uno per slide, colorato per lezione
+const bricksEl = document.getElementById('bricks');
+const LESSON = { 1:'#5a9be8', 2:'#f2c230', 3:'#53c24a', 4:'#e8862a' };
+const pbs = slides.map(function(s, i){
+  const b = document.createElement('button');
+  b.className = 'pb'; b.type = 'button'; b.title = 'Slide ' + (i + 1);
+  b.style.setProperty('--c', LESSON[s.dataset.lesson] || '#00e49a');
+  b.onclick = function(){ cur = i; step = 0; render(); };
+  bricksEl.appendChild(b);
+  return b;
+});
+
+function render(){
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  const s = slides[cur];
+  s.querySelectorAll('[data-f]').forEach(el => {
+    const f = +el.dataset.f, out = el.dataset.out ? +el.dataset.out : Infinity;
+    el.classList.toggle('on', step >= f && step < out);
+  });
+  counter.textContent = `${cur + 1} / ${slides.length}`;
+  pbs.forEach(function(b, i){ b.classList.toggle('done', i <= cur); b.classList.toggle('now', i === cur); });
+  document.getElementById('prev').disabled = cur === 0 && step === 0;
+  document.getElementById('next').disabled = cur === slides.length - 1 && step >= +slides[cur].dataset.steps;
+}
+function next(){
+  if (step < +slides[cur].dataset.steps) step++;
+  else if (cur < slides.length - 1){ cur++; step = 0; }
+  render();
+}
+function prev(){
+  if (step > 0) step--;
+  else if (cur > 0){ cur--; step = +slides[cur].dataset.steps; }
+  render();
+}
+document.getElementById('next').onclick = next;
+document.getElementById('prev').onclick = prev;
+document.getElementById('restart').onclick = () => { cur = 0; step = 0; render(); };
+document.getElementById('fs').onclick = () => {
+  if (document.fullscreenElement || document.webkitFullscreenElement){
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    return;
+  }
+  const el = document.documentElement, rfs = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+  const ok = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  if (rfs && ok){ try { const r = rfs.call(el); if (r && r.catch) r.catch(function(){}); } catch(e){} }
+  else if (window.top !== window) window.open(location.href, '_blank', 'noopener');   // iframe senza permesso per lo schermo intero
+};
+document.getElementById('stage').addEventListener('click', e => { if (!e.target.closest('a, .rot3d')) next(); });   // link e blocchi da ruotare non cambiano slide
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)){ e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace', 'ArrowUp'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if (e.key === 'Home'){ cur = 0; step = 0; render(); }
+});
+// scorrimento con le dita
+let tx = null;
+addEventListener('touchstart', e => { tx = e.target.closest && e.target.closest('.rot3d') ? null : e.touches[0].clientX; }, {passive:true});
+addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50){ dx < 0 ? next() : prev(); } tx = null; });
+
+/* adatta il palco alla finestra */
+function fit(){
+  const s = Math.min(innerWidth / 1280, (innerHeight - 70) / 720);
+  document.getElementById('stage').style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* nasconde i comandi quando il mouse è fermo */
+let hideT; const ctr = document.getElementById('controls');
+addEventListener('mousemove', () => { ctr.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => ctr.classList.add('hide'), 2500); });
+
+/* cielo stellato */
+const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+const stars = Array.from({length:260}, () => ({x:Math.random() * 1280, y:Math.random() * 720, r:Math.random() < .9 ? 1 : 2, p:Math.random() * 6.28, sp:.4 + Math.random() * 1.4}));
+(function tick(t){
+  cx.clearRect(0, 0, 1280, 720);
+  for (const s of stars){ cx.fillStyle = `rgba(255,255,255,${.3 + .7 * Math.abs(Math.sin(s.p + t / 1000 * s.sp * .6))})`; cx.fillRect(s.x, s.y, s.r, s.r); }
+  requestAnimationFrame(tick);
+})(0);
+
+// la copertina entra con la sua animazione
+requestAnimationFrame(() => requestAnimationFrame(render));
+</script>
+</body>
+</html>
