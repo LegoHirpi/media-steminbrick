@@ -339,7 +339,7 @@ function renderQuiz(){
   var q = quiz, h = seg(), pts = '<span style="float:right;color:var(--muted)">Punti: <b>' + qScore + '/' + qRounds + '</b></span>';
   if (q.type === 'retta'){
     h += '<p>' + pts + 'La retta bianca è <b>y = mx + q</b>. Il pallino viola è l’<b>intercetta</b>: leggi <b>q</b> sull’asse y. Il triangolo arancione mostra di quanto sale (o scende) la retta: calcola <b>m = Δy : Δx</b>.</p>';
-    h += '<div class="qeq">y = <input id="qm" inputmode="decimal" aria-label="m"> x + <input id="qq" inputmode="decimal" aria-label="q"></div>';
+    h += '<div class="qeq">y = <input id="qm" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="m"> x + <input id="qq" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="q"></div>';
     h += '<div class="qbtn"><button type="button" class="brick" id="qv">Verifica</button></div>';
   } else {
     var par = q.type === 'parabola';
@@ -347,7 +347,7 @@ function renderQuiz(){
     if (!q.sel.length) h += '<p style="text-align:center;color:var(--muted)">Nessun punto selezionato</p>';
     else {
       h += '<table class="qt"><tr><th>punto</th><th>x</th><th>y</th>' + (par ? '<th>x²</th><th>k = y : x²</th>' : '<th>k = x · y</th>') + '</tr>';
-      var cell = function(i, f, lab){ var a = q.ans[i] || {}; return '<td><input data-p="' + i + '" data-f="' + f + '" inputmode="decimal" value="' + (a[f] || '') + '" aria-label="' + lab + '"></td>'; };
+      var cell = function(i, f, lab){ var a = q.ans[i] || {}; return '<td><input data-p="' + i + '" data-f="' + f + '" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + (a[f] || '') + '" aria-label="' + lab + '"></td>'; };
       q.sel.forEach(function(i, n){ h += '<tr><td style="color:#b48cff;font-weight:700">' + (n + 1) + '</td>' + cell(i, 'x', 'x') + cell(i, 'y', 'y') + (par ? cell(i, 'x2', 'x²') : '') + cell(i, 'k', 'k') + '</tr>'; });
       h += '</table>';
     }
