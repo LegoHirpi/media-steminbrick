@@ -298,7 +298,7 @@ function endGame(){ game = null; el('game').hidden = true; el('play').textConten
 el('play').onclick = function(){ if (game){ endGame(); return; } score = 0; rounds = 0; this.textContent = '✕ Esci dal gioco'; newRound(); };
 /* gioco inverso: trova l'equazione */
 function pnum(t){
-  t = String(t).trim().replace(/−/g, '-').replace(',', '.'); if (!t) return NaN;
+  t = String(t).replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(/,/g, '.').replace(/:/g, '/'); if (!t) return NaN;
   if (t.indexOf('/') >= 0){ var a = t.split('/'); return parseFloat(a[0]) / parseFloat(a[1]); }
   return /^[-+]?\d*\.?\d+$/.test(t) ? parseFloat(t) : NaN;
 }
