@@ -128,10 +128,16 @@
   #puzzle{padding:78px 12px 170px}
   #puzzle .sheet{width:min(1000px,100%)}
   #puzzle .status{font-weight:700;font-size:1.15rem;margin:0 0 8px;min-height:1.4em;color:var(--ink)}
-  #ecv{display:block;width:100%;height:max(230px, calc(100dvh - 430px));background:var(--card);border:3px solid var(--ink);border-radius:16px;touch-action:none;box-shadow:var(--shadow)}
+  #ecv{display:block;width:100%;height:max(200px, calc(100dvh - 560px));background:var(--card);border:3px solid var(--ink);border-radius:16px;touch-action:none;box-shadow:var(--shadow)}
   .ectl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;margin-top:12px}
   .erange{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap;justify-content:center}
-  .erange input{width:min(320px,60vw);accent-color:var(--blu)}
+  .erange input{width:8em;font:inherit;font-size:1.3rem;text-align:center;padding:6px 8px;border:3px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}
+  .erange input.ok{border-color:var(--verde);background:#e3f7ec}
+  .erange input.no{border-color:var(--rosso);background:#ffe9e7}
+  .qbox{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:var(--shadow);text-align:left}
+  .qtext{font-weight:700;font-size:1.15rem;margin:0 0 6px}
+  .qdata{margin:0 0 4px;padding-left:20px;line-height:1.55}
+  .qsol{margin:8px 0 0;font-weight:600;color:var(--blu);font-size:1.05rem}
   .erange b{min-width:4.2em;text-align:left}
   .mini.go{background:var(--verde);color:#fff;font-size:1.1rem;padding:8px 20px}
   .mini[disabled]{opacity:.45;cursor:default}
@@ -234,7 +240,7 @@
         <rect x="104" y="14" width="3" height="16" fill="#1fa463"/><path d="M107 14 l10 4 -10 4z" fill="#1fa463"/>
       </svg>
       <h1>Il flipper dell’energia</h1>
-      <p class="lead">Sfida a squadre: caricate la molla quanto basta per far arrivare la pallina esattamente alla bandierina. Energia elastica, cinetica, potenziale… e un po’ di calore!</p>
+      <p class="lead">Sfida a squadre: sei prove di calcolo con energia elastica, cinetica, potenziale e calore. Dopo ogni risposta la pallina parte davvero e mostra se avevate ragione!</p>
       <div class="hello"><div class="wiz"><svg viewBox="0 0 100 150" aria-hidden="true">
   <g stroke="#1b1f3b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
     <line x1="86" y1="40" x2="86" y2="146" stroke="#8a5a2b" stroke-width="4"/>
@@ -320,10 +326,15 @@
     <div class="sheet">
       <p class="status" id="status" aria-live="polite"></p>
       <canvas id="ecv" aria-label="Pista con il lanciatore a molla e la bandierina"></canvas>
-      <div class="ectl">
-        <label class="erange">Compressione della molla <input type="range" id="ecx" min="0" max="10" step="0.1" value="0"> <b id="ecxv">0,0 cm</b></label>
-        <button class="mini go" id="ego" type="button">🚀 Lancia!</button>
-        <button class="mini" id="ehelp" type="button">🧮 Aiuto (−5 punti)</button>
+      <div class="qbox">
+        <p class="qtext" id="qtext"></p>
+        <ul class="qdata" id="qdata"></ul>
+        <div class="ectl">
+          <label class="erange">Risultato <input id="qin" inputmode="text" autocomplete="off" placeholder="es. 0,25"> <b id="qunit"></b></label>
+          <button class="mini go" id="qgo" type="button">✔ Verifica e lancia</button>
+          <button class="mini" id="ehelp" type="button">🧮 Formula (−5 punti)</button>
+        </div>
+        <p class="qsol" id="qsol" hidden></p>
       </div>
       <div class="ebars" aria-hidden="true">
         <span>elastica</span><i><b id="bEe" style="background:#7c3aed"></b></i>
@@ -385,9 +396,9 @@ const CONFIG = {
   gioco: 'energia',   // identifica il gioco: un codice di un altro gioco non viene accettato
   boxBase: 'https://didatticadigitale.com/arcipelago/avee00500b/',   // i comandi sono <colore>_open.php e <colore>_close.php
   scatole: ['arancio', 'blu1', 'blu2', 'giallo', 'rosso'],   // aperte tutte insieme a fine partita, solo dai dispositivi abilitati
-  prove: 6,            // numero di lanci (le ultime due con l'attrito)
-  puntiMax: 20,        // punti per un lancio perfetto (entro il 2%), fino a 0 punti oltre il 25% di errore
-  penalitaErrore: 5,   // punti tolti per ogni aiuto con il calcolo
+  prove: 6,            // sei prove di calcolo, sempre in questo ordine
+  puntiMax: 20,        // punti per un calcolo giusto al primo tentativo (10 al secondo)
+  penalitaErrore: 5,   // punti tolti per ogni formula chiesta al Mago
   pollMs: 2000
 };
 
@@ -739,26 +750,81 @@ function EnergyEngine(cv, theme){
 }
 
 /* ===================== IL FLIPPER DELL'ENERGIA =====================
-   Ogni prova: una bandierina a una certa altezza. La squadra sceglie quanto comprimere la molla
-   e lancia una sola volta. Punti in base a quanto la pallina arriva vicino alla bandierina. */
-const BALLS = [[0.0027, 'pallina da ping-pong (2,7 g)', '🏓'], [0.02, 'biglia (20 g)', '🔵'], [0.046, 'pallina da golf (46 g)', '⛳'], [0.17, 'palla da biliardo (170 g)', '🎱']];
-const PLAN = [[9.81, 'Terra', '🌍', '9,81'], [1.62, 'Luna', '🌕', '1,62'], [3.71, 'Marte', '🔴', '3,71'], [24.79, 'Giove', '🪐', '24,79']];
-const KS = [[100, 'morbida'], [200, 'media'], [400, 'dura']];
+   Sei prove di calcolo. In ogni prova la squadra calcola un valore (energia, altezza, velocità,
+   compressione, calore); poi la simulazione lancia la pallina e mostra se il calcolo era giusto. */
+const G_ = { Terra:9.8, Luna:1.6, Marte:3.7, Giove:24.8 };
+const ICO = { Terra:'🌍', Luna:'🌕', Marte:'🔴', Giove:'🪐' };
 const TOT = CONFIG.prove;
 const fmt = (x, d) => (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
-let lev = null, eng = null, raf = 0, lastT = 0;
+const gStr = p => String(G_[p]).replace('.', ',');
+const mStr = m => Math.round(m * 1000) + ' g';
+let lev = null, eng = null, raf = 0, lastT = 0, simEng = null;
+function parseNum(t){ t = String(t).replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(',', '.'); return /^-?\d*\.?\d+$/.test(t) ? parseFloat(t) : NaN; }
+/* simulazione nascosta: altezza raggiunta con l'attrito */
+function reachedHeight(k, m, g, mu, x){
+  if (!simEng){ const c = document.createElement('canvas'); c.width = c.height = 10; simEng = EnergyEngine(c, {}); }
+  let peak = null; simEng.onPeak = h => { if (peak === null) peak = h; }; simEng.onStop = () => {};
+  simEng.set({ k, m, g, fr:mu > 0, mu }); simEng.reset(); simEng.setPull(x); simEng.launch();
+  for (let i = 0; i < 4000 && peak === null && simEng.moving(); i++) simEng.update(0.01, 1);
+  return peak === null ? simEng.maxY() : peak;
+}
 function makeRounds(seed){
-  const rnd = rngFrom(seed), out = [];
-  for (let n = 0; n < TOT; n++){
-    let r = null;
-    for (let t = 0; t < 500 && !r; t++){
-      const b = pick(BALLS, rnd), p = n < 2 ? PLAN[0] : pick(PLAN, rnd), k = pick(KS, rnd), fr = n >= TOT - 2;
-      const x = 0.03 + rnd() * (fr ? 0.035 : 0.055), H = Math.round(k[0] * x * x / (2 * b[0] * p[0]) * 10) / 10;
-      if (H >= 0.4 && H <= 4.5) r = { b, p, k, H, fr };
-    }
-    out.push(r || { b:BALLS[2], p:PLAN[0], k:KS[1], H:1.5, fr:false });
-  }
+  const rnd = rngFrom(seed), P = a => pick(a, rnd), out = [];
+  const KS = [100, 200, 400], MS = [0.02, 0.05, 0.1];
+  let r;
+  // 1. energia elastica
+  { const k = P(KS), x = P([3, 4, 5, 6, 8]); r = { t:'ee', k, x, m:0.05, pl:'Terra' }; r.ans = 0.5 * k * (x / 100) ** 2; r.unit = 'J'; r.dec = 3; out.push(r); }
+  // 2. quanto sale
+  for (let i = 0; i < 200; i++){ const k = P(KS), x = P([3, 4, 5, 6, 7, 8]), m = P(MS), h = 0.5 * k * (x / 100) ** 2 / (m * 9.8); if (h >= 0.3 && h <= 4.5){ r = { t:'h', k, x, m, pl:'Terra', ans:h, unit:'m', dec:2 }; break; } }
+  out.push(r);
+  // 3. velocità alla fine della molla
+  { const k = P(KS), x = P([4, 5, 6, 8]), m = P(MS); r = { t:'v', k, x, m, pl:'Terra' }; r.ans = Math.sqrt(k * (x / 100) ** 2 / m); r.unit = 'm/s'; r.dec = 2; out.push(r); }
+  // 4. quanto comprimere (su un altro pianeta)
+  for (let i = 0; i < 300; i++){ const pl = P(['Luna', 'Marte', 'Giove']), k = P(KS), m = P(MS), H = P([0.5, 0.8, 1, 1.2, 1.5, 2, 2.5, 3]), x = Math.sqrt(2 * m * G_[pl] * H / k) * 100; if (x >= 2 && x <= 9.5){ r = { t:'x', k, m, pl, H, ans:x, unit:'cm', dec:1 }; break; } }
+  out.push(r);
+  // 5. calore con l'attrito
+  for (let i = 0; i < 200; i++){ const k = P(KS), x = P([4, 5, 6, 7, 8]), m = P(MS), E = 0.5 * k * (x / 100) ** 2, h0 = E / (m * 9.8); if (h0 >= 0.6 && h0 <= 3.5){ const hr = Math.round(reachedHeight(k, m, 9.8, 0.1, x / 100) * 100) / 100; r = { t:'q', k, x, m, pl:'Terra', hr, ans:E - m * 9.8 * hr, unit:'J', dec:3 }; break; } }
+  out.push(r);
+  // 6. stessa molla, altro pianeta
+  for (let i = 0; i < 200; i++){ const pl = P(['Luna', 'Marte']), k = P(KS), x = P([2, 3, 4, 5]), m = P(MS), hT = 0.5 * k * (x / 100) ** 2 / (m * 9.8); const hT2 = Math.round(hT * 100) / 100, hP = hT2 * 9.8 / G_[pl]; if (hT2 >= 0.1 && hP <= 4.8 && hP >= 0.4){ r = { t:'pl', k, x, m, pl, hT:hT2, ans:hP, unit:'m', dec:2 }; break; } }
+  out.push(r);
   return out;
+}
+function dataList(r){
+  const d = [];
+  if (r.k) d.push('molla: k = ' + r.k + ' N/m');
+  if (r.x && r.t !== 'pl') d.push('compressione: x = ' + r.x + ' cm = ' + fmt(r.x / 100, 2) + ' m');
+  if (r.t !== 'ee') d.push('pallina: m = ' + mStr(r.m) + ' = ' + String(r.m).replace('.', ',') + ' kg');
+  if (r.t === 'h' || r.t === 'x' || r.t === 'q') d.push(ICO[r.pl] + ' ' + r.pl + ': g = ' + gStr(r.pl) + ' m/s²');
+  if (r.t === 'x') d.push('🚩 bandierina: h = ' + fmt(r.H, 1) + ' m');
+  if (r.t === 'q') d.push('con attrito: la pallina è arrivata a h = ' + fmt(r.hr, 2) + ' m');
+  if (r.t === 'pl') d.push('🌍 sulla Terra (g = 9,8 m/s²) la pallina arriva a ' + fmt(r.hT, 2) + ' m');
+  return d;
+}
+const QTXT = {
+  ee: r => 'Quanta energia elastica c’è nella molla compressa?',
+  h:  r => 'Senza attrito, a che altezza arriverà la pallina?',
+  v:  r => 'Con quale velocità la pallina lascia la molla (in fondo alla pista, dove h = 0)?',
+  x:  r => 'Di quanti centimetri dovete comprimere la molla perché la pallina arrivi esattamente alla bandierina?',
+  q:  r => 'Quanta energia è diventata calore prima di arrivare in cima?',
+  pl: r => 'Stessa molla, stessa compressione, stessa pallina: a che altezza arriverà ' + (r.pl === 'Luna' ? 'sulla Luna' : 'su Marte') + ' (g = ' + gStr(r.pl) + ' m/s²)?'
+};
+const HELP = {
+  ee: r => 'E = ½ · k · x², con x in metri: ½ · ' + r.k + ' · ' + fmt(r.x / 100, 2) + '² = …',
+  h:  r => 'Prima calcolate E = ½ · k · x². In cima tutta l’energia è potenziale: E = m · g · h, quindi h = E : (m · g).',
+  v:  r => 'Prima calcolate E = ½ · k · x². In fondo tutta l’energia è cinetica: E = ½ · m · v², quindi v = √(2 · E : m).',
+  x:  r => 'Energia potenziale in cima: E = m · g · h. Deve essere uguale a ½ · k · x², quindi x = √(2 · E : k). Il risultato è in metri: moltiplicate per 100.',
+  q:  r => 'Calore = energia iniziale − energia rimasta. Energia iniziale: ½ · k · x². Energia rimasta in cima: m · g · h.',
+  pl: r => 'L’energia è la stessa, quindi m · g · h non cambia: se g diventa più piccola, h diventa più grande. h = ' + fmt(r.hT, 2) + ' · 9,8 : ' + gStr(r.pl) + '.'
+};
+function solution(r){
+  const E = 0.5 * r.k * ((r.x || 0) / 100) ** 2;
+  if (r.t === 'ee') return 'E = ½ · ' + r.k + ' · ' + fmt(r.x / 100, 2) + '² = ' + fmt(r.ans, 3) + ' J';
+  if (r.t === 'h') return 'E = ½ · ' + r.k + ' · ' + fmt(r.x / 100, 2) + '² = ' + fmt(E, 3) + ' J; h = ' + fmt(E, 3) + ' : (' + String(r.m).replace('.', ',') + ' · 9,8) ≈ ' + fmt(r.ans, 2) + ' m';
+  if (r.t === 'v') return 'E = ' + fmt(E, 3) + ' J; v = √(2 · ' + fmt(E, 3) + ' : ' + String(r.m).replace('.', ',') + ') ≈ ' + fmt(r.ans, 2) + ' m/s';
+  if (r.t === 'x'){ const Ep = r.m * G_[r.pl] * r.H; return 'E = ' + String(r.m).replace('.', ',') + ' · ' + gStr(r.pl) + ' · ' + fmt(r.H, 1) + ' = ' + fmt(Ep, 3) + ' J; x = √(2 · ' + fmt(Ep, 3) + ' : ' + r.k + ') ≈ ' + fmt(r.ans / 100, 3) + ' m = ' + fmt(r.ans, 1) + ' cm'; }
+  if (r.t === 'q') return 'iniziale: ' + fmt(E, 3) + ' J; rimasta: ' + String(r.m).replace('.', ',') + ' · 9,8 · ' + fmt(r.hr, 2) + ' = ' + fmt(r.m * 9.8 * r.hr, 3) + ' J; calore ≈ ' + fmt(r.ans, 3) + ' J';
+  if (r.t === 'pl') return 'h = ' + fmt(r.hT, 2) + ' · 9,8 : ' + gStr(r.pl) + ' ≈ ' + fmt(r.ans, 2) + ' m';
 }
 function themeColors(){
   const dark = matchMedia && matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light';
@@ -766,57 +832,78 @@ function themeColors(){
               : { grid:'rgba(27,31,59,.08)', gridText:'#5a6185', track:'#1b1f3b', hot:'#ef3e36', flag:'#1fa463', launcher:'#8a91b4', spring:'#7c3aed', plate:'#1b1f3b', ball:'#ffd23f', ballRim:'#1b1f3b', arrow:'#1f4fd8' };
 }
 function ensureEngine(){
-  if (!eng){ eng = EnergyEngine($('ecv'), themeColors()); window.addEventListener('resize', () => eng.resize()); eng.onPeak = h => judge(h); eng.onStop = () => judge(eng.maxY()); }
+  if (!eng){ eng = EnergyEngine($('ecv'), themeColors()); window.addEventListener('resize', () => eng.resize()); }
   eng.resize();
   if (!raf){ lastT = performance.now(); const loop = now => { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; eng.update(dt, 1); eng.draw(dt); bars(); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); }
 }
 function bars(){
   const e = eng.energies(), M = Math.max(e.e0, e.tot, 1e-9);
   [['Ee', e.ee], ['Ek', e.ek], ['Ep', e.ep], ['Q', e.q]].forEach(([k, v]) => { $('b' + k).style.width = (100 * v / M) + '%'; });
-  $('ecxv').textContent = fmt(eng.pull() * 100, 1) + ' cm';
 }
-function setPull(x){ if (!lev || lev.done || eng.moving()) return; eng.setPull(x); $('ecx').value = (eng.pull() * 100).toFixed(1); }
-function launch(){
-  if (!lev || lev.done || eng.moving()) return;
-  if (eng.launch()){ lev.launched = true; $('ego').disabled = true; $('ecx').disabled = true; $('ehelp').disabled = true; sfx('pop'); }
+function renderQ(){
+  const r = lev.r;
+  $('qtext').textContent = QTXT[r.t](r);
+  $('qdata').innerHTML = dataList(r).map(t => '<li>' + esc(t) + '</li>').join('');
+  $('qunit').textContent = r.unit; $('qin').value = ''; $('qin').disabled = false; $('qin').className = '';
+  $('qgo').disabled = false; $('ehelp').disabled = false; $('qsol').hidden = true; $('qsol').textContent = '';
 }
-function judge(h){
-  if (!lev || lev.done || !lev.launched) return;
-  lev.done = true;
-  const r = lev.r, err = Math.abs(h - r.H) / r.H;
-  const p = Math.max(0, Math.round(CONFIG.puntiMax * (1 - Math.max(0, err - 0.02) / 0.23)));
-  if (p > 0) gainP(p); else report();
-  if (err <= 0.03) sfx('ok'); else if (p === 0) sfx('no');
-  const e = eng.energies();
-  const txt = (err <= 0.03 ? 'Centro! ' : h > r.H ? 'Un po’ troppo in alto: ' : 'Un po’ troppo in basso: ') + 'la pallina è arrivata a ' + fmt(h, 2) + ' metri, la bandierina era a ' + fmt(r.H, 1) + '. Avete guadagnato ' + p + ' punti.' + (r.fr ? ' Prima di arrivare in cima, ' + fmt(e.q, 2) + ' joule sono diventati calore.' : '');
-  say(txt, { speech:(err <= 0.03 ? 'Centro! ' : '') + p + ' punti!' }).then(() => { if (lev && lev.resolve){ const f = lev.resolve; lev.resolve = null; setTimeout(f, 900); } });
+function launchWith(r, x){
+  // la simulazione controlla il calcolo
+  eng.set({ k:r.k, m:r.m, g:G_[r.pl], fr:r.t === 'q', mu:0.1 }); eng.reset(); eng.coolDown();
+  eng.setPull(Math.max(0, Math.min(0.1, x / 100))); setTimeout(() => eng.launch(), 700);
+}
+function finishRound(ok, gained){
+  const r = lev.r; lev.done = true;
+  $('qin').disabled = true; $('qgo').disabled = true; $('ehelp').disabled = true;
+  $('qsol').hidden = false; $('qsol').textContent = (ok ? '✔ ' : 'Soluzione: ') + solution(r);
+  // flag e lancio di verifica
+  let x = r.x, flag = null;
+  const inView = lev.guess > 0.05 && lev.guess < 6;
+  if (r.t === 'h' || r.t === 'pl') flag = inView ? lev.guess : r.ans;
+  if (r.t === 'x'){ flag = r.H; x = lev.guess > 0 ? lev.guess : r.ans; }
+  eng.setFlag(flag); launchWith(r, x);
+  const after = r.t === 'h' || r.t === 'pl' ? (inView ? ' Guardate: la bandierina è dove avete detto voi.' : ' La bandierina segna l’altezza giusta.') : r.t === 'x' ? ' Lanciamo con la vostra compressione!' : r.t === 'q' ? ' Guardate la pista che si scalda.' : '';
+  say((ok ? (gained === CONFIG.puntiMax ? 'Esatto! ' : 'Giusto al secondo tentativo! ') + '+' + gained + ' punti.' : 'Peccato! La soluzione è sullo schermo.') + after,
+      { speech:ok ? 'Esatto! ' + gained + ' punti.' : 'Peccato! Guardate la soluzione.' })
+    .then(() => wait(r.t === 'q' ? 5500 : 4200)).then(() => { if (lev && lev.resolve){ const f = lev.resolve; lev.resolve = null; f(); } });
+}
+function check(){
+  if (!lev || lev.done) return;
+  const r = lev.r, v = parseNum($('qin').value);
+  if (isNaN(v)){ say('Scrivete un numero (potete usare la virgola).'); return; }
+  const tol = r.t === 'q' ? Math.max(0.05 * Math.abs(r.ans), 0.003) : Math.max(0.03 * Math.abs(r.ans), r.dec >= 3 ? 0.0015 : 0.01);
+  lev.guess = v;
+  if (Math.abs(v - r.ans) <= tol){
+    const p = lev.tries === 0 ? CONFIG.puntiMax : CONFIG.puntiMax / 2; $('qin').className = 'ok'; sfx('ok'); gainP(p); finishRound(true, p);
+  } else {
+    lev.tries++; $('qin').className = 'no'; sfx('no');
+    if (lev.tries >= 2){ report(); finishRound(false, 0); }
+    else say('Non è giusto: ricontrollate il calcolo, avete ancora un tentativo.' + (v > r.ans ? ' Il vostro numero è troppo grande.' : ' Il vostro numero è troppo piccolo.'));
+  }
 }
 function helpCalc(){
   if (!lev || lev.done || lev.helped) return;
   lev.helped = true; addError(); $('ehelp').disabled = true;
-  const r = lev.r, x = Math.sqrt(2 * r.b[0] * r.p[0] * r.H / r.k[0]);
-  say('L’energia della molla deve diventare tutta energia potenziale: ½·k·x² = m·g·h, quindi x = √(2·m·g·h : k) = √(2 · ' + fmt(r.b[0], 4) + ' · ' + r.p[3] + ' · ' + fmt(r.H, 1) + ' : ' + r.k[0] + ') ≈ ' + fmt(x * 100, 1) + ' cm.' + (r.fr ? ' Attenzione: con l’attrito serve un po’ di più!' : ''),
-    { speech:'Ecco il calcolo: la compressione giusta è circa ' + fmt(x * 100, 1).replace(',', ' virgola ') + ' centimetri.' + (r.fr ? ' Con l’attrito serve un po’ di più!' : '') });
+  say(HELP[lev.r.t](lev.r));
 }
 async function playRound(id, r, n){
-  lev = { id, r, done:false, launched:false, helped:false };
-  eng.set({ k:r.k[0], m:r.b[0], g:r.p[0], fr:r.fr, mu:0.1 }); eng.reset(); eng.coolDown(); eng.setFlag(r.H);
-  $('ecx').value = 0; $('ecx').disabled = false; $('ego').disabled = false; $('ehelp').disabled = false;
-  $('target').textContent = '🚩 ' + fmt(r.H, 1) + ' m';
-  $('status').innerHTML = r.b[2] + ' ' + esc(r.b[1]) + ' · molla ' + r.k[1] + ' (k = ' + r.k[0] + ' N/m) · ' + r.p[2] + ' ' + r.p[1] + ' (g = ' + r.p[3] + ' m/s²) · ' + (r.fr ? '<b style="color:var(--rosso)">con attrito</b>' : 'senza attrito');
-  const intro = (n === 0 ? 'Via! Scegliete quanto comprimere la molla e lanciate: la pallina deve arrivare esattamente alla bandierina. Avete un solo tiro per prova! ' : '') +
-    'Bandierina a ' + fmt(r.H, 1) + ' metri, ' + r.p[1] + ', ' + r.b[1] + ', molla ' + r.k[1] + (r.fr ? '. E adesso c’è anche l’attrito!' : '.');
-  say(intro, { speech:intro.replace(/\(.*?\)/g, '') }); if (!alive(id)) return;
+  lev = { id, r, done:false, tries:0, helped:false, guess:null };
+  eng.set({ k:r.k, m:r.m, g:G_[r.pl], fr:r.t === 'q', mu:0.1 }); eng.reset(); eng.coolDown(); eng.setFlag(r.t === 'x' ? r.H : null);
+  if (r.x && r.t !== 'x') eng.setPull(r.x / 100);
+  $('status').textContent = 'Prova ' + (n + 1) + ': ' + ['energia elastica', 'quanto sale?', 'quanto è veloce?', 'quanto comprimere?', 'attrito e calore', 'su un altro pianeta'][n];
+  $('target').textContent = r.unit;
+  renderQ();
+  const intro = (n === 0 ? 'Via! In ogni prova dovete fare un calcolo: usate la calcolatrice e scrivete il risultato. Poi la simulazione lancerà la pallina per controllare. ' : '') + QTXT[r.t](r);
+  say(intro); if (!alive(id)) return;
   await new Promise(res => { lev.resolve = res; });
 }
-eng = null;
 
 /* ===================== PARTITA DELLA SQUADRA ===================== */
 function prepareGame(){
   showScreen('puzzle'); ensureEngine();
   const g = state.net && state.net.game;
   if (g && g.stato === 'gioco') runGame();
-  else { state.waitingStart = true; lev = null; eng.reset(); eng.setFlag(null); $('ego').disabled = true; $('ehelp').disabled = true; $('status').textContent = ''; say('Siete pronti! Aspettate il via dell’insegnante.'); }
+  else { state.waitingStart = true; lev = null; eng.reset(); eng.setFlag(null); $('qgo').disabled = true; $('ehelp').disabled = true; $('status').textContent = ''; say('Siete pronti! Aspettate il via dell’insegnante.'); }
 }
 async function runGame(){
   if (state.started) return;
@@ -1002,18 +1089,9 @@ function showSoloResult(){
 
 /* ===================== PULSANTI ===================== */
 $('btnJoin').addEventListener('click', joinGame);
-$('ecx').addEventListener('input', e => setPull(+e.target.value / 100));
-$('ego').addEventListener('click', launch);
+$('qgo').addEventListener('click', check);
+$('qin').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
 $('ehelp').addEventListener('click', helpCalc);
-(function(){
-  const cv = $('ecv'); let drag = false;
-  const ex = e => e.clientX - cv.getBoundingClientRect().left;
-  cv.addEventListener('pointerdown', e => { if (!eng || !lev || lev.done || eng.moving()) return; const v = eng.view(); if (ex(e) < v.X(0) - v.rb + 40){ drag = true; cv.setPointerCapture(e.pointerId); mv(e); } });
-  const mv = e => { if (!drag) return; const v = eng.view(); setPull((v.X(0) - v.rb - ex(e)) / (v.sc * v.VIS)); };
-  cv.addEventListener('pointermove', mv);
-  cv.addEventListener('pointerup', () => { if (!drag) return; drag = false; launch(); });
-  cv.addEventListener('pointercancel', () => { drag = false; });
-})();
 $('btnSolo').addEventListener('click', startSolo);
 $('btnReady').addEventListener('click', startPlay);
 $('btnTeacher').addEventListener('click', () => {
