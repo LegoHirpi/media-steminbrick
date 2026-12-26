@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il flipper dell’energia – STEM in brick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --mint:#00e49a; --orange:#e8862a; --blue:#3d8bff; --red:#ff4d5e; --yel:#f2c230; --txt:#dfe8e6; --muted:#8ba0a0; --card:#111926; --line:rgba(0,228,154,.18); }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:transparent;color:var(--txt);font-family:'Roboto Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1050px;margin:0 auto;padding:22px 14px 40px}
+  header.top{text-align:center;margin-bottom:16px}
+  .logo{display:inline-flex;align-items:center;gap:10px;margin-bottom:10px}
+  .logo .mk{width:40px;height:26px}
+  .logo b{font-size:18px;letter-spacing:1px;color:#fff;font-weight:700}
+  .logo b span{color:var(--mint)}
+  header.top h1{margin:4px 0 6px;font-size:clamp(21px,3.6vw,30px);font-weight:700;color:#fff}
+  header.top h1 .dot{color:var(--orange)}
+  header.top p{margin:0 auto;max-width:720px;color:var(--muted);font-size:13px;line-height:1.55}
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+  .bar{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;align-items:center;margin-top:12px}
+  .brick{position:relative;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;margin-top:5px;padding:8px 13px;border-radius:6px;
+    border:1.4px solid var(--c,#00e49a);background:var(--c,#00e49a);color:#08110c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .brick::before{content:"";position:absolute;top:-5px;left:4px;right:4px;height:5px;
+    background-image:linear-gradient(90deg,transparent 7px,var(--c,#00e49a) 7px 23px,transparent 23px);background-size:30px 5px;background-repeat:round no-repeat;border-radius:2px 2px 0 0}
+  .brick.ghost{background:transparent;color:var(--c,#00e49a)}
+  .brick:disabled{opacity:.35;cursor:not-allowed}
+  .brick:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .seg{display:inline-flex;border:1.4px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{font-family:inherit;font-size:12.5px;font-weight:700;background:transparent;color:var(--muted);border:0;padding:8px 11px;cursor:pointer}
+  .seg button.on{background:var(--mint);color:#08110c}
+  .sl{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .sl b{color:#fff;min-width:2.6em;display:inline-block}
+  input[type=range]{accent-color:var(--mint);width:150px}
+  .steps{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .step{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.65}
+  .step h3{margin:0 0 4px;font-size:14px;color:#fff}
+  .step h3 b{color:var(--orange)}
+  .fm{display:block;text-align:center;font-size:15px;font-weight:700;color:#fff;margin:6px 0}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+  footer .made{color:#fff}
+  footer .made b{color:var(--mint)}
+
+  .stage{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#0b111b;border:1px solid rgba(255,255,255,.06);touch-action:none}
+  #cv{display:block;width:100%;height:100%;cursor:default}
+  .perp{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:12.5px;color:#fff;background:rgba(124,111,240,.22);border:1px solid #b48cff;padding:5px 12px;border-radius:20px;pointer-events:none;text-align:center;max-width:92%}
+  .hint{position:absolute;left:10px;bottom:10px;font-size:12px;color:#cfe;background:rgba(11,17,27,.82);padding:4px 10px;border-radius:8px;pointer-events:none}
+  .vals{position:absolute;right:8px;top:8px;font-size:12px;line-height:1.6;background:rgba(11,17,27,.85);padding:6px 10px;border-radius:8px;pointer-events:none;text-align:right;font-variant-numeric:tabular-nums}
+  .vals b{color:#fff}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;margin-top:12px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .box{background:#0d1420;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+  .box h3{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600;text-align:center}
+  .bars{display:flex;justify-content:space-around;align-items:flex-end;gap:6px;height:190px}
+  .bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .bt{position:relative;width:70%;max-width:46px;height:130px;border-radius:6px;background:rgba(255,255,255,.05);overflow:hidden}
+  .bf{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:6px 6px 0 0}
+  .bt.tot{background:transparent;border:2px dashed rgba(255,255,255,.55)}
+  .bl{font-size:11px;color:var(--muted);text-align:center;line-height:1.2}
+  .bv{font-size:12px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+  #gr{display:block;width:100%;height:190px}
+  .ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;margin-top:12px}
+  .ctl .lab{font-size:12px;color:var(--muted);margin-right:6px}
+  .grp{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+  .sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;color:#fff;user-select:none}
+  .sw input{appearance:none;width:42px;height:24px;border-radius:12px;background:#2a3644;position:relative;cursor:pointer;transition:.2s}
+  .sw input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#8ba0a0;transition:.2s}
+  .sw input:checked{background:#ff6a3d}.sw input:checked::after{left:21px;background:#fff}
+  .ch{margin-top:12px;background:#0d1420;border:2px solid #f2c230;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.7;text-align:center}
+  .ch b{color:#fff}.ch .big{font-size:18px;color:#f2c230;font-weight:700}
+  .ch .help{margin-top:8px;font-size:13px;color:#cfe;text-align:left;background:rgba(255,255,255,.04);border-radius:8px;padding:8px 12px}
+  .crankbox{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  #crank{width:150px;height:150px;touch-action:none;cursor:grab;border-radius:50%}
+  .cinfo{font-size:13px;line-height:1.7;max-width:360px}
+  .cinfo b{color:#fff}
+  .chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 2px;margin-top:12px;font-size:12px}
+  .chain .c{padding:4px 8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.14);color:var(--muted);background:#0d1420;transition:.25s;text-align:center;line-height:1.25}
+  .chain .c.on{color:#fff;border-color:var(--cc);background:color-mix(in srgb, var(--cc) 22%, #0d1420);box-shadow:0 0 10px color-mix(in srgb, var(--cc) 45%, transparent)}
+  .chain .a{color:rgba(255,255,255,.35)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <svg class="mk" viewBox="0 0 40 26" aria-hidden="true">
+        <rect x="7" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="22" y="1.6" width="11" height="6" rx="2" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#00e49a"/>
+        <rect x="3" y="7.5" width="34" height="16" rx="3" fill="#0a1f19" opacity=".22"/>
+      </svg>
+      <b>STEM in <span>brick</span></b>
+    </div>
+    <h1>Il flipper dell’energia<span class="dot">.</span></h1>
+    <p>Carica la molla girando il mulinello, poi sbloccala: guarda l’energia <b style="color:#b48cff">elastica</b> diventare <b style="color:#4fd8ff">cinetica</b>, poi <b style="color:#f2a33a">potenziale</b> mentre la pallina sale e rallenta, e di nuovo cinetica mentre scende e accelera. Accendi l’attrito per vedere dove va a finire l’energia: in <b style="color:#ff5a3d">calore</b>.</p>
+  </header>
+
+  <div class="panel">
+    <div class="bar" style="margin-top:0;margin-bottom:12px">
+      <div class="seg" role="group" aria-label="Modalità"><button type="button" id="mExp" class="on">Esplora</button><button type="button" id="mCh">🚩 Sfida</button></div>
+      <label class="sw"><input type="checkbox" id="fr"> Attrito e calore</label>
+      <div class="seg" role="group" aria-label="Superficie" id="surf" hidden><button type="button" data-mu="0.03">🧊 Ghiaccio</button><button type="button" data-mu="0.1" class="on">🪵 Legno</button><button type="button" data-mu="0.3">🧶 Moquette</button></div>
+    </div>
+    <div class="stage">
+      <canvas id="cv" aria-label="Pista con il lanciatore a molla: trascina il pistone verso sinistra per caricarlo"></canvas>
+      <div class="perp" id="perp" hidden>♾️ Senza attrito: moto perpetuo… ma nella realtà non esiste!</div>
+      <div class="vals" id="vals"></div>
+      <div class="hint" id="hint">🌀 Gira il mulinello qui sotto per caricare la molla</div>
+    </div>
+    <div class="crankbox" id="crankBox">
+      <canvas id="crank" aria-label="Mulinello: giralo in senso orario per caricare la molla"></canvas>
+      <div class="cinfo">
+        <div>🌀 <b>Gira il mulinello</b> in senso orario (con il dito o il mouse): ogni giro carica la molla di <b>0,5 cm</b>. Per caricarla tutta servono <b>20 giri</b>!</div>
+        <div>Giri: <b id="turns">0</b> · molla: <b id="crcm">0,0 cm</b></div>
+        <div id="food" style="color:var(--muted)"></div>
+      </div>
+    </div>
+    <div class="chain" id="chain">
+      <span class="c" data-k="sun" style="--cc:#ffd23f">☀️ Sole<br><small>fusione nucleare</small></span><span class="a">→</span>
+      <span class="c" data-k="pho" style="--cc:#00e49a">🌱 fotosintesi<br><small>luce → zuccheri</small></span><span class="a">→</span>
+      <span class="c" data-k="food" style="--cc:#9be15d">🥕 ortaggi · 🐄 animali<br><small>nutrienti: energia chimica</small></span><span class="a">→</span>
+      <span class="c" data-k="mus" style="--cc:#ff8fab">💪 muscoli<br><small>chimica → movimento</small></span><span class="a">→</span>
+      <span class="c" data-k="spr" style="--cc:#b48cff">🌀 mulinello e molla<br><small>energia elastica</small></span><span class="a">→</span>
+      <span class="c" data-k="kin" style="--cc:#4fd8ff">🔵 cinetica</span><span class="a">⇄</span>
+      <span class="c" data-k="pot" style="--cc:#f2a33a">🟠 potenziale</span><span class="a">→</span>
+      <span class="c" data-k="heat" style="--cc:#ff5a3d">🔥 calore</span>
+    </div>
+    <div class="ctl">
+      <label class="sl" id="cxl" hidden>compressione <input type="range" id="cx" min="0" max="10" step="0.1" value="0"> <b id="cxv">0,0 cm</b></label>
+      <button type="button" class="brick" id="go">🔓 Sblocca la molla</button>
+      <button type="button" class="brick ghost" id="back" style="--c:#8ba0a0">↺ Riporta la pallina</button>
+      <div class="seg" role="group" aria-label="Velocità" id="spd"><button type="button" data-v="1" class="on">1×</button><button type="button" data-v="0.25">¼×</button><button type="button" data-v="0">⏸</button></div>
+    </div>
+    <div class="ctl" id="params">
+      <div class="grp"><span class="lab">molla</span><div class="seg" id="kk"><button type="button" data-k="100">morbida</button><button type="button" data-k="200" class="on">media</button><button type="button" data-k="400">dura</button></div></div>
+      <div class="grp"><span class="lab">pallina</span><div class="seg" id="bb"><button type="button" data-m="0.0027">🏓 2,7 g</button><button type="button" data-m="0.02">🔵 biglia 20 g</button><button type="button" data-m="0.046" class="on">⛳ golf 46 g</button><button type="button" data-m="0.17">🎱 biliardo 170 g</button></div></div>
+      <div class="grp"><span class="lab">pianeta</span><div class="seg" id="pl"><button type="button" data-g="9.81" class="on">🌍 Terra</button><button type="button" data-g="1.62">🌕 Luna</button><button type="button" data-g="3.71">🔴 Marte</button><button type="button" data-g="24.79">🪐 Giove</button></div></div>
+    </div>
+    <div class="ch" id="ch" hidden></div>
+    <div class="grid2">
+      <div class="box"><h3>Le energie adesso</h3>
+        <div class="bars">
+          <div class="bc"><div class="bv" id="vEe">0</div><div class="bt"><div class="bf" id="fEe" style="background:#b48cff"></div></div><div class="bl">elastica<br>½·k·x²</div></div>
+          <div class="bc"><div class="bv" id="vEk">0</div><div class="bt"><div class="bf" id="fEk" style="background:#4fd8ff"></div></div><div class="bl">cinetica<br>½·m·v²</div></div>
+          <div class="bc"><div class="bv" id="vEp">0</div><div class="bt"><div class="bf" id="fEp" style="background:#f2a33a"></div></div><div class="bl">potenziale<br>m·g·h</div></div>
+          <div class="bc" id="cQ"><div class="bv" id="vQ">0</div><div class="bt"><div class="bf" id="fQ" style="background:#ff5a3d"></div></div><div class="bl">calore</div></div>
+          <div class="bc"><div class="bv" id="vT">0</div><div class="bt tot"><div class="bf" id="fT" style="background:rgba(255,255,255,.18)"></div></div><div class="bl">totale</div></div>
+        </div>
+      </div>
+      <div class="box"><h3>Le energie nel tempo (in joule)</h3><canvas id="gr" aria-label="Grafico delle energie nel tempo"></canvas></div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><h3>Da dove viene <b>l’energia</b>?</h3>A caricare la molla è l’energia dei tuoi <b>muscoli</b>, che viene dall’<b>energia chimica dei nutrienti</b>. I nutrienti la ricevono dalla <b>fotosintesi</b>: direttamente se mangi ortaggi e frutta, indirettamente se mangi animali, che a loro volta si sono nutriti di piante. E la fotosintesi usa la luce del <b>Sole</b>, prodotta dalla <b>fusione nucleare</b> dell’idrogeno in elio. Girando il mulinello, insomma, stai usando un po’ di energia del Sole!</div>
+    <div class="step"><h3>Energia <b>elastica</b></h3>Una molla compressa (o allungata) immagazzina energia. Più la comprimi e più è dura, più energia contiene:<span class="fm">E<sub>el</sub> = ½ · k · x²</span>k è la costante elastica della molla (N/m), x la compressione in metri. Comprimerla il doppio vuol dire <b>quattro volte</b> l’energia!</div>
+    <div class="step"><h3>Energia <b>cinetica</b></h3>È l’energia del movimento. Dipende dalla massa e, soprattutto, dalla velocità:<span class="fm">E<sub>c</sub> = ½ · m · v²</span>Quando la molla si distende, spinge la pallina: l’energia elastica diventa cinetica.</div>
+    <div class="step"><h3>Energia <b>potenziale</b></h3>È l’energia che un corpo ha per la sua <b>altezza</b>:<span class="fm">E<sub>p</sub> = m · g · h</span>Salendo la pallina rallenta: la cinetica diventa potenziale. Scendendo accelera: la potenziale torna cinetica. Sulla Luna g è più piccola, quindi con la stessa energia la pallina sale più in alto.</div>
+    <div class="step"><h3>Attrito e <b>calore</b></h3>Senza attrito la somma delle energie resta sempre uguale e la pallina oscilla per sempre: è un <b>moto perpetuo</b>, che in realtà non esiste. Con l’attrito una parte dell’energia diventa <b>calore</b> (pista e pallina si scaldano): la pallina sale ogni volta meno, ma il totale non cambia. L’energia non si crea e non si distrugge: <b>si trasforma</b>.</div>
+  </div>
+  <footer><p class="made">Realizzato da <b>Andrea Gramazio</b> per STEM in Brick</p><p>Simulazione semplificata: la pallina scivola senza rotolare, l’attrito dell’aria è trascurato e la molla ha massa nulla.</p></footer>
+</div>
+<script>
+/* ===== Motore fisico: molla da flipper, pista a U, energia e calore =====
+   Moto 1D lungo la pista (ascissa curvilinea s, in metri):
+   s < 0      la pallina spinge il pistone e comprime la molla (contatto)
+   0 ≤ s ≤ F  tratto in piano (altezza 0)
+   F < s ≤ SQ quarto di circonferenza di raggio R che sale
+   s > SQ     tubo verticale (senza limite in alto)            */
+function EnergyEngine(cv, theme){
+  var F = 3, R = 2.5, SQ = F + Math.PI * R / 2, VIS = 6, XMAX = 0.10;
+  var P = { k:200, m:0.046, g:9.81, mu:0.1, fr:false };
+  var s = 0, v = 0, Q = 0, E0 = 0, moving = false, pull = 0, tSim = 0, lastHist = -1;
+  var hist = [], sparks = [], ballHeat = 0, viewTop = R + 1.3, flag = null, maxY = 0;
+  var B0 = -0.15, BIN = 0.05, NB = 600, heat = new Float32Array(NB);
+  var ctx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, sc = 1, ox = 0, oy = 0, rb = 10;
+  var E = { onPeak:null, onStop:null, F:F, R:R, XMAX:XMAX };
+
+  function geo(q){
+    if (q <= F) return { x:q, y:0, sn:0, cs:1 };
+    if (q <= SQ){ var f = (q - F) / R, sn = Math.sin(f), cs = Math.cos(f); return { x:F + R * sn, y:R * (1 - cs), sn:sn, cs:cs }; }
+    return { x:F + R, y:R + (q - SQ), sn:1, cs:0 };
+  }
+  function sOfY(y){ return y <= R ? F + R * Math.acos(1 - y / R) : SQ + (y - R); }
+  function acc(q, w){
+    var G = geo(q), a = -P.g * G.sn;
+    if (q < 0) a += -P.k * q / P.m;
+    if (P.fr && Math.abs(w) > 1e-9) a -= (w > 0 ? 1 : -1) * P.mu * P.g * G.cs;
+    return a;
+  }
+  function mech(){ var G = geo(s); return { ee:s < 0 ? .5 * P.k * s * s : 0, ek:.5 * P.m * v * v, ep:P.m * P.g * G.y }; }
+  function step(dt){
+    var s0 = s, v0 = v;
+    var k1s = v, k1v = acc(s, v);
+    var k2s = v + k1v * dt / 2, k2v = acc(s + k1s * dt / 2, k2s);
+    var k3s = v + k2v * dt / 2, k3v = acc(s + k2s * dt / 2, k3s);
+    var k4s = v + k3v * dt, k4v = acc(s + k3s * dt, k4s);
+    s += dt / 6 * (k1s + 2 * k2s + 2 * k3s + k4s);
+    v += dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
+    tSim += dt;
+    var G = geo(s);
+    if (G.y > maxY) maxY = G.y;
+    // punto più alto sulla rampa
+    if (v0 > 0 && v <= 0 && s > F){ if (E.onPeak) E.onPeak(G.y); }
+    // attrito statico: la pallina si ferma quando la velocità si annulla e il pendio non basta a farla ripartire
+    if (P.fr && s >= 0 && (v0 * v <= 0 || Math.abs(v) < 0.004) && Math.abs(G.sn) <= P.mu * G.cs + 1e-9){
+      v = 0; moving = false; if (E.onStop) setTimeout(E.onStop, 0);
+    }
+    // calore: tutta l'energia meccanica che manca rispetto al lancio
+    if (P.fr){
+      var M = mech(), q = Math.max(0, E0 - M.ee - M.ek - M.ep), dq = q - Q;
+      if (dq > 0){
+        Q = q; var bi = Math.floor((Math.max(s, B0) - B0) / BIN); if (bi >= 0 && bi < NB) heat[bi] += dq;
+        ballHeat += dq / Math.max(E0, 1e-9);
+        if (Math.random() < Math.min(1, dq / Math.max(E0, 1e-9) * 400)) spark(G);
+      }
+    }
+  }
+  function spark(G){ sparks.push({ s:s, life:1, vx:(Math.random() - .5) * 60 - (v > 0 ? 40 : -40) * G.cs, vy:-Math.random() * 70 - 20 }); if (sparks.length > 160) sparks.shift(); }
+
+  E.set = function(p){ for (var k in p) P[k] = p[k]; };
+  E.get = function(){ return P; };
+  E.setPull = function(x){ if (moving) return; pull = Math.max(0, Math.min(XMAX, x)); s = -pull; v = 0; E0 = .5 * P.k * pull * pull; Q = 0; };
+  E.pull = function(){ return pull; };
+  E.launch = function(){ if (moving || pull <= 0.0005) return false; s = -pull; v = 0; E0 = .5 * P.k * pull * pull; Q = 0; maxY = 0; moving = true; pull = 0; hist = []; tSim = 0; lastHist = -1; return true; };
+  E.reset = function(){ s = 0; v = 0; Q = 0; E0 = 0; moving = false; pull = 0; hist = []; tSim = 0; lastHist = -1; ballHeat = 0; maxY = 0; };
+  E.coolDown = function(){ for (var i = 0; i < NB; i++) heat[i] = 0; ballHeat = 0; sparks = []; };
+  E.moving = function(){ return moving; };
+  E.ready = function(){ return !moving && Math.abs(s) < 1e-6 && v === 0; };
+  E.atRest = function(){ return !moving; };
+  E.setFlag = function(h){ flag = h; };
+  E.maxY = function(){ return maxY; };
+  E.energies = function(){ var M = mech(), G = geo(s); return { ee:M.ee, ek:M.ek, ep:M.ep, q:P.fr ? Q : 0, tot:M.ee + M.ek + M.ep + (P.fr ? Q : 0), e0:E0, h:G.y, v:v, s:s }; };
+  E.history = function(){ return hist; };
+  E.time = function(){ return tSim; };
+  E.update = function(dtReal, speed){
+    dtReal = Math.min(dtReal, 0.05);
+    // il calore della pista si disperde lentamente nell'ambiente (solo il colore: il conteggio resta)
+    var dec = Math.exp(-dtReal / 5); for (var i = 0; i < NB; i++) heat[i] *= dec; ballHeat *= Math.exp(-dtReal / 2.5);
+    for (var j = sparks.length - 1; j >= 0; j--){ var p = sparks[j]; p.life -= dtReal * 1.6; if (p.life <= 0) sparks.splice(j, 1); }
+    if (!moving) return;
+    var T = dtReal * speed, n = Math.max(1, Math.ceil(T / 0.0004)), dt = T / n;
+    for (var k = 0; k < n && moving; k++) step(dt);
+    if (tSim - lastHist >= 1 / 30){ lastHist = tSim; var e = E.energies(); hist.push({ t:tSim, ee:e.ee, ek:e.ek, ep:e.ep, q:e.q }); if (hist.length > 30 * 14) hist.shift(); }
+  };
+
+  /* ---------- disegno ---------- */
+  function resize(){
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR;
+  }
+  E.resize = resize;
+  function X(x){ return ox + x * sc; }
+  function Y(y){ return oy - y * sc; }
+  function xvis(q){ return q < 0 ? q * VIS : geo(q).x; }
+  function ballPos(q){
+    var G = geo(q), nx = q <= F ? 0 : -G.sn, ny = q <= F ? 1 : G.cs;
+    return { x:X(q < 0 ? q * VIS : G.x) + nx * rb, y:Y(G.y) - ny * rb, G:G };
+  }
+  function mix(a, b, t){
+    var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+    var r = Math.round(((A >> 16) & 255) * (1 - t) + ((B >> 16) & 255) * t), g = Math.round(((A >> 8) & 255) * (1 - t) + ((B >> 8) & 255) * t), bl = Math.round((A & 255) * (1 - t) + (B & 255) * t);
+    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+  }
+  E.view = function(){ return { sc:sc, X:X, Y:Y, rb:rb, plateX:X(-pull * VIS) - rb * 2, VIS:VIS }; };
+  E.draw = function(dtReal){
+    var c = ctx, th = theme;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+    var G = geo(s);
+    var target = Math.max(R + 1.2, G.y + 1.1, flag ? flag + 0.8 : 0);
+    viewTop += (target - viewTop) * Math.min(1, (dtReal || .016) * (target > viewTop ? 4 : 0.8));
+    var xmin = -1.45, xmax = F + R + 0.75;
+    sc = Math.min((W - 20) / (xmax - xmin), (H - 34) / (viewTop + 0.5));
+    ox = (W - (xmax - xmin) * sc) / 2 - xmin * sc; oy = H - 0.42 * sc - 8;
+    rb = Math.max(8, Math.min(16, 0.13 * sc));
+    // griglia delle altezze
+    var stepM = [0.5, 1, 2, 5, 10, 20, 50, 100].find(function(q){ return q * sc >= 34; }) || 100;
+    c.font = '11px Roboto Mono, monospace'; c.textAlign = 'left'; c.lineWidth = 1;
+    for (var y = 0; y <= viewTop + 0.6; y += stepM){
+      c.strokeStyle = th.grid; c.beginPath(); c.moveTo(0, Y(y)); c.lineTo(W, Y(y)); c.stroke();
+      c.fillStyle = th.gridText; c.fillText((Math.round(y * 10) / 10 + '').replace('.', ',') + ' m', 6, Y(y) - 4);
+    }
+    // bandierina dell'altezza da raggiungere
+    if (flag != null){
+      var fs = sOfY(flag), fg = geo(fs), fx = X(fg.x), fy = Y(flag);
+      c.strokeStyle = th.flag; c.setLineDash([6, 5]); c.lineWidth = 2; c.beginPath(); c.moveTo(X(F - 0.6), fy); c.lineTo(W, fy); c.stroke(); c.setLineDash([]);
+      var px = fg.x >= F + R - 1e-6 ? fx + 6 : fx + 4;
+      c.fillStyle = th.flag; c.fillRect(px, fy - 26, 2.5, 26);
+      c.beginPath(); c.moveTo(px + 2.5, fy - 26); c.lineTo(px + 22, fy - 20); c.lineTo(px + 2.5, fy - 14); c.fill();
+      c.font = 'bold 13px Roboto Mono, monospace'; c.fillText((Math.round(flag * 100) / 100 + ' m').replace('.', ','), px + 26, fy - 14);
+    }
+    // pista
+    var topS = sOfY(viewTop + 1);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = th.track; c.lineWidth = 6; c.beginPath(); c.moveTo(X(-1.4), Y(0)); c.lineTo(X(F), Y(0));
+    c.arc(X(F), Y(R), R * sc, Math.PI / 2, 0, true); c.lineTo(X(F + R), Y(Math.max(R, viewTop + 1))); c.stroke();
+    // tratti scaldati dall'attrito
+    var hmax = Math.max(E0 * 0.04, 1e-6);
+    for (var i = 0; i < NB; i++){
+      if (heat[i] < hmax * 0.03) continue;
+      var a = B0 + i * BIN, b = a + BIN; if (a > topS) break;
+      var t = Math.min(1, heat[i] / hmax);
+      c.strokeStyle = th.hot; c.globalAlpha = t; c.lineWidth = 6 + 5 * t; c.beginPath();
+      var n = 3; for (var k = 0; k <= n; k++){ var q = a + (b - a) * k / n, gg = geo(q); var xx = X(q < 0 ? q * VIS : gg.x), yy = Y(gg.y); if (k) c.lineTo(xx, yy); else c.moveTo(xx, yy); }
+      c.stroke(); c.globalAlpha = t * 0.35; c.lineWidth = 18 * t; c.stroke(); c.globalAlpha = 1;
+    }
+    // lanciatore: parete, molla e pistone
+    var wallX = X(-1.4), plate = X(Math.min(s, 0) * VIS) - rb;
+    c.fillStyle = th.launcher; c.fillRect(wallX - 8, Y(0) - rb * 2 - 10, 8, rb * 2 + 10);
+    c.strokeStyle = th.spring; c.lineWidth = 2.5; c.beginPath();
+    var coils = 11, sy = Y(0) - rb; c.moveTo(wallX, sy);
+    for (var k2 = 1; k2 < coils * 2; k2++){ var xx2 = wallX + (plate - 6 - wallX) * k2 / (coils * 2); c.lineTo(xx2, sy + (k2 % 2 ? -rb * .8 : rb * .8)); }
+    c.lineTo(plate - 6, sy); c.stroke();
+    c.fillStyle = th.plate; c.fillRect(plate - 6, Y(0) - rb * 2 - 4, 6, rb * 2 + 2);
+    // scintille
+    sparks.forEach(function(p){ var bp = ballPos(p.s), age = 1 - p.life; c.fillStyle = 'rgba(255,' + Math.round(150 + 100 * p.life) + ',60,' + p.life + ')'; c.beginPath(); c.arc(bp.x + p.vx * age * .5, bp.y + rb + p.vy * age * .5 + 60 * age * age, 2.2 * p.life + .6, 0, 7); c.fill(); });
+    // pallina
+    var bp = ballPos(s), hb = Math.min(1, ballHeat * 6);
+    var grd = c.createRadialGradient(bp.x - rb * .35, bp.y - rb * .35, rb * .15, bp.x, bp.y, rb);
+    grd.addColorStop(0, '#ffffff'); grd.addColorStop(1, mix(th.ball, '#ff3b1f', hb));
+    c.fillStyle = grd; c.beginPath(); c.arc(bp.x, bp.y, rb, 0, 7); c.fill(); c.strokeStyle = th.ballRim; c.lineWidth = 1.5; c.stroke();
+    if (hb > 0.05){ c.globalAlpha = hb * .45; c.fillStyle = '#ff5a2a'; c.beginPath(); c.arc(bp.x, bp.y, rb * 1.7, 0, 7); c.fill(); c.globalAlpha = 1; }
+    // freccia della velocità
+    if (Math.abs(v) > 0.02 && E0 > 0){
+      var vmax = Math.sqrt(2 * E0 / P.m), L = 18 + 62 * Math.min(1, Math.abs(v) / vmax), dir = v > 0 ? 1 : -1;
+      var tx = s <= F ? 1 : G.cs, ty = s <= F ? 0 : G.sn; tx *= dir; ty *= dir;
+      var ex = bp.x + tx * (rb + L), ey = bp.y - ty * (rb + L), sx = bp.x + tx * rb, sy2 = bp.y - ty * rb;
+      c.strokeStyle = th.arrow; c.fillStyle = th.arrow; c.lineWidth = 3; c.beginPath(); c.moveTo(sx, sy2); c.lineTo(ex, ey); c.stroke();
+      var an = Math.atan2(-(ty), tx); c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - 9 * Math.cos(an - .45), ey - 9 * Math.sin(an - .45)); c.lineTo(ex - 9 * Math.cos(an + .45), ey - 9 * Math.sin(an + .45)); c.fill();
+      c.font = 'bold 12px Roboto Mono, monospace'; c.textAlign = 'center'; c.fillText('v = ' + (Math.round(Math.abs(v) * 10) / 10 + '').replace('.', ',') + ' m/s', bp.x, bp.y - rb - 10 - (ty > .5 ? 0 : 0)); c.textAlign = 'left';
+    }
+  };
+  resize();
+  return E;
+}
+
+(function(){
+var el = function(id){ return document.getElementById(id); };
+function fmt(x, d){ d = d === undefined ? 2 : d; return (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ','); }
+function fJ(x){ return x >= 10 ? fmt(x, 1) : x >= 0.1 ? fmt(x, 2) : fmt(x, 3); }
+var TH = { grid:'rgba(255,255,255,.07)', gridText:'rgba(255,255,255,.4)', track:'#8ba0a0', hot:'#ff5a2a', flag:'#f2c230', launcher:'#3a4c58', spring:'#b48cff', plate:'#e8e8e8', ball:'#4fd8ff', ballRim:'rgba(255,255,255,.6)', arrow:'#ffffff' };
+var cv = el('cv'), eng = EnergyEngine(cv, TH), gr = el('gr'), gx = gr.getContext('2d');
+var speed = 1, mode = 'exp', drag = false, ch = null;
+
+function syncPull(){ el('cx').value = (eng.pull() * 100).toFixed(1); el('cxv').textContent = fmt(eng.pull() * 100, 1) + ' cm'; }
+function setPull(x){ if (eng.moving()) return; if (!eng.ready() && eng.pull() === 0) eng.reset(); eng.setPull(x); syncPull(); }
+el('cx').oninput = function(){ setPull(+this.value / 100); };
+function launch(){
+  if (eng.moving()) return;
+  if (ch && ch.done) return;
+  if (eng.launch()){ el('hint').hidden = true; turnsAcc = 0; crankInfo(); syncPull(); if (ch){ ch.peaked = false; el('go').disabled = true; } }
+}
+el('go').onclick = launch;
+el('back').onclick = function(){ eng.reset(); syncPull(); turnsAcc = 0; crankInfo(); el('hint').hidden = false; el('hint').textContent = '🌀 Gira il mulinello qui sotto per caricare la molla'; };
+function seg(id, fn){ el(id).addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b || b.disabled) return; [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); }); fn(b); }); }
+seg('spd', function(b){ speed = +b.dataset.v; });
+seg('kk', function(b){ eng.set({ k:+b.dataset.k }); if (!eng.moving()) eng.setPull(eng.pull()); });
+seg('bb', function(b){ eng.set({ m:+b.dataset.m }); });
+seg('pl', function(b){ eng.set({ g:+b.dataset.g }); });
+seg('surf', function(b){ eng.set({ mu:+b.dataset.mu }); });
+el('fr').onchange = function(){ eng.set({ fr:this.checked }); el('surf').hidden = !this.checked; el('cQ').style.opacity = this.checked ? 1 : .35; if (!this.checked) eng.coolDown(); };
+el('cQ').style.opacity = .35;
+
+// trascinare il pistone
+function evX(e){ var r = cv.getBoundingClientRect(); return e.clientX - r.left; }
+cv.addEventListener('pointerdown', function(e){
+  if (!ch || eng.moving() || ch.done) return;
+  var vw = eng.view(), x = evX(e), rest = vw.X(0) - vw.rb;
+  if (x < rest + 40){ drag = true; if (!eng.ready() && eng.pull() === 0) eng.reset(); cv.setPointerCapture(e.pointerId); move(e); }
+});
+function move(e){ if (!drag) return; var vw = eng.view(); setPull((vw.X(0) - vw.rb - evX(e)) / (vw.sc * vw.VIS)); }
+cv.addEventListener('pointermove', function(e){
+  move(e);
+  var vw = eng.view(); cv.style.cursor = drag ? 'grabbing' : (!eng.moving() && evX(e) < vw.X(0) - vw.rb + 40 ? 'grab' : 'default');
+});
+cv.addEventListener('pointerup', function(){ if (!drag) return; drag = false; launch(); });
+cv.addEventListener('pointercancel', function(){ drag = false; });
+
+/* ---------- mulinello ---------- */
+var crk = el('crank'), cx2 = crk.getContext('2d'), ang = 0, turnsAcc = 0, spinning = false, lastA = null, spinT = 0, CM_TURN = 0.5;
+function crankDraw(){
+  var d = Math.min(2, window.devicePixelRatio || 1), W = crk.clientWidth, H = crk.clientHeight;
+  if (W < 40) return;
+  if (crk.width !== W * d){ crk.width = W * d; crk.height = H * d; }
+  var c = cx2; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
+  var x = W / 2, y = H / 2, r = W / 2 - 8;
+  c.fillStyle = '#0d1420'; c.beginPath(); c.arc(x, y, r + 4, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; c.stroke();
+  // ruota dentata (arpionismo)
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = '#2a3644'; c.beginPath();
+  for (var i = 0; i < 24; i++){ var a1 = i / 24 * Math.PI * 2, a2 = (i + .5) / 24 * Math.PI * 2; c.lineTo(Math.cos(a1) * r * .62, Math.sin(a1) * r * .62); c.lineTo(Math.cos(a2) * r * .54, Math.sin(a2) * r * .54); }
+  c.closePath(); c.fill(); c.strokeStyle = '#8ba0a0'; c.lineWidth = 1.5; c.stroke();
+  c.strokeStyle = '#b48cff'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(r * .78, 0); c.stroke();
+  c.fillStyle = '#f2c230'; c.beginPath(); c.arc(r * .78, 0, 11, 0, 7); c.fill(); c.strokeStyle = '#0b111b'; c.lineWidth = 2; c.stroke();
+  c.restore();
+  c.fillStyle = '#e8e8e8'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill();
+  // anello di carica
+  var f = eng.pull() / 0.10;
+  c.strokeStyle = 'rgba(180,140,255,.18)'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, r + 1, 0, 7); c.stroke();
+  c.strokeStyle = '#b48cff'; c.beginPath(); c.arc(x, y, r + 1, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); c.stroke();
+  // frecce del verso
+  c.fillStyle = 'rgba(255,255,255,.35)'; c.font = '13px sans-serif'; c.textAlign = 'center'; c.fillText('↻', x, y - r * .3);
+}
+function crankInfo(){
+  var p = eng.pull(), Ee = .5 * eng.get().k * p * p, Ech = Ee / 0.25, apple = Ech / 2180;
+  el('turns').textContent = fmt(turnsAcc, 1); el('crcm').textContent = fmt(p * 100, 1) + ' cm';
+  el('food').innerHTML = p > 0 ? 'Energia elastica nella molla: <b>' + fJ(Ee) + ' J</b>. I muscoli rendono circa il 25%: il tuo corpo ha usato circa <b>' + fJ(Ech) + ' J</b> di energia chimica, quella contenuta in ' + (apple < 0.01 ? fmt(apple * 1000, 2) + ' mg' : fmt(apple, 3) + ' g') + ' di mela.' : '';
+}
+function angAt(e){ var r = crk.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); }
+crk.addEventListener('pointerdown', function(e){
+  if (eng.moving() || (ch && ch.done)) return;
+  if (!eng.ready() && eng.pull() === 0){ eng.reset(); }
+  spinning = true; lastA = angAt(e); crk.setPointerCapture(e.pointerId); crk.style.cursor = 'grabbing';
+});
+crk.addEventListener('pointermove', function(e){
+  if (!spinning) return;
+  var a = angAt(e), da = a - lastA; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; lastA = a;
+  if (da <= 0) return;                       // arpionismo: conta solo il verso orario
+  if (eng.pull() >= 0.10 - 1e-9){ el('hint').hidden = false; el('hint').textContent = '✋ Molla carica al massimo: sbloccala!'; return; }
+  ang += da; turnsAcc += da / (2 * Math.PI);
+  setPull(eng.pull() + da / (2 * Math.PI) * CM_TURN / 100);
+  spinT = 0.25; crankInfo();
+});
+function stopSpin(){ spinning = false; crk.style.cursor = 'grab'; }
+crk.addEventListener('pointerup', stopSpin); crk.addEventListener('pointercancel', stopSpin);
+function chainUpdate(){
+  var e = eng.energies(), P = eng.get(), on = {};
+  if (spinT > 0){ on.sun = on.pho = on.food = on.mus = on.spr = 1; }
+  else if (e.ee > 1e-6 && !eng.moving()) on.spr = 1;
+  if (eng.moving()){ if (e.ee > 1e-6) on.spr = 1; if (e.ek > e.e0 * 0.05) on.kin = 1; if (e.ep > e.e0 * 0.05) on.pot = 1; if (P.fr && e.q > e.e0 * 0.01) on.heat = 1; }
+  else if (P.fr && e.q > 1e-6 && e.e0 > 0) on.heat = 1;
+  [].forEach.call(el('chain').children, function(c){ if (c.dataset.k) c.classList.toggle('on', !!on[c.dataset.k]); });
+}
+
+/* ---------- sfida ---------- */
+var BALLS = [[0.0027, '🏓 pallina da ping-pong (2,7 g)'], [0.02, '🔵 biglia (20 g)'], [0.046, '⛳ pallina da golf (46 g)'], [0.17, '🎱 palla da biliardo (170 g)']];
+var PLAN = [[9.81, '🌍 Terra', '9,81'], [1.62, '🌕 Luna', '1,62'], [3.71, '🔴 Marte', '3,71'], [24.79, '🪐 Giove', '24,79']];
+var KS = [[100, 'morbida'], [200, 'media'], [400, 'dura']], ROUNDS = 5;
+function rnd(a, b){ return a + Math.random() * (b - a); }
+function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+function makeRound(n){
+  for (var tries = 0; tries < 400; tries++){
+    var b = pick(BALLS), p = n === 0 ? PLAN[0] : pick(PLAN), k = pick(KS), fr = n >= 3;
+    var x = rnd(0.03, fr ? 0.065 : 0.085), H = Math.round(k[0] * x * x / (2 * b[0] * p[0]) * 10) / 10;
+    if (H >= 0.4 && H <= 4.5) return { b:b, p:p, k:k, H:H, fr:fr, mu:fr ? 0.1 : 0 };
+  }
+  return { b:BALLS[2], p:PLAN[0], k:KS[1], H:1.5, fr:false, mu:0 };
+}
+function lockParams(on){ [].forEach.call(el('params').querySelectorAll('button'), function(b){ b.disabled = on; }); el('fr').disabled = on; [].forEach.call(el('surf').querySelectorAll('button'), function(b){ b.disabled = on; }); }
+function selectSeg(id, attr, val){ [].forEach.call(el(id).children, function(c){ c.classList.toggle('on', +c.dataset[attr] === val); }); }
+function startRound(){
+  var r = ch.r = makeRound(ch.n); ch.done = false; ch.peaked = false; ch.help = false;
+  eng.set({ k:r.k[0], m:r.b[0], g:r.p[0], fr:r.fr, mu:0.1 }); eng.reset(); eng.coolDown(); eng.setFlag(r.H); syncPull();
+  selectSeg('kk', 'k', r.k[0]); selectSeg('bb', 'm', r.b[0]); selectSeg('pl', 'g', r.p[0]); el('fr').checked = r.fr; el('surf').hidden = !r.fr; selectSeg('surf', 'mu', 0.1); el('cQ').style.opacity = r.fr ? 1 : .35;
+  el('go').disabled = false; renderCh();
+}
+function renderCh(){
+  var r = ch.r, h = '<div>Prova <b>' + (ch.n + 1) + ' di ' + ROUNDS + '</b> · punti: <b>' + ch.pts + '</b></div>';
+  h += '<div class="big">🚩 Fai arrivare la pallina esattamente a ' + fmt(r.H, 1) + ' m</div>';
+  h += '<div>' + r.b[1] + ' · molla ' + r.k[1] + ' (k = ' + r.k[0] + ' N/m) · ' + r.p[1] + ' (g = ' + r.p[2] + ' m/s²)' + (r.fr ? ' · <b style="color:#ff6a3d">con attrito (legno)</b>' : ' · senza attrito') + '</div>';
+  h += '<div style="color:var(--muted)">Scegli la compressione con il cursore (o trascinando il pistone) e lancia: hai un solo tiro!</div>';
+  if (ch.help){
+    var x = Math.sqrt(2 * r.b[0] * r.p[0] * r.H / r.k[0]);
+    h += '<div class="help">L’energia della molla deve diventare tutta energia potenziale in cima:<br><b>½ · k · x² = m · g · h</b> &nbsp;→&nbsp; <b>x = √(2 · m · g · h : k)</b><br>x = √(2 · ' + fmt(r.b[0], 4) + ' · ' + r.p[2] + ' · ' + fmt(r.H, 1) + ' : ' + r.k[0] + ') ≈ <b>' + fmt(x * 100, 1) + ' cm</b>' + (r.fr ? '<br>⚠️ Con l’attrito una parte dell’energia diventa calore: serve comprimere un po’ di più!' : '') + '</div>';
+  }
+  if (ch.res) h += '<div style="margin-top:8px">' + ch.res + '</div>';
+  h += '<div class="bar">' + (!ch.done && !ch.help ? '<button type="button" class="brick ghost" id="chHelp" style="--c:#4fd8ff">🧮 Aiutami con il calcolo (−5 punti)</button>' : '') + (ch.done ? (ch.n + 1 < ROUNDS ? '<button type="button" class="brick" id="chNext">Prossima prova ▶</button>' : '<button type="button" class="brick" id="chAgain">↻ Nuova sfida</button>') : '') + '</div>';
+  el('ch').innerHTML = h;
+  if (el('chHelp')) el('chHelp').onclick = function(){ ch.help = true; ch.pen = 5; renderCh(); };
+  if (el('chNext')) el('chNext').onclick = function(){ ch.n++; ch.res = ''; startRound(); };
+  if (el('chAgain')) el('chAgain').onclick = startChallenge;
+}
+function judge(h){
+  if (!ch || ch.done || ch.peaked) return; ch.peaked = true; ch.done = true;
+  var r = ch.r, err = Math.abs(h - r.H) / r.H, p = Math.max(0, Math.round(20 * (1 - Math.max(0, err - 0.02) / 0.23))) - (ch.help ? 5 : 0); p = Math.max(0, p);
+  ch.pts += p;
+  var e = eng.energies();
+  ch.res = (err <= 0.03 ? '🎯 <b>Centro!</b> ' : h > r.H ? '⬆️ Troppo in alto: ' : '⬇️ Troppo in basso: ') + 'la pallina è arrivata a <b>' + fmt(h, 2) + ' m</b> (bandierina a ' + fmt(r.H, 1) + ' m) → <b>+' + p + ' punti</b>' + (r.fr ? '<br>Prima di arrivare in cima ' + fJ(e.q) + ' J sono diventati calore.' : '');
+  if (ch.n + 1 >= ROUNDS) ch.res += '<br><span class="big">Sfida finita: ' + ch.pts + ' punti su ' + (ROUNDS * 20) + '!</span>';
+  renderCh();
+}
+eng.onPeak = function(h){ if (ch) judge(h); };
+eng.onStop = function(){ if (ch && !ch.done && !ch.peaked) judge(eng.maxY()); };
+function startChallenge(){ ch = { n:0, pts:0, res:'' }; lockParams(true); el('ch').hidden = false; startRound(); }
+function setMode(m){
+  mode = m; el('mExp').classList.toggle('on', m === 'exp'); el('mCh').classList.toggle('on', m === 'ch');
+  el('cxl').hidden = m !== 'ch'; el('crankBox').hidden = m === 'ch';
+  if (m === 'ch') startChallenge(); else { ch = null; lockParams(false); el('ch').hidden = true; eng.setFlag(null); el('go').disabled = false; eng.reset(); syncPull(); }
+}
+el('mExp').onclick = function(){ setMode('exp'); }; el('mCh').onclick = function(){ setMode('ch'); };
+
+/* ---------- barre e grafico ---------- */
+function bars(){
+  var e = eng.energies(), M = Math.max(e.e0, e.tot, 1e-9), P = eng.get();
+  [['Ee', e.ee], ['Ek', e.ek], ['Ep', e.ep], ['Q', e.q], ['T', e.tot]].forEach(function(a){ el('f' + a[0]).style.height = (100 * a[1] / M) + '%'; el('v' + a[0]).textContent = fJ(a[1]) + ' J'; });
+  el('vals').innerHTML = 'h = <b>' + fmt(e.h, 2) + ' m</b><br>v = <b>' + fmt(Math.abs(e.v), 2) + ' m/s</b><br>x = <b>' + fmt(Math.max(0, -e.s) * 100, 1) + ' cm</b>';
+  el('perp').hidden = !(eng.moving() && !P.fr && e.e0 > 0);
+}
+function graph(){
+  var W = gr.clientWidth, H = gr.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+  if (gr.width !== W * d){ gr.width = W * d; gr.height = H * d; }
+  gx.setTransform(d, 0, 0, d, 0, 0); gx.clearRect(0, 0, W, H);
+  var hs = eng.history(), e0 = Math.max(eng.energies().e0, 1e-9), L = 34, B = H - 18, T = 8, Rr = W - 8, span = 12;
+  gx.strokeStyle = 'rgba(255,255,255,.12)'; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(L, T); gx.lineTo(L, B); gx.lineTo(Rr, B); gx.stroke();
+  gx.fillStyle = 'rgba(255,255,255,.45)'; gx.font = '10px Roboto Mono, monospace'; gx.textAlign = 'right';
+  gx.fillText(fJ(e0), L - 3, T + 8); gx.fillText('0', L - 3, B);
+  gx.textAlign = 'center'; gx.fillText('tempo →', (L + Rr) / 2, H - 4);
+  if (!hs.length) return;
+  var t1 = hs[hs.length - 1].t, t0 = Math.max(0, t1 - span);
+  function X(t){ return L + (Rr - L) * (t - t0) / Math.max(span, 1e-9); }
+  function Yv(v){ return B - (B - T) * v / e0; }
+  function line(f, col, dash){ gx.strokeStyle = col; gx.lineWidth = 2; gx.setLineDash(dash || []); gx.beginPath(); var first = true; hs.forEach(function(h){ if (h.t < t0) return; var x = X(h.t), y = Yv(f(h)); if (first){ gx.moveTo(x, y); first = false; } else gx.lineTo(x, y); }); gx.stroke(); gx.setLineDash([]); }
+  line(function(h){ return h.ee; }, '#b48cff'); line(function(h){ return h.ek; }, '#4fd8ff'); line(function(h){ return h.ep; }, '#f2a33a');
+  if (eng.get().fr) line(function(h){ return h.q; }, '#ff5a3d');
+  line(function(h){ return h.ee + h.ek + h.ep + h.q; }, '#ffffff', [5, 4]);
+}
+var last = 0;
+function frame(now){
+  var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  eng.update(dt, speed); eng.draw(dt); bars(); graph(); spinT = Math.max(0, spinT - dt); crankDraw(); chainUpdate();
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize', function(){ eng.resize(); });
+syncPull(); requestAnimationFrame(function(n){ last = n; frame(n); });
+})();
+</script>
+</body>
+</html>
